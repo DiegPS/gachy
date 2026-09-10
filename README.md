@@ -1,0 +1,53 @@
+# Wishi
+
+Wishi is an unofficial, local-first Genshin Impact companion for Windows. It preserves wish history in SQLite, calculates pity and guarantees, provides statistics, and plans future pulls without uploading the user's database or authentication material to a Wishi server.
+
+## Privacy and data flow
+
+- The SQLite database and backups remain on the user's computer.
+- Automatic import reads the URL previously cached by Genshin's Wish History WebView and sends its temporary `authkey` only to the matching HoYoverse endpoint.
+- Authentication material is held only for the duration of an import and is sanitized from errors and logs.
+- Reference metadata and artwork can be downloaded from the sources listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- There is no analytics, advertising SDK, account registration, or Wishi cloud service.
+
+See [PRIVACY.md](PRIVACY.md) for the complete policy.
+
+## Development
+
+```powershell
+flutter pub get
+flutter analyze
+flutter test
+flutter build windows
+```
+
+Create a local test MSIX:
+
+```powershell
+dart run msix:create
+```
+
+The normal `lib/main.dart` entrypoint never links demonstration repositories or
+sample accounts. For UI development with isolated fixture data, use the
+separate entrypoint:
+
+```powershell
+flutter run -t lib/main_demo.dart
+```
+
+Before producing the Store package, replace the local values under `msix_config` with the exact Name, Publisher, and Publisher Display Name assigned in Partner Center. Then set `store: true` and run `dart run msix:create --store`.
+
+### Windows accessibility status
+
+Windows UI Automation is intentionally disabled at the runner boundary. This
+avoids the upstream Flutter Windows AXTree corruption triggered by replacing
+Material tooltip overlays during hover (Flutter issue #182444). Do not mark the
+Microsoft Store listing as accessible while this workaround is enabled. The
+normal keyboard experience, display scaling, and visual contrast remain release
+acceptance requirements.
+
+## Release evidence
+
+The release checklist is maintained in [STORE_RELEASE_CHECKLIST.md](STORE_RELEASE_CHECKLIST.md). Licensing and third-party attribution are in [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Genshin Impact and related artwork are trademarks or copyrighted works of HoYoverse. This project is unofficial and is not affiliated with or endorsed by HoYoverse.

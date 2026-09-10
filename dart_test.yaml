@@ -1,0 +1,6 @@
+# Configuration for Dart and Flutter test runner
+tags:
+  local-machine:
+    skip: "Environment-dependent: requires local user machine files or SQLite database on disk. Run explicitly with: flutter test --run-skipped -t local-machine"
+  live-network:
+    skip: "Network-dependent: connects to live external HoYoverse gacha endpoint. Run explicitly with: flutter test --run-skipped -t live-network"

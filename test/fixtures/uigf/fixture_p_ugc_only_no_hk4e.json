@@ -1,0 +1,27 @@
+{
+  "info": {
+    "version": "v4.2",
+    "export_timestamp": 1740873600,
+    "export_app": "Wish Tracker Desktop",
+    "export_app_version": "1.0.0"
+  },
+  "hk4e_ugc": [
+    {
+      "uid": "600999888",
+      "timezone": -5,
+      "lang": "en-us",
+      "list": [
+        {
+          "id": "2000000000000000001",
+          "schedule_id": "3001",
+          "item_type": "Miliastra Module",
+          "item_id": "90101",
+          "item_name": "Wonderland Spire",
+          "rank_type": "5",
+          "time": "2024-05-01 15:30:00",
+          "op_gacha_type": "1000"
+        }
+      ]
+    }
+  ]
+}

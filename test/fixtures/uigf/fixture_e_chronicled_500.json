@@ -1,0 +1,39 @@
+{
+  "info": {
+    "version": "v4.2",
+    "export_timestamp": 1740873600,
+    "export_app": "Wish Tracker Desktop",
+    "export_app_version": "1.0.0"
+  },
+  "hk4e": [
+    {
+      "uid": "600123456",
+      "timezone": -5,
+      "lang": "en-us",
+      "list": [
+        {
+          "uigf_gacha_type": "500",
+          "gacha_type": "500",
+          "item_id": "10000003",
+          "count": "1",
+          "time": "2024-03-15 14:00:00",
+          "name": "Jean",
+          "item_type": "Character",
+          "rank_type": "5",
+          "id": "1710511200000000001"
+        },
+        {
+          "uigf_gacha_type": "500",
+          "gacha_type": "500",
+          "item_id": "10000016",
+          "count": "1",
+          "time": "2024-03-15 14:00:10",
+          "name": "Klee",
+          "item_type": "Character",
+          "rank_type": "5",
+          "id": "1710511210000000002"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../tokens/app_tokens.dart';
+import '../components/app_toast.dart';
+import 'title_bar.dart';
+import 'sidebar.dart';
+import 'command_palette.dart';
+import '../../features/overview/presentation/overview_screen.dart';
+import '../../features/wishes/presentation/wish_history_screen.dart';
+import '../../features/planner/presentation/planner_screen.dart';
+import '../../features/statistics/presentation/statistics_screen.dart';
+import '../../features/backup/presentation/data_backup_screen.dart';
+import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/settings/providers/settings_provider.dart';
+import '../../features/wishes/providers/wish_history_provider.dart';
+import '../../features/accounts/presentation/account_switcher_dialog.dart';
+import '../../features/accounts/providers/account_provider.dart';
+import '../../features/import/presentation/import_dialog.dart';
+import '../../features/import/presentation/import_source_dialog.dart';
+import '../../features/import/presentation/file_import_flows.dart';
+import '../../features/import/providers/import_state_provider.dart';
+import '../../features/import/providers/background_sync_provider.dart';
+import '../../l10n/generated/app_localizations.dart';
+
+class AppShell extends ConsumerStatefulWidget {
+  const AppShell({super.key});
+
+  @override
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
+  SidebarDestination _currentDestination = SidebarDestination.overview;
+  final Set<SidebarDestination> _visitedDestinations = {
+    SidebarDestination.overview,
+  };
+  final FocusNode _keyboardFocusNode = FocusNode();
+  late final List<Widget> _screens;
+
+  @override
+  void initState() {
+    super.initState();
+    _screens = [
+      OverviewScreen(
+        onOpenWishes: () => _selectDestination(SidebarDestination.wishes),
+        onOpenPlanner: () => _selectDestination(SidebarDestination.planner),
+        onSyncFromGenshin: _openAutomaticImportDialog,
+        onImportUigf: () => showUigfImportFlow(context, ref),
+      ),
+      WishHistoryScreen(
+        onOpenImport: _openImportMenu,
+        onSyncFromGenshin: _openAutomaticImportDialog,
+      ),
+      const PlannerScreen(),
+      const StatisticsScreen(),
+      const DataBackupScreen(),
+      const SettingsScreen(),
+    ];
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _keyboardFocusNode.requestFocus();
+      ref.read(backgroundSyncProvider.notifier).startLaunchSync();
+    });
+  }
+
+  @override
+  void dispose() {
+    _keyboardFocusNode.dispose();
+    super.dispose();
+  }
+
+  void _openCommandPalette() {
+    final l10n = AppLocalizations.of(context);
+    CommandPaletteDialog.show(context, [
+      CommandAction(
+        title: l10n.importWishes,
+        category: l10n.dataImport,
+        icon: Icons.download,
+        shortcut: 'Ctrl+I',
+        onSelect: _openImportMenu,
+      ),
+      CommandAction(
+        title: l10n.switchAccount,
+        category: l10n.accounts,
+        icon: Icons.switch_account_outlined,
+        shortcut: 'Alt+A',
+        onSelect: () => AccountSwitcherDialog.show(context),
+      ),
+      CommandAction(
+        title: l10n.openPlanner,
+        category: l10n.navigation,
+        icon: Icons.event_note_outlined,
+        onSelect: () => _selectDestination(SidebarDestination.planner),
+      ),
+      CommandAction(
+        title: l10n.openHistory,
+        category: l10n.navigation,
+        icon: Icons.history_edu_outlined,
+        onSelect: () => _selectDestination(SidebarDestination.wishes),
+      ),
+      CommandAction(
+        title: l10n.openStatistics,
+        category: l10n.navigation,
+        icon: Icons.insights_outlined,
+        onSelect: () => _selectDestination(SidebarDestination.statistics),
+      ),
+      CommandAction(
+        title: l10n.openBackup,
+        category: l10n.navigation,
+        icon: Icons.cloud_sync_outlined,
+        onSelect: () => _selectDestination(SidebarDestination.backup),
+      ),
+      CommandAction(
+        title: l10n.openSettings,
+        category: l10n.navigation,
+        icon: Icons.settings_outlined,
+        shortcut: 'Ctrl+,',
+        onSelect: () => _selectDestination(SidebarDestination.settings),
+      ),
+      CommandAction(
+        title: l10n.createSnapshot,
+        category: l10n.safety,
+        icon: Icons.camera_alt_outlined,
+        onSelect: () {
+          _selectDestination(SidebarDestination.backup);
+          AppToast.show(
+            context,
+            message: l10n.openedSnapshotManager,
+            type: AppToastType.info,
+          );
+        },
+      ),
+    ]);
+  }
+
+  void _selectDestination(SidebarDestination destination) {
+    if (_currentDestination == destination) return;
+    setState(() {
+      _visitedDestinations.add(destination);
+      _currentDestination = destination;
+    });
+  }
+
+  Future<void> _openImportMenu() async {
+    final source = await ImportSourceDialog.show(context);
+    if (!mounted || source == null) return;
+    switch (source) {
+      case ImportSource.genshinClient:
+        _openAutomaticImportDialog();
+        return;
+      case ImportSource.uigfFile:
+        await showUigfImportFlow(context, ref);
+        return;
+      case ImportSource.fullArchive:
+        await showFullArchiveRestoreFlow(context, ref);
+        return;
+    }
+  }
+
+  void _openAutomaticImportDialog() {
+    final l10n = AppLocalizations.of(context);
+    ImportDialog.show(
+      context,
+      onImportSuccess: () {
+        ref.read(wishHistoryProvider.notifier).loadWishes();
+        final result = ref.read(importStateProvider).result;
+        final count = result?.inserted ?? 0;
+        final gaps = result?.unresolvedHistoricalGaps ?? 0;
+        AppToast.show(
+          context,
+          message: gaps > 0
+              ? l10n.historyGapsToast(gaps)
+              : count > 0
+              ? l10n.newWishesImportedToast(count)
+              : l10n.wishesUpToDateToast,
+          type: gaps > 0 ? AppToastType.warning : AppToastType.success,
+        );
+      },
+      onNavigateToHistory: () {
+        _selectDestination(SidebarDestination.wishes);
+      },
+    );
+  }
+
+  void _handleKeyEvent(KeyEvent event) {
+    if (event is KeyDownEvent) {
+      final isCtrl = HardwareKeyboard.instance.isControlPressed;
+
+      // Ctrl + I (Import)
+      if (isCtrl && event.logicalKey == LogicalKeyboardKey.keyI) {
+        _openImportMenu();
+      }
+      // Ctrl + K (Command Palette)
+      else if (isCtrl && event.logicalKey == LogicalKeyboardKey.keyK) {
+        _openCommandPalette();
+      }
+      // Ctrl + , (Settings)
+      else if (isCtrl && event.logicalKey == LogicalKeyboardKey.comma) {
+        _selectDestination(SidebarDestination.settings);
+      }
+      // Ctrl + E (Export)
+      else if (isCtrl && event.logicalKey == LogicalKeyboardKey.keyE) {
+        final l10n = AppLocalizations.of(context);
+        _selectDestination(SidebarDestination.backup);
+        AppToast.show(
+          context,
+          message: l10n.openedExportManager,
+          type: AppToastType.info,
+        );
+      }
+      // Ctrl + Z (Undo)
+      else if (isCtrl && event.logicalKey == LogicalKeyboardKey.keyZ) {
+        ref.read(wishHistoryProvider.notifier).undoDelete();
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = ref.watch(settingsProvider);
+    final settingsNotifier = ref.read(settingsProvider.notifier);
+
+    return KeyboardListener(
+      focusNode: _keyboardFocusNode,
+      autofocus: true,
+      onKeyEvent: _handleKeyEvent,
+      child: Scaffold(
+        backgroundColor: context.appColors.background,
+        body: Column(
+          children: [
+            // Top Window Title Bar
+            DesktopTitleBar(
+              onOpenCommandPalette: _openCommandPalette,
+              onOpenImport: _openImportMenu,
+            ),
+
+            // Shell Body (Sidebar + Content Area)
+            Expanded(
+              child: Row(
+                children: [
+                  DesktopSidebar(
+                    currentDestination: _currentDestination,
+                    onDestinationSelected: _selectDestination,
+                    isCollapsed: settings.collapseSidebar,
+                    onToggleCollapse: () => settingsNotifier.toggleSidebar(),
+                    activeAccount: ref.watch(activeAccountProvider),
+                    onSwitchAccount: () => AccountSwitcherDialog.show(context),
+                  ),
+
+                  // Responsive Content Area
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1600),
+                        child: IndexedStack(
+                          index: _currentDestination.index,
+                          sizing: StackFit.expand,
+                          children: [
+                            for (final destination in SidebarDestination.values)
+                              _visitedDestinations.contains(destination)
+                                  ? _screens[destination.index]
+                                  : const SizedBox.shrink(),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "info": {
+    "version": "v4.2",
+    "export_timestamp": 1740873600,
+    "export_app": "Wish Tracker Desktop",
+    "export_app_version": "1.0.0"
+  },
+  "hk4e": [
+    {
+      "uid": "600123456",
+      "timezone": -5,
+      "lang": "en-us",
+      "list": [
+        {
+          "uigf_gacha_type": "301",
+          "gacha_type": "301",
+          "item_id": "10000072",
+          "count": "1",
+          "time": "2024-01-10 18:25:30",
+          "name": "Columbina",
+          "item_type": "Character",
+          "rank_type": "5",
+          "id": "123456789012345678909999"
+        }
+      ]
+    }
+  ]
+}

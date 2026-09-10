@@ -1,0 +1,19 @@
+{
+  "2001": {
+    "order_number": 2,
+    "start_time": "2026/10/01 18:00",
+    "end_time": "2026/10/21 14:59",
+    "version_number": "7.1",
+    "UIGF_pool_type": 500,
+    "UpOrangeList": [10000003, 10000016, 10000035, 10000041, 10000042],
+    "UpPurpleList": [10000034, 10000031, 10000032],
+    "en-us": {
+      "banner_name": "Ode to the Dawn Breeze",
+      "banner_image": "https://example.com/banners/en_2001.png"
+    },
+    "es": {
+      "banner_name": "Balada de la Brisa Matutina",
+      "banner_image": "https://example.com/banners/es_2001.png"
+    }
+  }
+}

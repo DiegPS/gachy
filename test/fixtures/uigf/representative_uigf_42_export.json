@@ -1,0 +1,91 @@
+{
+  "info": {
+    "export_timestamp": 1735689600,
+    "export_app": "Wishi",
+    "export_app_version": "1.0.0",
+    "version": "v4.2"
+  },
+  "hk4e": [
+    {
+      "uid": "600123456",
+      "timezone": -5,
+      "lang": "es-es",
+      "list": [
+        {
+          "uigf_gacha_type": "301",
+          "gacha_type": "301",
+          "item_id": "10000072",
+          "count": "1",
+          "time": "2024-01-10 13:00:00",
+          "name": "Columbina",
+          "item_type": "Character",
+          "rank_type": "5",
+          "id": "1704911130000000001"
+        },
+        {
+          "uigf_gacha_type": "301",
+          "gacha_type": "400",
+          "item_id": "10000078",
+          "count": "1",
+          "time": "2024-01-10 13:01:00",
+          "name": "Ineffa",
+          "item_type": "Character",
+          "rank_type": "5",
+          "id": "1704911130000000002"
+        },
+        {
+          "uigf_gacha_type": "302",
+          "gacha_type": "302",
+          "item_id": "11509",
+          "count": "1",
+          "time": "2024-01-10 13:02:00",
+          "name": "Mistsplitter Reforged",
+          "item_type": "Weapon",
+          "rank_type": "5",
+          "id": "1704911130000000003"
+        },
+        {
+          "uigf_gacha_type": "500",
+          "gacha_type": "500",
+          "item_id": "10000003",
+          "count": "1",
+          "time": "2024-01-10 13:03:00",
+          "name": "Jean",
+          "item_type": "Character",
+          "rank_type": "5",
+          "id": "1704911130000000004"
+        },
+        {
+          "uigf_gacha_type": "301",
+          "gacha_type": "301",
+          "item_id": "",
+          "count": "1",
+          "time": "2024-01-10 13:04:00",
+          "name": "Unknown Pull",
+          "item_type": "Character",
+          "rank_type": "4",
+          "id": "1704911130000000005"
+        }
+      ]
+    }
+  ],
+  "hk4e_ugc": [
+    {
+      "uid": "600123456",
+      "timezone": -5,
+      "lang": "es-es",
+      "list": [
+        {
+          "id": "1000000000000000001",
+          "schedule_id": "2001",
+          "item_type": "Miliastra Module",
+          "item_id": "90001",
+          "item_name": "Wonderland Core",
+          "rank_type": "5",
+          "time": "2024-04-01 12:00:00",
+          "op_gacha_type": "1000"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wish_tracker/domain/models/cancellation_token.dart';
+import 'package:wish_tracker/domain/models/game_detection_result.dart';
+import 'package:wish_tracker/domain/models/import_progress.dart';
+import 'package:wish_tracker/domain/models/import_result.dart';
+import 'package:wish_tracker/domain/services/local_game_bridge.dart';
+import 'package:wish_tracker/features/import/providers/background_sync_provider.dart';
+import 'package:wish_tracker/features/import/providers/import_state_provider.dart';
+import 'package:wish_tracker/l10n/generated/app_localizations.dart';
+import 'package:wish_tracker/ui/layout/title_bar.dart';
+import 'package:wish_tracker/ui/theme/app_theme.dart';
+import 'package:wish_tracker/data/database/database_provider.dart';
+
+import '../../support/fixture_repository_bundle.dart';
+
+class _BackgroundBridge implements LocalGameBridge {
+  _BackgroundBridge({required this.ready, this.inserted = 0});
+
+  final bool ready;
+  final int inserted;
+  int detectionCalls = 0;
+  int importCalls = 0;
+
+  @override
+  Future<GameDetectionResult> checkGameStatus() async {
+    detectionCalls++;
+    return GameDetectionResult(
+      isGameRunning: false,
+      isLogFound: ready,
+      isCacheFound: ready,
+      isWishHistoryAvailable: ready,
+    );
+  }
+
+  @override
+  Future<ImportResult> importWishes({
+    void Function(ImportProgress)? onProgress,
+    bool fullRescan = false,
+    CancellationToken? cancellationToken,
+  }) async {
+    importCalls++;
+    onProgress?.call(
+      const ImportProgress(
+        stage: 'downloading',
+        message: 'Synchronizing latest wishes…',
+      ),
+    );
+    return ImportResult(inserted: inserted, incrementalBanners: 3);
+  }
+}
+
+void main() {
+  test('launch sync runs once and reports imported wishes', () async {
+    final bridge = _BackgroundBridge(ready: true, inserted: 4);
+    final container = ProviderContainer(
+      overrides: [
+        repositoryOverridesProvider.overrideWithValue(
+          createFixtureRepositoryBundle(),
+        ),
+        localGameBridgeProvider.overrideWithValue(bridge),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final notifier = container.read(backgroundSyncProvider.notifier);
+    await notifier.startLaunchSync();
+    await notifier.startLaunchSync();
+
+    final state = container.read(backgroundSyncProvider);
+    expect(state.status, BackgroundSyncStatus.success);
+    expect(state.message, contains('4 new wishes'));
+    expect(bridge.detectionCalls, 1);
+    expect(bridge.importCalls, 1);
+  });
+
+  test('a valid cache works even when Genshin is closed', () async {
+    final bridge = _BackgroundBridge(ready: true);
+    final container = ProviderContainer(
+      overrides: [
+        repositoryOverridesProvider.overrideWithValue(
+          createFixtureRepositoryBundle(),
+        ),
+        localGameBridgeProvider.overrideWithValue(bridge),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(backgroundSyncProvider.notifier).syncNow();
+
+    expect(
+      container.read(backgroundSyncProvider).status,
+      BackgroundSyncStatus.success,
+    );
+    expect(bridge.importCalls, 1);
+  });
+
+  test('missing cache stays silent and explains how to enable sync', () async {
+    final bridge = _BackgroundBridge(ready: false);
+    final container = ProviderContainer(
+      overrides: [
+        repositoryOverridesProvider.overrideWithValue(
+          createFixtureRepositoryBundle(),
+        ),
+        localGameBridgeProvider.overrideWithValue(bridge),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(backgroundSyncProvider.notifier).syncNow();
+
+    final state = container.read(backgroundSyncProvider);
+    expect(state.status, BackgroundSyncStatus.unavailable);
+    expect(state.message, contains('Open Wish History'));
+    expect(bridge.importCalls, 0);
+  });
+
+  testWidgets('desktop title bar exposes the concrete launch-sync result', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1100, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final bridge = _BackgroundBridge(ready: true, inserted: 4);
+    final container = ProviderContainer(
+      overrides: [
+        repositoryOverridesProvider.overrideWithValue(
+          createFixtureRepositoryBundle(),
+        ),
+        localGameBridgeProvider.overrideWithValue(bridge),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(backgroundSyncProvider.notifier).syncNow();
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.darkTheme,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: DesktopTitleBar(
+              onOpenCommandPalette: () {},
+              onOpenImport: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('background-sync-status')), findsOneWidget);
+    expect(find.text('+4 wishes'), findsOneWidget);
+    expect(bridge.importCalls, 1);
+    expect(tester.takeException(), isNull);
+  });
+}

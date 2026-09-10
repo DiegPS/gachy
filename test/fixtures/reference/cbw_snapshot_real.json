@@ -1,0 +1,53 @@
+{
+  "1001": {
+    "order_number": 1,
+    "start_time": "2026/09/10 18:00",
+    "end_time": "2026/09/30 14:59",
+    "version_number": "7.0",
+    "UIGF_pool_type": 301,
+    "UpOrangeList": [10000150],
+    "UpPurpleList": [10000043, 10000031, 10000032],
+    "en-us": {
+      "banner_name": "Dance of the Frozen Lily",
+      "banner_image": "https://example.com/banners/en_1001.png"
+    },
+    "es": {
+      "banner_name": "Danza del Lirio Helado",
+      "banner_image": "https://example.com/banners/es_1001.png"
+    }
+  },
+  "1002": {
+    "order_number": 1,
+    "start_time": "2026/09/10 18:00",
+    "end_time": "2026/09/30 14:59",
+    "version_number": "7.0",
+    "UIGF_pool_type": 400,
+    "UpOrangeList": [10000087],
+    "UpPurpleList": [10000043, 10000031, 10000032],
+    "en-us": {
+      "banner_name": "Decree of the Depths",
+      "banner_image": "https://example.com/banners/en_1002.png"
+    },
+    "es": {
+      "banner_name": "Decreto de las Profundidades",
+      "banner_image": "https://example.com/banners/es_1002.png"
+    }
+  },
+  "1003": {
+    "order_number": 1,
+    "start_time": "2026/09/10 18:00",
+    "end_time": "2026/09/30 14:59",
+    "version_number": "7.0",
+    "UIGF_pool_type": 302,
+    "UpOrangeList": [11516, 12513],
+    "UpPurpleList": [11401, 12401, 13401],
+    "en-us": {
+      "banner_name": "Epitome Invocation",
+      "banner_image": "https://example.com/banners/en_1003.png"
+    },
+    "es": {
+      "banner_name": "Encarnación Divina",
+      "banner_image": "https://example.com/banners/es_1003.png"
+    }
+  }
+}
