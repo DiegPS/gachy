@@ -1,8 +1,7 @@
 # Wishi — Partner Center submission metadata
 
-This document records the intended version 1.0.0 submission choices. Values
-assigned by Microsoft remain intentionally blank until the product name is
-reserved in Partner Center.
+This document records the intended version 1.0.0 submission choices and the
+identity assigned after reserving Wishi in Partner Center.
 
 ## Pricing and availability
 
@@ -99,14 +98,14 @@ screenshots in
 
 ## Microsoft-assigned identity
 
-After reserving **Wishi**, copy these exact values from **Product management →
-Product identity**:
+Reserved product identity copied from **Product management → Product identity**
+on 2026-09-10:
 
-- Package/Identity/Name: `________________`
-- Package/Identity/Publisher: `________________`
-- Publisher display name: `________________`
-- Package family name: `________________`
-- Store ID: `________________`
+- Package/Identity/Name: `DiegPS.Wishi`
+- Package/Identity/Publisher: `CN=6BE6AE18-C648-4E5F-8FDA-7901A0B883EF`
+- Publisher display name: `DiegPS`
+- Package family name: `DiegPS.Wishi_5r15ntm5fnab6`
+- Store ID: `9PKPB494DRX8`
 
 Never derive or invent these values. Microsoft explains their source in
 [View product identity details](https://learn.microsoft.com/en-us/windows/apps/publish/view-app-identity-details).

@@ -199,7 +199,7 @@ void main() {
 
       final tgtRow = await appDb
           .customSelect(
-            'SELECT name, current_copies, desired_copies FROM planner_targets WHERE id = "tgt_1";',
+            "SELECT name, current_copies, desired_copies FROM planner_targets WHERE id = 'tgt_1';",
           )
           .getSingle();
       expect(tgtRow.read<String>('name'), 'Columbina');

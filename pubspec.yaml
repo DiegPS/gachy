@@ -82,9 +82,9 @@ flutter:
 
 msix_config:
   display_name: Wishi
-  publisher_display_name: Wishi Contributors
-  identity_name: Wishi.Local
-  publisher: CN=Wishi Contributors
+  publisher_display_name: DiegPS
+  identity_name: DiegPS.Wishi
+  publisher: CN=6BE6AE18-C648-4E5F-8FDA-7901A0B883EF
   msix_version: 1.0.0.0
   logo_path: assets/branding/wish_tracker_store_logo.png
   capabilities: internetClient
@@ -92,7 +92,7 @@ msix_config:
   architecture: x64
   output_name: wishi
   install_certificate: false
-  store: false
+  store: true
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -37,7 +37,8 @@ separate entrypoint:
 flutter run -t lib/main_demo.dart
 ```
 
-Before producing the Store package, replace the local values under `msix_config` with the exact Name, Publisher, and Publisher Display Name assigned in Partner Center. Then set `store: true` and run `dart run msix:create --store`.
+The `msix_config` identity matches the Wishi product reserved in Partner Center.
+Generate the submission package with `dart run msix:create --store`.
 
 ### Windows accessibility status
 

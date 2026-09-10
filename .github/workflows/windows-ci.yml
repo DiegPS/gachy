@@ -47,10 +47,23 @@ jobs:
       - name: Build Windows release
         run: flutter build windows --release
 
-      - name: Upload Windows release bundle
+      - name: Build Microsoft Store MSIX
+        run: dart run msix:create --store
+
+      - name: Upload portable Windows release bundle
         uses: actions/upload-artifact@v7
         with:
-          name: wishi-windows-x64-${{ github.sha }}
-          path: build/windows/x64/runner/Release/
+          name: wishi-portable-windows-x64-${{ github.sha }}
+          path: |
+            build/windows/x64/runner/Release/
+            !build/windows/x64/runner/Release/wishi.msix
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Partner Center MSIX
+        uses: actions/upload-artifact@v7
+        with:
+          name: wishi-partner-center-msix-${{ github.sha }}
+          path: build/windows/x64/runner/Release/wishi.msix
           if-no-files-found: error
           retention-days: 14

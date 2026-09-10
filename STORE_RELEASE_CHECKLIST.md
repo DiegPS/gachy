@@ -10,26 +10,31 @@
 - [x] Live-network acceptance resolves current banners/artwork and performs an isolated incremental HoYoverse import.
 - [x] The release/MSIX payload contains no demo account markers or persisted authkey values.
 - [x] `flutter build windows --release` succeeds.
-- [x] `dart run msix:create` produces an installable local MSIX.
+- [x] `dart run msix:create --store` produces the final-identity Partner Center MSIX.
 - [ ] Windows App Certification Kit passes the final Partner Center package.
 
-Latest local package evidence (2026-09-10):
+Latest Partner Center package evidence (2026-09-10):
 
 - Package: `build/windows/x64/runner/Release/wishi.msix`
-- Size: 19,350,717 bytes
-- SHA-256: `DA5F1DEDD4E764BC19B5EF0FE09794393B7F179D037CFF094DCAF5CC4C853D8C`
-- Current local certificate: self-signed MSIX testing certificate; expected to be untrusted and not suitable for Store submission.
-- WACK is installed, but the local run did not start because its required administrator elevation was cancelled. Re-run from an elevated terminal after applying the final Partner Center identity.
+- Size: 19,341,261 bytes
+- SHA-256: `E3DCC6B3A76C6A93CED647798DE045A0F01A8E54AB35D934358A640D52B293C9`
+- Identity: `DiegPS.Wishi`
+- Publisher: `CN=6BE6AE18-C648-4E5F-8FDA-7901A0B883EF`
+- Publisher display name: `DiegPS`
+- Signature status: unsigned, as required before Partner Center applies Store signing.
+- Payload inspection: 119 files; no production UID, authkey value, local username, or demo-account marker found.
+- WACK is installed, but it requires administrator elevation on this machine. Re-run against this final-identity package from an elevated terminal.
 
 ## Partner Center identity
 
-- [ ] Reserve the final product name.
-- [ ] Replace `Wishi.Local` with the exact Package/Identity/Name.
-- [ ] Replace `CN=Wishi Contributors` with the exact Package/Identity/Publisher.
-- [ ] Replace the publisher display name with the exact Partner Center value.
-- [ ] Set `store: true` and generate the Store package.
+- [x] Reserve the final product name.
+- [x] Replace `Wishi.Local` with the exact Package/Identity/Name.
+- [x] Replace `CN=Wishi Contributors` with the exact Package/Identity/Publisher.
+- [x] Replace the publisher display name with the exact Partner Center value.
+- [x] Set `store: true` and generate the Store package.
 
-These three identity values cannot be invented locally; Microsoft assigns them to the reserved product.
+These values were copied from Partner Center on 2026-09-10. They must remain
+identical in every Store package; Microsoft assigns them to the reserved product.
 
 ## Listing and policy
 

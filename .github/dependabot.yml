@@ -5,6 +5,13 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: sqlite3
+        update-types: [version-update:semver-major]
+      - dependency-name: sqlite3_flutter_libs
+        update-types: [version-update:semver-major]
+      - dependency-name: drift_flutter
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /
