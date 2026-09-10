@@ -12,10 +12,11 @@ import '../../features/accounts/providers/account_provider.dart';
 import '../../features/accounts/presentation/account_switcher_dialog.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../features/import/providers/background_sync_provider.dart';
+import '../../features/import/providers/import_execution_gate.dart';
 
 class DesktopTitleBar extends ConsumerWidget {
   final VoidCallback onOpenCommandPalette;
-  final VoidCallback onOpenImport;
+  final VoidCallback? onOpenImport;
 
   const DesktopTitleBar({
     super.key,
@@ -27,6 +28,7 @@ class DesktopTitleBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final activeAccount = ref.watch(activeAccountProvider);
     final backgroundSync = ref.watch(backgroundSyncProvider);
+    final importExecution = ref.watch(importExecutionGateProvider);
     final l10n = AppLocalizations.of(context);
 
     return Container(
@@ -93,8 +95,9 @@ class DesktopTitleBar extends ConsumerWidget {
 
           _SyncStatusPill(
             state: backgroundSync,
+            globalImport: importExecution,
             l10n: l10n,
-            onTap: backgroundSync.isBusy
+            onTap: backgroundSync.isBusy || importExecution.isRunning
                 ? null
                 : () => ref.read(backgroundSyncProvider.notifier).syncNow(),
           ),
@@ -114,7 +117,7 @@ class DesktopTitleBar extends ConsumerWidget {
             icon: const Icon(Icons.download),
             size: 30,
             tooltip: '${l10n.importWishes} (Ctrl+I)',
-            onPressed: onOpenImport,
+            onPressed: importExecution.isRunning ? null : onOpenImport,
           ),
           const SizedBox(width: AppSpacing.spacing8),
 
@@ -128,63 +131,73 @@ class DesktopTitleBar extends ConsumerWidget {
 
 class _SyncStatusPill extends StatelessWidget {
   final BackgroundSyncState state;
+  final ImportExecutionState globalImport;
   final VoidCallback? onTap;
   final AppLocalizations l10n;
 
   const _SyncStatusPill({
     required this.state,
+    required this.globalImport,
     required this.onTap,
     required this.l10n,
   });
 
   @override
   Widget build(BuildContext context) {
-    final (icon, label, color) = switch (state.status) {
-      BackgroundSyncStatus.checkingCache => (
-        Icons.manage_search,
-        l10n.checkingCache,
-        context.appColors.goldAccent,
-      ),
-      BackgroundSyncStatus.syncing => (
-        Icons.sync,
-        l10n.syncingWishes,
-        context.appColors.goldAccent,
-      ),
-      BackgroundSyncStatus.success => (
-        state.issue == BackgroundSyncIssue.differentAccount
-            ? Icons.account_circle_outlined
-            : Icons.check_circle_outline,
-        state.issue == BackgroundSyncIssue.differentAccount
-            ? l10n.otherUidSynced
-            : (state.result?.inserted ?? 0) > 0
-            ? l10n.syncNewWishes(state.result!.inserted)
-            : l10n.upToDate,
-        state.issue == BackgroundSyncIssue.differentAccount
-            ? context.appColors.warning
-            : context.appColors.success,
-      ),
-      BackgroundSyncStatus.unavailable => (
-        Icons.cloud_off_outlined,
-        l10n.openGenshin,
-        context.appColors.textMuted,
-      ),
-      BackgroundSyncStatus.error => (
-        Icons.sync_problem_outlined,
-        switch (state.issue) {
-          BackgroundSyncIssue.credentialExpired ||
-          BackgroundSyncIssue.credentialInvalid => l10n.openHistoryShort,
-          BackgroundSyncIssue.network => l10n.offline,
-          BackgroundSyncIssue.rateLimited => l10n.tryLater,
-          _ => l10n.needsAttention,
-        },
-        context.appColors.warning,
-      ),
-      BackgroundSyncStatus.idle => (
-        Icons.sync,
-        l10n.syncWishes,
-        context.appColors.textSecondary,
-      ),
-    };
+    final isOtherImportRunning = globalImport.isRunning && !state.isBusy;
+    final (icon, label, color) = isOtherImportRunning
+        ? (Icons.sync, l10n.importInProgress, context.appColors.goldAccent)
+        : switch (state.status) {
+            BackgroundSyncStatus.checkingCache => (
+              Icons.manage_search,
+              l10n.checkingCache,
+              context.appColors.goldAccent,
+            ),
+            BackgroundSyncStatus.syncing => (
+              Icons.sync,
+              l10n.syncingWishes,
+              context.appColors.goldAccent,
+            ),
+            BackgroundSyncStatus.success => (
+              state.issue == BackgroundSyncIssue.differentAccount
+                  ? Icons.account_circle_outlined
+                  : state.issue == BackgroundSyncIssue.backupPending
+                  ? Icons.cloud_sync_outlined
+                  : Icons.check_circle_outline,
+              state.issue == BackgroundSyncIssue.differentAccount
+                  ? l10n.otherUidSynced
+                  : state.issue == BackgroundSyncIssue.backupPending
+                  ? l10n.backupPendingShort
+                  : (state.result?.inserted ?? 0) > 0
+                  ? l10n.syncNewWishes(state.result!.inserted)
+                  : l10n.upToDate,
+              state.issue == BackgroundSyncIssue.differentAccount ||
+                      state.issue == BackgroundSyncIssue.backupPending
+                  ? context.appColors.warning
+                  : context.appColors.success,
+            ),
+            BackgroundSyncStatus.unavailable => (
+              Icons.cloud_off_outlined,
+              l10n.openGenshin,
+              context.appColors.textMuted,
+            ),
+            BackgroundSyncStatus.error => (
+              Icons.sync_problem_outlined,
+              switch (state.issue) {
+                BackgroundSyncIssue.credentialExpired ||
+                BackgroundSyncIssue.credentialInvalid => l10n.openHistoryShort,
+                BackgroundSyncIssue.network => l10n.offline,
+                BackgroundSyncIssue.rateLimited => l10n.tryLater,
+                _ => l10n.needsAttention,
+              },
+              context.appColors.warning,
+            ),
+            BackgroundSyncStatus.idle => (
+              Icons.sync,
+              l10n.syncWishes,
+              context.appColors.textSecondary,
+            ),
+          };
 
     final content = Semantics(
       button: onTap != null,
@@ -249,6 +262,9 @@ class _SyncStatusPill extends StatelessWidget {
   }
 
   String _localizedMessage() {
+    if (globalImport.isRunning && !state.isBusy) {
+      return l10n.globalImportAlreadyRunning;
+    }
     if (state.issue == BackgroundSyncIssue.cacheMissing) {
       return l10n.syncCacheMissing;
     }
@@ -264,11 +280,28 @@ class _SyncStatusPill extends StatelessWidget {
     if (state.issue == BackgroundSyncIssue.rateLimited) {
       return l10n.syncRateLimited;
     }
+    if (state.issue == BackgroundSyncIssue.backupPending) {
+      return l10n.backupPendingMessage;
+    }
     if (state.status == BackgroundSyncStatus.checkingCache) {
-      return l10n.checkingCache;
+      return l10n.launchSyncDescription;
     }
     if (state.status == BackgroundSyncStatus.syncing) {
-      return l10n.syncingWishes;
+      final progress = state.progress;
+      if (progress == null) return l10n.syncingWishes;
+      return switch (progress.stage) {
+        'init' || 'detecting' || 'reading_cache' => l10n.progressReadingCache,
+        'connecting' => l10n.progressConnecting,
+        'downloading' => l10n.progressDownloading(
+          progress.currentBannerName ?? l10n.wishHistory,
+          progress.pagesFetched,
+          progress.itemsFetched,
+        ),
+        'saving' => l10n.progressSaving,
+        'backing_up' => l10n.progressBackingUp,
+        'completed' => l10n.progressCompleted,
+        _ => l10n.progressGeneric,
+      };
     }
     if (state.status == BackgroundSyncStatus.error) {
       return l10n.syncUnexpected;

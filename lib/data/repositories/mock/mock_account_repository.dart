@@ -5,8 +5,18 @@ import '../../../domain/repositories/account_repository.dart';
 import '../../mock_data.dart';
 
 class MockAccountRepository implements AccountRepository {
-  final List<Account> _accounts = List.from(MockData.initialAccounts);
-  String _activeId = 'acc_america_main';
+  MockAccountRepository({List<Account>? initialAccounts, String? activeId})
+    : _accounts = List.from(initialAccounts ?? MockData.initialAccounts),
+      _activeId =
+          activeId ??
+          (initialAccounts == null
+              ? 'acc_america_main'
+              : initialAccounts.isEmpty
+              ? ''
+              : initialAccounts.first.internalId);
+
+  final List<Account> _accounts;
+  String _activeId;
 
   final _activeAccountController = StreamController<Account?>.broadcast();
   final _allAccountsController = StreamController<List<Account>>.broadcast();

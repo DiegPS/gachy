@@ -17,16 +17,8 @@ class BackupFormatException implements Exception {
 }
 
 class DriftBackupRepository implements BackupRepository {
-  static const int _formatVersion = 2;
+  static const int _formatVersion = 1;
   static const String _formatName = 'WishiBackup';
-  static const Set<String> _acceptedFormatNames = {
-    _formatName,
-    'WishTrackerBackup',
-  };
-  static const Set<String> _optionalSyncTables = {
-    'wish_sync_checkpoints',
-    'wish_sync_manifest',
-  };
   static const List<String> _contentTables = [
     'accounts',
     'import_sessions',
@@ -56,6 +48,9 @@ class DriftBackupRepository implements BackupRepository {
   ];
 
   final AppDatabase _db;
+  bool _sessionRecoveryInitialized = false;
+  String? _sessionBaselineId;
+  String? _priorRecoveryId;
 
   DriftBackupRepository(this._db);
 
@@ -70,6 +65,7 @@ class DriftBackupRepository implements BackupRepository {
     required BackupType type,
     String? note,
   }) async {
+    await _initializeSessionRecoverySlots();
     final accounts = await _db.accountDao.getAllAccounts();
     int totalWishes = 0;
     for (final acc in accounts) {
@@ -83,33 +79,91 @@ class DriftBackupRepository implements BackupRepository {
       '${backupDir.path}${Platform.pathSeparator}$recordId.sqlite3',
     );
 
-    await _writeConsistentSnapshot(snapshotFile);
-    final fileSize = await snapshotFile.length();
-
-    final record = BackupRecord(
-      id: recordId,
-      timestamp: now,
-      type: type,
-      accountsCount: accounts.length,
-      wishesCount: totalWishes,
-      fileSizeBytes: fileSize,
-      note: note ?? 'Point-in-time safety snapshot',
-      filePath: snapshotFile.path,
-    );
-
     try {
+      await _writeConsistentSnapshot(
+        snapshotFile,
+        expectedAccounts: accounts.length,
+        expectedWishes: totalWishes,
+      );
+      final fileSize = await snapshotFile.length();
+      final record = BackupRecord(
+        id: recordId,
+        timestamp: now,
+        type: type,
+        accountsCount: accounts.length,
+        wishesCount: totalWishes,
+        fileSizeBytes: fileSize,
+        note: note ?? 'Point-in-time safety snapshot',
+        filePath: snapshotFile.path,
+      );
       await _db.backupDao.insertSnapshot(record.toCompanion());
-      await _rotateAutomaticSnapshots();
+      await _applySnapshotRetention();
+      return record;
     } catch (_) {
       try {
-        await _db.backupDao.deleteSnapshot(record.id);
+        await _db.backupDao.deleteSnapshot(recordId);
       } catch (_) {
         // Preserve the original snapshot/rotation failure.
       }
       if (await snapshotFile.exists()) await snapshotFile.delete();
       rethrow;
     }
-    return record;
+  }
+
+  @override
+  Future<BackupRecord?> ensurePostImportSnapshot() async {
+    await _initializeSessionRecoverySlots();
+    final completed = await _db.customSelect('''
+      SELECT id, completed_at
+      FROM import_sessions
+      WHERE status = 'completed'
+        AND records_added > 0
+        AND completed_at IS NOT NULL
+      ORDER BY completed_at DESC
+      LIMIT 1
+    ''').getSingleOrNull();
+    if (completed == null) return null;
+
+    final completedAt = DateTime.fromMillisecondsSinceEpoch(
+      completed.read<int>('completed_at') * 1000,
+      isUtc: true,
+    );
+    final completedSessionId = completed.read<String>('id');
+    final latestConfirmed = (await getSnapshots())
+        .where((snapshot) => _isAutomaticRecovery(snapshot.type))
+        .firstOrNull;
+    if (latestConfirmed != null &&
+        _snapshotCoversImport(
+          snapshot: latestConfirmed,
+          importSessionId: completedSessionId,
+          completedAt: completedAt,
+        )) {
+      final path = latestConfirmed.filePath;
+      if (path != null) {
+        try {
+          await _verifySnapshotFile(
+            File(path),
+            expectedAccounts: latestConfirmed.accountsCount,
+            expectedWishes: latestConfirmed.wishesCount,
+          );
+          await _applySnapshotRetention();
+          return null;
+        } catch (_) {
+          // A database row is not a recovery point unless its file still
+          // exists, passes integrity, and contains the recorded row counts.
+          await deleteSnapshot(latestConfirmed.id);
+        }
+      } else {
+        await deleteSnapshot(latestConfirmed.id);
+      }
+    }
+
+    await _db.verifyCommittedState();
+    await _db.checkpointWal();
+    return createSnapshot(
+      type: BackupType.afterImport,
+      note: 'Verified recovery point after successful HoYoverse import',
+    );
   }
 
   @override
@@ -171,20 +225,16 @@ class DriftBackupRepository implements BackupRepository {
     try {
       final decoded = jsonDecode(jsonContent);
       if (decoded is! Map<String, dynamic> ||
-          !_acceptedFormatNames.contains(decoded['format']) ||
+          decoded['format'] != _formatName ||
           decoded['version'] != _formatVersion ||
           decoded['schemaVersion'] is! int ||
-          (decoded['schemaVersion'] as int) < 8 ||
-          (decoded['schemaVersion'] as int) > _db.schemaVersion ||
+          decoded['schemaVersion'] != _db.schemaVersion ||
           decoded['tables'] is! Map<String, dynamic>) {
         return false;
       }
 
       final rawTables = decoded['tables'] as Map<String, dynamic>;
       for (final table in _contentTables) {
-        if (_optionalSyncTables.contains(table) && rawTables[table] == null) {
-          continue;
-        }
         if (rawTables[table] is! List) return false;
       }
 
@@ -230,14 +280,26 @@ class DriftBackupRepository implements BackupRepository {
     }
   }
 
-  Future<void> _writeConsistentSnapshot(File destination) async {
+  Future<void> _writeConsistentSnapshot(
+    File destination, {
+    required int expectedAccounts,
+    required int expectedWishes,
+  }) async {
     if (await destination.exists()) await destination.delete();
     final escapedPath = destination.path.replaceAll("'", "''");
     await _db.customStatement("VACUUM INTO '$escapedPath'");
-    await _verifySnapshotFile(destination);
+    await _verifySnapshotFile(
+      destination,
+      expectedAccounts: expectedAccounts,
+      expectedWishes: expectedWishes,
+    );
   }
 
-  Future<void> _verifySnapshotFile(File file) async {
+  Future<void> _verifySnapshotFile(
+    File file, {
+    int? expectedAccounts,
+    int? expectedWishes,
+  }) async {
     if (!await file.exists() || await file.length() < 100) {
       throw StateError('The SQLite snapshot was not created correctly.');
     }
@@ -253,6 +315,26 @@ class DriftBackupRepository implements BackupRepository {
           : result.first.data.values.firstOrNull;
       if (value != 'ok') {
         throw StateError('SQLite integrity check failed: $value');
+      }
+      if (expectedAccounts != null) {
+        final accounts = await _db
+            .customSelect('SELECT COUNT(*) AS count FROM $alias.accounts')
+            .getSingle();
+        if (accounts.read<int>('count') != expectedAccounts) {
+          throw StateError(
+            'SQLite snapshot account count does not match its manifest.',
+          );
+        }
+      }
+      if (expectedWishes != null) {
+        final wishes = await _db
+            .customSelect('SELECT COUNT(*) AS count FROM $alias.wishes')
+            .getSingle();
+        if (wishes.read<int>('count') != expectedWishes) {
+          throw StateError(
+            'SQLite snapshot wish count does not match its manifest.',
+          );
+        }
       }
     } finally {
       await _db.customStatement('DETACH DATABASE $alias');
@@ -276,12 +358,6 @@ class DriftBackupRepository implements BackupRepository {
       for (final table in _contentTables) {
         final mainColumns = await _columnNames('main', table);
         final sourceColumns = await _columnNames(alias, table);
-        if (sourceColumns.isEmpty && _optionalSyncTables.contains(table)) {
-          // Snapshots made before schema 9 legitimately lack sync evidence.
-          // Restoring the user data and leaving these tables empty is safe: the
-          // next direct import performs a conservative full scan once.
-          continue;
-        }
         if (mainColumns.join('|') != sourceColumns.join('|')) {
           throw StateError('Snapshot schema is incompatible for table $table.');
         }
@@ -310,13 +386,50 @@ class DriftBackupRepository implements BackupRepository {
     return rows.map((row) => row.read<String>('name')).toList(growable: false);
   }
 
-  Future<void> _rotateAutomaticSnapshots() async {
+  Future<void> _applySnapshotRetention() async {
+    final entries = await _db.backupDao.getSnapshots();
+    final automatic = entries
+        .where((entry) => _isAutomaticRecovery(entry.toDomain().type))
+        .toList(growable: false);
+    final keepIds = <String>{};
+    if (automatic.isNotEmpty) {
+      final newest = automatic.first;
+      keepIds.add(newest.id);
+      final byId = {for (final entry in automatic) entry.id: entry};
+      final secondaryId =
+          [
+            _sessionBaselineId,
+            _priorRecoveryId,
+            ...automatic.skip(1).map((entry) => entry.id),
+          ].whereType<String>().firstWhere(
+            (id) => id != newest.id && byId.containsKey(id),
+            orElse: () => '',
+          );
+      if (secondaryId.isNotEmpty) keepIds.add(secondaryId);
+
+      // On the first-ever import there is no previous application session.
+      // The first confirmed recovery point becomes the stable session baseline
+      // so further syncs during this run replace only the current slot.
+      _sessionBaselineId ??= newest.id;
+    }
+
     final settings = await _db.settingsDao.getSettings();
-    final maxSnapshots = settings?.maxAutomaticSnapshots ?? 10;
-    final automatic = (await _db.backupDao.getSnapshots())
-        .where((entry) => entry.type == 'auto_snapshot')
-        .skip(maxSnapshots.clamp(1, 100));
-    for (final old in automatic) {
+    final configuredManualLimit = settings?.maxAutomaticSnapshots ?? 10;
+    final manual = entries.where(
+      (entry) => entry.toDomain().type == BackupType.manual,
+    );
+    keepIds.addAll(
+      (configuredManualLimit <= 0
+              ? manual
+              : manual.take(configuredManualLimit.clamp(1, 100)))
+          .map((entry) => entry.id),
+    );
+
+    final managed = entries.where((entry) {
+      final type = entry.toDomain().type;
+      return _isAutomaticRecovery(type) || type == BackupType.manual;
+    });
+    for (final old in managed.where((entry) => !keepIds.contains(entry.id))) {
       final path = old.filePath;
       if (path != null) {
         final file = File(path);
@@ -324,6 +437,47 @@ class DriftBackupRepository implements BackupRepository {
       }
       await _db.backupDao.deleteSnapshot(old.id);
     }
+  }
+
+  Future<void> _initializeSessionRecoverySlots() async {
+    if (_sessionRecoveryInitialized) return;
+    final automatic = (await _db.backupDao.getSnapshots())
+        .where((entry) => _isAutomaticRecovery(entry.toDomain().type))
+        .take(2)
+        .toList(growable: false);
+    _sessionBaselineId = automatic.firstOrNull?.id;
+    _priorRecoveryId = automatic.length > 1 ? automatic[1].id : null;
+    _sessionRecoveryInitialized = true;
+  }
+
+  bool _isAutomaticRecovery(BackupType type) => switch (type) {
+    BackupType.autoSnapshot ||
+    BackupType.beforeImport ||
+    BackupType.afterImport ||
+    BackupType.beforeRestore => true,
+    BackupType.manual || BackupType.cloud => false,
+  };
+
+  bool _snapshotCoversImport({
+    required BackupRecord snapshot,
+    required String importSessionId,
+    required DateTime completedAt,
+  }) {
+    final snapshotMicros = _numericSuffix(snapshot.id);
+    final sessionSuffix = _numericSuffix(importSessionId);
+    if (snapshotMicros != null && sessionSuffix != null) {
+      final sessionMicros = importSessionId.startsWith('import_session_')
+          ? sessionSuffix * 1000
+          : sessionSuffix;
+      return snapshotMicros >= sessionMicros;
+    }
+    return !snapshot.timestamp.toUtc().isBefore(completedAt);
+  }
+
+  int? _numericSuffix(String value) {
+    final separator = value.lastIndexOf('_');
+    if (separator < 0 || separator == value.length - 1) return null;
+    return int.tryParse(value.substring(separator + 1));
   }
 
   bool _isSafeIdentifier(String value) =>

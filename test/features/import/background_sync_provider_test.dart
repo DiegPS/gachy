@@ -12,14 +12,20 @@ import 'package:wish_tracker/l10n/generated/app_localizations.dart';
 import 'package:wish_tracker/ui/layout/title_bar.dart';
 import 'package:wish_tracker/ui/theme/app_theme.dart';
 import 'package:wish_tracker/data/database/database_provider.dart';
+import 'package:wish_tracker/app/app.dart';
 
 import '../../support/fixture_repository_bundle.dart';
 
 class _BackgroundBridge implements LocalGameBridge {
-  _BackgroundBridge({required this.ready, this.inserted = 0});
+  _BackgroundBridge({
+    required this.ready,
+    this.inserted = 0,
+    this.backupWarning,
+  });
 
   final bool ready;
   final int inserted;
+  final String? backupWarning;
   int detectionCalls = 0;
   int importCalls = 0;
 
@@ -47,11 +53,80 @@ class _BackgroundBridge implements LocalGameBridge {
         message: 'Synchronizing latest wishes…',
       ),
     );
-    return ImportResult(inserted: inserted, incrementalBanners: 3);
+    return ImportResult(
+      inserted: inserted,
+      incrementalBanners: 3,
+      backupWarning: backupWarning,
+    );
   }
 }
 
 void main() {
+  testWidgets(
+    'a clean install keeps onboarding visible and does not auto-import cache',
+    (tester) async {
+      tester.view.physicalSize = const Size(1100, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final bridge = _BackgroundBridge(ready: true, inserted: 61);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            repositoryOverridesProvider.overrideWithValue(
+              createFixtureRepositoryBundle(empty: true),
+            ),
+            localGameBridgeProvider.overrideWithValue(bridge),
+          ],
+          child: const WishTrackerApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('overview-onboarding')), findsOneWidget);
+      expect(find.byKey(const Key('overview-startup-gate')), findsNothing);
+      expect(
+        find.text('Understand every wish. Keep every result.'),
+        findsOneWidget,
+      );
+      expect(bridge.detectionCalls, 0);
+      expect(bridge.importCalls, 0);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('the onboarding local-import action opens game detection', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1100, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final bridge = _BackgroundBridge(ready: true);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          repositoryOverridesProvider.overrideWithValue(
+            createFixtureRepositoryBundle(empty: true),
+          ),
+          localGameBridgeProvider.overrideWithValue(bridge),
+        ],
+        child: const WishTrackerApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Find my Genshin wish history'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Automatic Wish History import'), findsOneWidget);
+    expect(find.text('Wish History cache is ready'), findsOneWidget);
+    expect(bridge.detectionCalls, 1);
+    expect(bridge.importCalls, 0);
+    expect(tester.takeException(), isNull);
+  });
+
   test('launch sync runs once and reports imported wishes', () async {
     final bridge = _BackgroundBridge(ready: true, inserted: 4);
     final container = ProviderContainer(
@@ -158,4 +233,56 @@ void main() {
     expect(bridge.importCalls, 1);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'saved wishes and a pending recovery backup are distinguished in the UI',
+    (tester) async {
+      tester.view.physicalSize = const Size(1100, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final bridge = _BackgroundBridge(
+        ready: true,
+        inserted: 3,
+        backupWarning: 'simulated backup failure',
+      );
+      final container = ProviderContainer(
+        overrides: [
+          repositoryOverridesProvider.overrideWithValue(
+            createFixtureRepositoryBundle(),
+          ),
+          localGameBridgeProvider.overrideWithValue(bridge),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(backgroundSyncProvider.notifier).syncNow();
+
+      final state = container.read(backgroundSyncProvider);
+      expect(state.status, BackgroundSyncStatus.success);
+      expect(state.issue, BackgroundSyncIssue.backupPending);
+      expect(state.message, contains('Wishes saved'));
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.darkTheme,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: DesktopTitleBar(
+                onOpenCommandPalette: () {},
+                onOpenImport: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Backup pending'), findsOneWidget);
+      expect(find.text('+3 wishes'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

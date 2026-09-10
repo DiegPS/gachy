@@ -10,8 +10,10 @@ import 'package:wish_tracker/data/repositories/mock/mock_wish_repository.dart';
 ///
 /// Keeping this factory under `test/` ensures production entrypoints never
 /// import the mock repositories or their sample account data.
-RepositoryOverrides createFixtureRepositoryBundle() {
-  final accounts = MockAccountRepository();
+RepositoryOverrides createFixtureRepositoryBundle({bool empty = false}) {
+  final accounts = MockAccountRepository(
+    initialAccounts: empty ? const [] : null,
+  );
   return RepositoryOverrides(
     accounts: accounts,
     backups: MockBackupRepository(),

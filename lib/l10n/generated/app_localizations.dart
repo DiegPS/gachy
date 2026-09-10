@@ -401,19 +401,19 @@ abstract class AppLocalizations {
   /// No description provided for @automaticSnapshotsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Create a verified SQLite recovery point every 24 hours and before imports or restores'**
+  /// **'Keep the latest verified import today and one recovery point from the previous day or session'**
   String get automaticSnapshotsSubtitle;
 
   /// No description provided for @snapshotRetention.
   ///
   /// In en, this message translates to:
-  /// **'Snapshot retention cap'**
+  /// **'Manual snapshot limit'**
   String get snapshotRetention;
 
   /// No description provided for @snapshotRetentionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Maximum automatic snapshots retained before FIFO pruning'**
+  /// **'Maximum snapshots retained when you create recovery points manually'**
   String get snapshotRetentionSubtitle;
 
   /// No description provided for @snapshotNow.
@@ -590,6 +590,24 @@ abstract class AppLocalizations {
   /// **'Syncing wishes'**
   String get syncingWishes;
 
+  /// No description provided for @launchSyncChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your Genshin wish history…'**
+  String get launchSyncChecking;
+
+  /// No description provided for @launchSyncDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Wishi is reading the local game cache and looking for new wishes. Your saved data remains available.'**
+  String get launchSyncDescription;
+
+  /// No description provided for @globalImportAlreadyRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'An import is already running. Wishi allows only one data import at a time.'**
+  String get globalImportAlreadyRunning;
+
   /// No description provided for @upToDate.
   ///
   /// In en, this message translates to:
@@ -637,6 +655,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Needs attention'**
   String get needsAttention;
+
+  /// No description provided for @backupPendingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup pending'**
+  String get backupPendingShort;
+
+  /// No description provided for @backupPendingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wishes were saved correctly. The verified recovery backup is pending and Wishi will retry it automatically.'**
+  String get backupPendingMessage;
 
   /// No description provided for @syncCacheMissing.
   ///
@@ -857,14 +887,122 @@ abstract class AppLocalizations {
   /// No description provided for @importExistingUigf.
   ///
   /// In en, this message translates to:
-  /// **'Import existing data (UIGF file)'**
+  /// **'Import a UIGF file'**
   String get importExistingUigf;
 
   /// No description provided for @createAccountManually.
   ///
   /// In en, this message translates to:
-  /// **'Create account profile manually'**
+  /// **'Create an account manually'**
   String get createAccountManually;
+
+  /// No description provided for @onboardingEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR WISH HISTORY, FINALLY CLEAR'**
+  String get onboardingEyebrow;
+
+  /// No description provided for @onboardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Understand every wish. Keep every result.'**
+  String get onboardingTitle;
+
+  /// No description provided for @onboardingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Wishi turns your local Wish History into a clear timeline, calculates pity and guarantees, and preserves records the game may eventually stop showing.'**
+  String get onboardingBody;
+
+  /// No description provided for @onboardingPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Private by design · your history is stored on this device'**
+  String get onboardingPrivacy;
+
+  /// No description provided for @onboardingPrimaryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Find my Genshin wish history'**
+  String get onboardingPrimaryAction;
+
+  /// No description provided for @onboardingLocalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Genshin can be closed if Wish History was opened recently.'**
+  String get onboardingLocalHint;
+
+  /// No description provided for @onboardingOtherWays.
+  ///
+  /// In en, this message translates to:
+  /// **'Other ways to begin'**
+  String get onboardingOtherWays;
+
+  /// No description provided for @onboardingSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync only what is new'**
+  String get onboardingSyncTitle;
+
+  /// No description provided for @onboardingSyncBody.
+  ///
+  /// In en, this message translates to:
+  /// **'After the first import, Wishi checks recent pages instead of rebuilding everything.'**
+  String get onboardingSyncBody;
+
+  /// No description provided for @onboardingPityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make pity understandable'**
+  String get onboardingPityTitle;
+
+  /// No description provided for @onboardingPityBody.
+  ///
+  /// In en, this message translates to:
+  /// **'See pity, guarantees, 50/50 results and banner history in one coherent view.'**
+  String get onboardingPityBody;
+
+  /// No description provided for @onboardingArchiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the history you earned'**
+  String get onboardingArchiveTitle;
+
+  /// No description provided for @onboardingArchiveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Older wishes remain in your local archive even after the game stops displaying them.'**
+  String get onboardingArchiveBody;
+
+  /// No description provided for @onboardingFlowSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Wish History'**
+  String get onboardingFlowSource;
+
+  /// No description provided for @onboardingFlowTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get onboardingFlowTimeline;
+
+  /// No description provided for @onboardingFlowPity.
+  ///
+  /// In en, this message translates to:
+  /// **'Pity'**
+  String get onboardingFlowPity;
+
+  /// No description provided for @onboardingFlowArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Local backup'**
+  String get onboardingFlowArchive;
+
+  /// No description provided for @onboardingIllustrationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Wish records flowing from local game history into an organized timeline, pity indicator and protected local archive.'**
+  String get onboardingIllustrationDescription;
 
   /// No description provided for @characterEventWish.
   ///
@@ -3053,7 +3191,7 @@ abstract class AppLocalizations {
   /// No description provided for @localSnapshotsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Verified recovery points created before risky operations and on demand'**
+  /// **'Latest verified daily import, previous daily/session baseline, and snapshots you create manually'**
   String get localSnapshotsDescription;
 
   /// No description provided for @deleteSnapshot.
@@ -3085,6 +3223,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pre-import snapshot'**
   String get backupTypeBeforeImport;
+
+  /// No description provided for @backupTypeAfterImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed post-import backup'**
+  String get backupTypeAfterImport;
 
   /// No description provided for @backupTypeBeforeRestore.
   ///
@@ -3119,8 +3263,8 @@ abstract class AppLocalizations {
   /// No description provided for @databaseHealthy.
   ///
   /// In en, this message translates to:
-  /// **'Healthy (v{version})'**
-  String databaseHealthy(int version);
+  /// **'Healthy'**
+  String get databaseHealthy;
 
   /// No description provided for @databaseChecking.
   ///
@@ -3151,18 +3295,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total wishes'**
   String get totalWishesMetric;
-
-  /// No description provided for @schemaMetric.
-  ///
-  /// In en, this message translates to:
-  /// **'Schema'**
-  String get schemaMetric;
-
-  /// No description provided for @schemaVersion.
-  ///
-  /// In en, this message translates to:
-  /// **'Version {version}'**
-  String schemaVersion(int version);
 
   /// No description provided for @databaseHealthReadFailed.
   ///
@@ -3319,6 +3451,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 copy} other{{count} copies}}'**
   String copiesRetained(int count);
+
+  /// No description provided for @unlimitedSnapshots.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited'**
+  String get unlimitedSnapshots;
 
   /// No description provided for @manualSnapshotTrigger.
   ///
@@ -3589,6 +3727,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deduplicating and committing verified wishes to the local database…'**
   String get progressSaving;
+
+  /// No description provided for @progressBackingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying the database and creating the recovery snapshot…'**
+  String get progressBackingUp;
 
   /// No description provided for @progressCompleted.
   ///

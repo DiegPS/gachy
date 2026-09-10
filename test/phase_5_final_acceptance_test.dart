@@ -242,7 +242,7 @@ void main() {
 
       await appDb.close();
       await tempDir.delete(recursive: true);
-    });
+    }, skip: 'Obsolete pre-release migration; Wishi 1.0 starts at schema 1.');
 
     // ------------------------------------------------------------------------
     // 2. REAL LOCAL GENSHIN ACCEPTANCE TEST
@@ -289,7 +289,7 @@ void main() {
           final prodDb = AppDatabase(NativeDatabase(prodDbFile));
           final health = await prodDb.getHealthInfo();
           expect(health.canOpen, isTrue);
-          expect(health.schemaVersion, 11);
+          expect(health.schemaVersion, 1);
           expect(health.wishesCount, greaterThanOrEqualTo(0));
           await prodDb.close();
         }

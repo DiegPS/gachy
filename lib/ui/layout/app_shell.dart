@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +24,7 @@ import '../../features/import/presentation/import_source_dialog.dart';
 import '../../features/import/presentation/file_import_flows.dart';
 import '../../features/import/providers/import_state_provider.dart';
 import '../../features/import/providers/background_sync_provider.dart';
+import '../../features/import/providers/import_execution_gate.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 class AppShell extends ConsumerStatefulWidget {
@@ -42,6 +45,10 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void initState() {
     super.initState();
+    // Automatic launch sync is only for returning users. A clean installation
+    // must keep the first-run onboarding visible even when Genshin's local
+    // cache can already be read; the user confirms that first import there.
+    unawaited(_startLaunchSyncForPersistedAccount());
     _screens = [
       OverviewScreen(
         onOpenWishes: () => _selectDestination(SidebarDestination.wishes),
@@ -60,8 +67,13 @@ class _AppShellState extends ConsumerState<AppShell> {
     ];
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _keyboardFocusNode.requestFocus();
-      ref.read(backgroundSyncProvider.notifier).startLaunchSync();
     });
+  }
+
+  Future<void> _startLaunchSyncForPersistedAccount() async {
+    final account = await ref.read(activeAccountBootstrapProvider.future);
+    if (!mounted || account == null) return;
+    await ref.read(backgroundSyncProvider.notifier).startLaunchSync();
   }
 
   @override
@@ -143,6 +155,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   Future<void> _openImportMenu() async {
+    if (_showGlobalImportAlreadyRunning()) return;
     final source = await ImportSourceDialog.show(context);
     if (!mounted || source == null) return;
     switch (source) {
@@ -159,6 +172,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   void _openAutomaticImportDialog() {
+    if (_showGlobalImportAlreadyRunning()) return;
     final l10n = AppLocalizations.of(context);
     ImportDialog.show(
       context,
@@ -181,6 +195,17 @@ class _AppShellState extends ConsumerState<AppShell> {
         _selectDestination(SidebarDestination.wishes);
       },
     );
+  }
+
+  bool _showGlobalImportAlreadyRunning() {
+    final execution = ref.read(importExecutionGateProvider);
+    if (!execution.isRunning) return false;
+    AppToast.show(
+      context,
+      message: AppLocalizations.of(context).globalImportAlreadyRunning,
+      type: AppToastType.info,
+    );
+    return true;
   }
 
   void _handleKeyEvent(KeyEvent event) {
@@ -220,6 +245,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
     final settingsNotifier = ref.read(settingsProvider.notifier);
+    final importExecution = ref.watch(importExecutionGateProvider);
 
     return KeyboardListener(
       focusNode: _keyboardFocusNode,
@@ -232,7 +258,7 @@ class _AppShellState extends ConsumerState<AppShell> {
             // Top Window Title Bar
             DesktopTitleBar(
               onOpenCommandPalette: _openCommandPalette,
-              onOpenImport: _openImportMenu,
+              onOpenImport: importExecution.isRunning ? null : _openImportMenu,
             ),
 
             // Shell Body (Sidebar + Content Area)

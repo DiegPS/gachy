@@ -158,6 +158,7 @@ class LocalSnapshotsSection extends StatelessWidget {
     return switch (type) {
       BackupType.autoSnapshot => l10n.backupTypeAutomatic,
       BackupType.beforeImport => l10n.backupTypeBeforeImport,
+      BackupType.afterImport => l10n.backupTypeAfterImport,
       BackupType.beforeRestore => l10n.backupTypeBeforeRestore,
       BackupType.manual => l10n.backupTypeManual,
       BackupType.cloud => l10n.backupTypeCloud,

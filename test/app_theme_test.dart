@@ -172,11 +172,13 @@ void main() {
     );
 
     Color cardColor() => _decorationOf(
-      tester.widget<AnimatedContainer>(
-        find.descendant(
-          of: find.byKey(const Key('theme_probe_card')),
-          matching: find.byType(AnimatedContainer),
-        ),
+      tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byKey(const Key('theme_probe_card')),
+              matching: find.byType(Container),
+            )
+            .first,
       ),
     ).color!;
     Color tableColor() => _decorationOf(

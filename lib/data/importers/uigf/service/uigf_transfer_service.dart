@@ -8,6 +8,7 @@ import '../../../../domain/repositories/account_repository.dart';
 import '../../../../domain/repositories/wish_repository.dart';
 import '../../../../domain/repositories/backup_repository.dart';
 import '../../../database/app_database.dart';
+import '../../../importers/genshin/log_sanitizer.dart';
 import '../../../reference/reference_data_service.dart';
 import '../../../reference/server_time_helper.dart';
 import '../mappers/uigf_domain_mapper.dart';
@@ -28,6 +29,8 @@ class UigfImportExecutionResult {
   final int ugcRecordsInserted;
   final List<WishConflict> conflicts;
   final String? errorMessage;
+  final bool postImportBackupVerified;
+  final String? backupWarning;
 
   const UigfImportExecutionResult({
     required this.isSuccess,
@@ -38,6 +41,8 @@ class UigfImportExecutionResult {
     this.ugcRecordsInserted = 0,
     this.conflicts = const [],
     this.errorMessage,
+    this.postImportBackupVerified = false,
+    this.backupWarning,
   });
 }
 
@@ -156,12 +161,9 @@ class UigfTransferService {
     }
 
     final settings = await database.settingsDao.getSettings();
-    if ((settings?.isAutoBackupEnabled ?? true) && backupRepository != null) {
-      await backupRepository!.createSnapshot(
-        type: BackupType.beforeImport,
-        note: 'Automatic safety copy before UIGF import',
-      );
-    }
+    final importStartedAt = DateTime.now().toUtc();
+    final effectiveImportSessionId =
+        importSessionId ?? 'uigf_${DateTime.now().microsecondsSinceEpoch}';
 
     int totalWishesInserted = 0;
     int totalDuplicates = 0;
@@ -173,108 +175,168 @@ class UigfTransferService {
     final accountMapByUid = {for (final a in existingAccounts) a.uid: a};
 
     final processedUids = <String>{};
+    Account? markerAccount;
+    var markerSessionCreated = false;
 
-    // 1. Process hk4e standard wishes
-    if (document.hk4e != null) {
-      for (final uigfAcc in document.hk4e!) {
-        final uid = uigfAcc.uid.trim();
-        if (selectedUids != null && !selectedUids.contains(uid)) {
-          continue; // Skip accounts not selected by user
-        }
-
-        // Find or create account profile
-        Account account;
-        if (accountMapByUid.containsKey(uid)) {
-          account = accountMapByUid[uid]!;
-        } else {
-          final region = ServerRegion.resolve(uid: uid);
-          final newAccount = Account(
-            internalId: 'acc_${uid}_${DateTime.now().millisecondsSinceEpoch}',
-            uid: uid,
-            server: region.displayName,
-            label: 'UID $uid (${region.displayName})',
-            createdAt: DateTime.now().toUtc(),
-            lastUsedAt: DateTime.now().toUtc(),
-          );
-          await accountRepository.createAccount(newAccount);
-          account = newAccount;
-          accountMapByUid[uid] = account;
-        }
-
-        processedUids.add(uid);
-
-        final domainWishes = uigfAcc.list.map((w) {
-          return UigfDomainMapper.toDomainWish(
-            w,
-            accountId: account.internalId,
-            timezoneOffsetHours: uigfAcc.timezone,
-            importSessionId: importSessionId,
-            lang: uigfAcc.lang,
-          );
-        }).toList();
-
-        final result = await wishRepository.insertMany(domainWishes);
-        totalWishesInserted += result.inserted;
-        totalDuplicates += result.duplicates;
-        totalConflicts += result.conflicts;
-        allConflicts.addAll(result.conflictDetails);
-      }
+    Future<void> ensureOwnedImportSession(Account account) async {
+      if (importSessionId != null || markerSessionCreated) return;
+      markerAccount = account;
+      await database.importSessionDao.insertSession(
+        ImportSessionsTableCompanion.insert(
+          id: effectiveImportSessionId,
+          accountId: account.internalId,
+          source: 'uigf',
+          startedAt: importStartedAt,
+          status: const Value('in_progress'),
+        ),
+      );
+      markerSessionCreated = true;
     }
 
-    // 2. Process hk4e_ugc (Miliastra Wonderland) isolated persistence
-    if (document.hk4eUgc != null) {
-      final ugcCompanions = <UgcRecordsTableCompanion>[];
+    await database.transaction(() async {
+      // 1. Process hk4e standard wishes
+      if (document.hk4e != null) {
+        for (final uigfAcc in document.hk4e!) {
+          final uid = uigfAcc.uid.trim();
+          if (selectedUids != null && !selectedUids.contains(uid)) {
+            continue; // Skip accounts not selected by user
+          }
 
-      for (final ugcAcc in document.hk4eUgc!) {
-        final uid = ugcAcc.uid.trim();
-        if (selectedUids != null && !selectedUids.contains(uid)) {
-          continue;
+          // Find or create account profile
+          Account account;
+          if (accountMapByUid.containsKey(uid)) {
+            account = accountMapByUid[uid]!;
+          } else {
+            final region = ServerRegion.resolve(uid: uid);
+            final newAccount = Account(
+              internalId: 'acc_${uid}_${DateTime.now().millisecondsSinceEpoch}',
+              uid: uid,
+              server: region.displayName,
+              label: 'UID $uid (${region.displayName})',
+              createdAt: DateTime.now().toUtc(),
+              lastUsedAt: DateTime.now().toUtc(),
+            );
+            await accountRepository.createAccount(newAccount);
+            account = newAccount;
+            accountMapByUid[uid] = account;
+          }
+
+          processedUids.add(uid);
+          await ensureOwnedImportSession(account);
+
+          final domainWishes = uigfAcc.list.map((w) {
+            return UigfDomainMapper.toDomainWish(
+              w,
+              accountId: account.internalId,
+              timezoneOffsetHours: uigfAcc.timezone,
+              importSessionId: effectiveImportSessionId,
+              lang: uigfAcc.lang,
+            );
+          }).toList();
+
+          final result = await wishRepository.insertMany(domainWishes);
+          totalWishesInserted += result.inserted;
+          totalDuplicates += result.duplicates;
+          totalConflicts += result.conflicts;
+          allConflicts.addAll(result.conflictDetails);
+        }
+      }
+
+      // 2. Process hk4e_ugc (Miliastra Wonderland) isolated persistence
+      if (document.hk4eUgc != null) {
+        final ugcCompanions = <UgcRecordsTableCompanion>[];
+
+        for (final ugcAcc in document.hk4eUgc!) {
+          final uid = ugcAcc.uid.trim();
+          if (selectedUids != null && !selectedUids.contains(uid)) {
+            continue;
+          }
+
+          // Ensure account profile exists even if hk4e is absent (UGC-only document)
+          if (!accountMapByUid.containsKey(uid)) {
+            final region = ServerRegion.resolve(uid: uid);
+            final newAccount = Account(
+              internalId: 'acc_${uid}_${DateTime.now().millisecondsSinceEpoch}',
+              uid: uid,
+              server: region.displayName,
+              label: 'UID $uid (${region.displayName})',
+              createdAt: DateTime.now().toUtc(),
+              lastUsedAt: DateTime.now().toUtc(),
+            );
+            await accountRepository.createAccount(newAccount);
+            accountMapByUid[uid] = newAccount;
+          }
+
+          processedUids.add(uid);
+          await ensureOwnedImportSession(accountMapByUid[uid]!);
+
+          for (final rec in ugcAcc.list) {
+            final utcTime = UigfTimeMapper.parseToUtc(
+              rec.time,
+              ugcAcc.timezone,
+            );
+
+            ugcCompanions.add(
+              UgcRecordsTableCompanion(
+                id: Value(rec.id),
+                uid: Value(uid),
+                scheduleId: Value(rec.scheduleId),
+                itemType: Value(rec.itemType),
+                itemId: Value(rec.itemId),
+                itemName: Value(rec.itemName),
+                rankType: Value(rec.rankType),
+                timeUtc: Value(utcTime),
+                originalLocalTime: Value(rec.time),
+                opGachaType: Value(rec.opGachaType),
+                timezone: Value(ugcAcc.timezone),
+                lang: Value(ugcAcc.lang),
+                createdAt: Value(DateTime.now().toUtc()),
+              ),
+            );
+          }
         }
 
-        // Ensure account profile exists even if hk4e is absent (UGC-only document)
-        if (!accountMapByUid.containsKey(uid)) {
-          final region = ServerRegion.resolve(uid: uid);
-          final newAccount = Account(
-            internalId: 'acc_${uid}_${DateTime.now().millisecondsSinceEpoch}',
-            uid: uid,
-            server: region.displayName,
-            label: 'UID $uid (${region.displayName})',
-            createdAt: DateTime.now().toUtc(),
-            lastUsedAt: DateTime.now().toUtc(),
-          );
-          await accountRepository.createAccount(newAccount);
-          accountMapByUid[uid] = newAccount;
-        }
-
-        processedUids.add(uid);
-
-        for (final rec in ugcAcc.list) {
-          final utcTime = UigfTimeMapper.parseToUtc(rec.time, ugcAcc.timezone);
-
-          ugcCompanions.add(
-            UgcRecordsTableCompanion(
-              id: Value(rec.id),
-              uid: Value(uid),
-              scheduleId: Value(rec.scheduleId),
-              itemType: Value(rec.itemType),
-              itemId: Value(rec.itemId),
-              itemName: Value(rec.itemName),
-              rankType: Value(rec.rankType),
-              timeUtc: Value(utcTime),
-              originalLocalTime: Value(rec.time),
-              opGachaType: Value(rec.opGachaType),
-              timezone: Value(ugcAcc.timezone),
-              lang: Value(ugcAcc.lang),
-              createdAt: Value(DateTime.now().toUtc()),
-            ),
+        if (ugcCompanions.isNotEmpty) {
+          totalUgcInserted = await database.ugcRecordDao.insertOrIgnoreRecords(
+            ugcCompanions,
           );
         }
       }
 
-      if (ugcCompanions.isNotEmpty) {
-        totalUgcInserted = await database.ugcRecordDao.insertOrIgnoreRecords(
-          ugcCompanions,
+      if (markerSessionCreated) {
+        await database.importSessionDao.updateSession(
+          ImportSessionsTableCompanion(
+            id: Value(effectiveImportSessionId),
+            accountId: Value(markerAccount!.internalId),
+            source: const Value('uigf'),
+            startedAt: Value(importStartedAt),
+            completedAt: Value(DateTime.now().toUtc()),
+            recordsDetected: Value(totalWishesInserted + totalDuplicates),
+            recordsAdded: Value(totalWishesInserted + totalUgcInserted),
+            duplicates: Value(totalDuplicates),
+            conflicts: Value(totalConflicts),
+            status: const Value('completed'),
+          ),
         );
+      }
+    });
+
+    await database.verifyCommittedState();
+    await database.checkpointWal();
+
+    var postImportBackupVerified = false;
+    String? backupWarning;
+    if ((totalWishesInserted > 0 || totalUgcInserted > 0) &&
+        (settings?.isAutoBackupEnabled ?? true) &&
+        backupRepository != null) {
+      try {
+        await backupRepository!.createSnapshot(
+          type: BackupType.afterImport,
+          note: 'Verified recovery point after successful UIGF import',
+        );
+        postImportBackupVerified = true;
+      } catch (error) {
+        backupWarning = LogSanitizer.sanitize(error.toString());
       }
     }
 
@@ -286,6 +348,8 @@ class UigfTransferService {
       conflictWishes: totalConflicts,
       ugcRecordsInserted: totalUgcInserted,
       conflicts: allConflicts,
+      postImportBackupVerified: postImportBackupVerified,
+      backupWarning: backupWarning,
     );
   }
 

@@ -42,8 +42,7 @@ class _AppNavigationItemState extends State<AppNavigationItem> {
       iconAndTextColor = context.appColors.textSecondary;
     }
 
-    Widget content = AnimatedContainer(
-      duration: AppDurations.fast,
+    Widget content = Container(
       height: 40,
       margin: const EdgeInsets.symmetric(
         horizontal: AppSpacing.spacing8,

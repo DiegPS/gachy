@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/importers/genshin/gacha_log_client.dart';
 import '../../../data/importers/genshin/web_cache_locator.dart';
 import '../../../domain/models/import_result.dart';
+import '../../../domain/models/import_progress.dart';
 import '../../accounts/providers/account_provider.dart';
 import '../../wishes/providers/wish_history_provider.dart';
 import 'import_execution_gate.dart';
@@ -25,6 +26,7 @@ enum BackgroundSyncIssue {
   network,
   rateLimited,
   differentAccount,
+  backupPending,
   unexpected,
 }
 
@@ -34,6 +36,7 @@ class BackgroundSyncState {
   final ImportResult? result;
   final DateTime? completedAt;
   final BackgroundSyncIssue issue;
+  final ImportProgress? progress;
 
   const BackgroundSyncState({
     this.status = BackgroundSyncStatus.idle,
@@ -41,6 +44,7 @@ class BackgroundSyncState {
     this.result,
     this.completedAt,
     this.issue = BackgroundSyncIssue.none,
+    this.progress,
   });
 
   bool get isBusy =>
@@ -53,6 +57,7 @@ class BackgroundSyncState {
     ImportResult? result,
     DateTime? completedAt,
     BackgroundSyncIssue? issue,
+    ImportProgress? progress,
   }) {
     return BackgroundSyncState(
       status: status ?? this.status,
@@ -60,6 +65,7 @@ class BackgroundSyncState {
       result: result ?? this.result,
       completedAt: completedAt ?? this.completedAt,
       issue: issue ?? this.issue,
+      progress: progress ?? this.progress,
     );
   }
 }
@@ -102,7 +108,7 @@ class BackgroundSyncNotifier extends Notifier<BackgroundSyncState> {
         message: 'Synchronizing latest wishes…',
       );
       final result = await ref
-          .read(importExecutionGateProvider)
+          .read(importExecutionGateProvider.notifier)
           .run(
             owner: 'automatic background',
             operation: () => bridge.importWishes(
@@ -111,6 +117,7 @@ class BackgroundSyncNotifier extends Notifier<BackgroundSyncState> {
                 state = BackgroundSyncState(
                   status: BackgroundSyncStatus.syncing,
                   message: progress.message,
+                  progress: progress,
                 );
               },
             ),
@@ -119,6 +126,7 @@ class BackgroundSyncNotifier extends Notifier<BackgroundSyncState> {
       if (!ref.mounted) return;
       ref.invalidate(accountListProvider);
       ref.invalidate(activeAccountProvider);
+      ref.invalidate(activeAccountBootstrapProvider);
       ref.invalidate(allWishesForAccountProvider);
       ref.invalidate(wishHistoryProvider);
 
@@ -127,7 +135,7 @@ class BackgroundSyncNotifier extends Notifier<BackgroundSyncState> {
           ? '1 page checked'
           : '${result.pagesFetched} pages checked';
       final bannerSummary = _bannerSummary(result);
-      final message = result.synchronizedDifferentAccount
+      final syncMessage = result.synchronizedDifferentAccount
           ? '$account synchronized instead of the selected account · $pageSummary$bannerSummary'
           : result.unresolvedHistoricalGaps > 0
           ? '$account · ${result.unresolvedHistoricalGaps} historical gaps need a backup repair'
@@ -136,12 +144,17 @@ class BackgroundSyncNotifier extends Notifier<BackgroundSyncState> {
           : result.preservedBeyondRemoteWindow > 0
           ? '$account · Up to date · ${result.preservedBeyondRemoteWindow} older wishes preserved locally · $pageSummary$bannerSummary'
           : '$account · Wish history is up to date · $pageSummary$bannerSummary';
+      final message = result.backupWarning == null
+          ? syncMessage
+          : '$syncMessage · Wishes saved; recovery backup pending automatic retry';
       state = BackgroundSyncState(
         status: BackgroundSyncStatus.success,
         message: message,
         result: result,
         completedAt: DateTime.now().toUtc(),
-        issue: result.synchronizedDifferentAccount
+        issue: result.backupWarning != null
+            ? BackgroundSyncIssue.backupPending
+            : result.synchronizedDifferentAccount
             ? BackgroundSyncIssue.differentAccount
             : BackgroundSyncIssue.none,
       );

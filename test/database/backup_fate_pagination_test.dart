@@ -113,67 +113,123 @@ void main() {
     expect(foreignKeyViolations, isEmpty);
   });
 
-  test(
-    'schema 8 archives restore and intentionally reset sync evidence',
-    () async {
-      await _insertWish(database, index: 1);
-      final repository = DriftBackupRepository(database);
-      final decoded = jsonDecode(
-        await repository.exportBackupJson(),
-      ) as Map<String, dynamic>;
-      decoded['schemaVersion'] = 8;
-      final tables = decoded['tables'] as Map<String, dynamic>;
-      tables.remove('wish_sync_checkpoints');
-      tables.remove('wish_sync_manifest');
+  test('archives from pre-release schemas are rejected', () async {
+    await _insertWish(database, index: 1);
+    final repository = DriftBackupRepository(database);
+    final decoded =
+        jsonDecode(await repository.exportBackupJson()) as Map<String, dynamic>;
+    decoded['schemaVersion'] = 8;
+    final tables = decoded['tables'] as Map<String, dynamic>;
+    tables.remove('wish_sync_checkpoints');
+    tables.remove('wish_sync_manifest');
 
-      await database.wishDao.clearAllForAccount('account-a');
-      expect(await repository.importBackupJson(jsonEncode(decoded)), isTrue);
-      expect(await database.wishDao.getWishCount(accountId: 'account-a'), 1);
-      expect(
-        await database.wishSyncDao.getManifestIds(
-          accountId: 'account-a',
-          gachaType: '301',
-        ),
-        isEmpty,
-      );
-    },
-  );
+    expect(await repository.importBackupJson(jsonEncode(decoded)), isFalse);
+  });
 
-  test('pre-Wishi full archives remain import-compatible', () async {
+  test('pre-Wishi development archives are rejected', () async {
     await _insertWish(database, index: 1);
     final repository = DriftBackupRepository(database);
     final decoded =
         jsonDecode(await repository.exportBackupJson()) as Map<String, dynamic>;
     decoded['format'] = 'WishTrackerBackup';
 
-    await database.wishDao.clearAllForAccount('account-a');
-    expect(await repository.importBackupJson(jsonEncode(decoded)), isTrue);
-    expect(await database.wishDao.getWishCount(accountId: 'account-a'), 1);
+    expect(await repository.importBackupJson(jsonEncode(decoded)), isFalse);
   });
 
   test(
-    'automatic snapshot retention deletes the oldest physical files',
+    'a completed import is covered by one verified post-import snapshot',
     () async {
-      await database.settingsDao.saveSettings(
-        const SettingsTableCompanion(
-          id: Value('global'),
-          maxAutomaticSnapshots: Value(2),
+      await _insertWish(database, index: 1);
+      final completedAt = DateTime.now().toUtc();
+      await database.importSessionDao.insertSession(
+        ImportSessionsTableCompanion.insert(
+          id: 'completed-import',
+          accountId: 'account-a',
+          source: 'automatic',
+          startedAt: completedAt.subtract(const Duration(seconds: 1)),
+          completedAt: Value(completedAt),
+          recordsDetected: const Value(1),
+          recordsAdded: const Value(1),
+          status: const Value('completed'),
         ),
       );
-      final repository = DriftBackupRepository(database);
-      final first = await repository.createSnapshot(
-        type: BackupType.autoSnapshot,
-      );
-      await repository.createSnapshot(type: BackupType.autoSnapshot);
-      await repository.createSnapshot(type: BackupType.autoSnapshot);
 
-      final automatic = (await repository.getSnapshots())
-          .where((snapshot) => snapshot.type == BackupType.autoSnapshot)
-          .toList();
-      expect(automatic, hasLength(2));
-      expect(await File(first.filePath!).exists(), isFalse);
+      final repository = DriftBackupRepository(database);
+      final created = await repository.ensurePostImportSnapshot();
+
+      expect(created, isNotNull);
+      expect(created!.type, BackupType.afterImport);
+      expect(created.accountsCount, 1);
+      expect(created.wishesCount, 1);
+      expect(await File(created.filePath!).exists(), isTrue);
+      expect(await repository.ensurePostImportSnapshot(), isNull);
+
+      // A stale catalog row must never suppress recovery if the physical
+      // recovery point disappeared or became unreadable.
+      await File(created.filePath!).delete();
+      final repaired = await repository.ensurePostImportSnapshot();
+      expect(repaired, isNotNull);
+      expect(await File(repaired!.filePath!).exists(), isTrue);
+      expect(
+        (await repository.getSnapshots()).where(
+          (snapshot) => snapshot.type == BackupType.afterImport,
+        ),
+        hasLength(1),
+      );
     },
   );
+
+  test('current and session-baseline recoveries remain while manual copies stay separate', () async {
+    final repository = DriftBackupRepository(database);
+    final manual = await repository.createSnapshot(type: BackupType.manual);
+    final first = await repository.createSnapshot(
+      type: BackupType.beforeImport,
+    );
+    await repository.createSnapshot(type: BackupType.autoSnapshot);
+    await repository.createSnapshot(type: BackupType.afterImport);
+
+    final automatic = (await repository.getSnapshots())
+        .where(
+          (snapshot) =>
+              snapshot.type == BackupType.autoSnapshot ||
+              snapshot.type == BackupType.beforeImport ||
+              snapshot.type == BackupType.afterImport,
+        )
+        .toList();
+    expect(automatic, hasLength(2));
+    expect(
+      automatic.map((snapshot) => snapshot.type),
+      containsAll([BackupType.beforeImport, BackupType.afterImport]),
+    );
+    expect(await File(first.filePath!).exists(), isTrue);
+    expect(await File(manual.filePath!).exists(), isTrue);
+    expect(
+      (await repository.getSnapshots()).where(
+        (snapshot) => snapshot.type == BackupType.manual,
+      ),
+      hasLength(1),
+    );
+  });
+
+  test('manual snapshot retention can be explicitly unlimited', () async {
+    await database.settingsDao.saveSettings(
+      const SettingsTableCompanion(
+        id: Value('global'),
+        maxAutomaticSnapshots: Value(0),
+      ),
+    );
+    final repository = DriftBackupRepository(database);
+    await repository.createSnapshot(type: BackupType.manual);
+    await repository.createSnapshot(type: BackupType.manual);
+    await repository.createSnapshot(type: BackupType.manual);
+
+    expect(
+      (await repository.getSnapshots()).where(
+        (snapshot) => snapshot.type == BackupType.manual,
+      ),
+      hasLength(3),
+    );
+  });
 
   test('Fate Points are isolated by account and weapon banner', () async {
     final repository = DriftWeaponFateRepository(database);

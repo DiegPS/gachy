@@ -11,6 +11,7 @@ import '../../backup/providers/backup_provider.dart';
 import '../../backup/presentation/widgets/import_preview_dialog.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../../wishes/providers/wish_history_provider.dart';
+import '../providers/import_execution_gate.dart';
 
 void refreshImportedDatabaseState(WidgetRef ref) {
   ref.invalidate(accountListProvider);
@@ -23,6 +24,14 @@ void refreshImportedDatabaseState(WidgetRef ref) {
 
 Future<void> showUigfImportFlow(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
+  if (ref.read(importExecutionGateProvider).isRunning) {
+    AppToast.show(
+      context,
+      message: l10n.globalImportAlreadyRunning,
+      type: AppToastType.info,
+    );
+    return;
+  }
   try {
     final file = await ref
         .read(localFileTransferServiceProvider)
@@ -59,10 +68,15 @@ Future<void> showUigfImportFlow(BuildContext context, WidgetRef ref) async {
       conflictRecords: preview.conflictWishes,
       onConfirmImport: (selectedUids) async {
         try {
-          final result = await service.commitUigfImport(
-            document: preview.document,
-            selectedUids: selectedUids.toList(growable: false),
-          );
+          final result = await ref
+              .read(importExecutionGateProvider.notifier)
+              .run(
+                owner: 'UIGF',
+                operation: () => service.commitUigfImport(
+                  document: preview.document,
+                  selectedUids: selectedUids.toList(growable: false),
+                ),
+              );
           if (!result.isSuccess) {
             throw StateError(result.errorMessage ?? l10n.importOperationFailed);
           }
@@ -70,12 +84,14 @@ Future<void> showUigfImportFlow(BuildContext context, WidgetRef ref) async {
           if (!context.mounted) return false;
           AppToast.show(
             context,
-            message: l10n.uigfImportSummary(
-              result.wishesInserted,
-              result.duplicateWishes,
-              result.conflictWishes,
-            ),
-            type: result.conflictWishes > 0
+            message: result.backupWarning == null
+                ? l10n.uigfImportSummary(
+                    result.wishesInserted,
+                    result.duplicateWishes,
+                    result.conflictWishes,
+                  )
+                : '${l10n.uigfImportSummary(result.wishesInserted, result.duplicateWishes, result.conflictWishes)} · ${l10n.backupPendingMessage}',
+            type: result.conflictWishes > 0 || result.backupWarning != null
                 ? AppToastType.warning
                 : AppToastType.success,
           );
@@ -108,6 +124,14 @@ Future<void> showFullArchiveRestoreFlow(
   WidgetRef ref,
 ) async {
   final l10n = AppLocalizations.of(context);
+  if (ref.read(importExecutionGateProvider).isRunning) {
+    AppToast.show(
+      context,
+      message: l10n.globalImportAlreadyRunning,
+      type: AppToastType.info,
+    );
+    return;
+  }
   try {
     final file = await ref
         .read(localFileTransferServiceProvider)
@@ -125,8 +149,13 @@ Future<void> showFullArchiveRestoreFlow(
         onRestore: () async {
           try {
             final ok = await ref
-                .read(backupRepositoryProvider)
-                .importBackupJson(file.contents);
+                .read(importExecutionGateProvider.notifier)
+                .run(
+                  owner: 'full archive restore',
+                  operation: () => ref
+                      .read(backupRepositoryProvider)
+                      .importBackupJson(file.contents),
+                );
             if (!ok) {
               throw FormatException(l10n.invalidArchive);
             }

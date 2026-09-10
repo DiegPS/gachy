@@ -7,8 +7,10 @@ import 'package:http/testing.dart';
 import 'package:wish_tracker/data/database/app_database.dart';
 import 'package:wish_tracker/data/importers/genshin/gacha_log_client.dart';
 import 'package:wish_tracker/data/repositories/drift/drift_account_repository.dart';
+import 'package:wish_tracker/data/repositories/drift/drift_backup_repository.dart';
 import 'package:wish_tracker/data/repositories/drift/drift_wish_repository.dart';
 import 'package:wish_tracker/domain/models/account.dart';
+import 'package:wish_tracker/domain/models/backup_record.dart';
 import 'package:wish_tracker/domain/models/banner_type.dart';
 import 'package:wish_tracker/domain/models/cancellation_token.dart';
 import 'package:wish_tracker/domain/models/wish.dart';
@@ -122,6 +124,7 @@ void main() {
           wishRepository: wishRepo,
           database: db,
           gachaClient: gachaClient,
+          backupRepository: DriftBackupRepository(db),
         );
 
         final authContext = WishAuthContext(
@@ -139,6 +142,15 @@ void main() {
         expect(result1.detected, 3);
         expect(result1.inserted, 3);
         expect(result1.duplicates, 0);
+        expect(result1.postImportBackupVerified, isTrue);
+        expect(result1.backupWarning, isNull);
+        final confirmedBackups =
+            (await DriftBackupRepository(db).getSnapshots())
+                .where((snapshot) => snapshot.type == BackupType.afterImport)
+                .toList();
+        expect(confirmedBackups, hasLength(1));
+        expect(confirmedBackups.single.accountsCount, 1);
+        expect(confirmedBackups.single.wishesCount, 3);
 
         // Verify Account was created with correct America server from UID prefix 6
         final activeAccount = await accountRepo.getActiveAccount();
@@ -196,6 +208,13 @@ void main() {
           4,
           reason: 'Two tiny character pages are needed to prove all 3 known IDs; the other categories need one page each',
         );
+        expect(
+          (await DriftBackupRepository(db).getSnapshots()).where(
+            (snapshot) => snapshot.type != BackupType.manual,
+          ),
+          hasLength(1),
+          reason: 'An up-to-date sync must not create another backup',
+        );
 
         // Wishes count remains 3 (no duplicates inserted)
         final dbWishesAfter = await wishRepo.getWishes(
@@ -217,6 +236,12 @@ void main() {
           await wishRepo.getWishCount(accountId: activeAccount.internalId),
           3,
         );
+        final automaticAfterRepair =
+            (await DriftBackupRepository(db).getSnapshots()).where(
+              (snapshot) => snapshot.type != BackupType.manual,
+            );
+        expect(automaticAfterRepair, hasLength(2));
+        expect(automaticAfterRepair.first.wishesCount, 3);
 
         // 3. Existing historical manual wishes are NOT deleted or overwritten
         final manualWish = Wish(

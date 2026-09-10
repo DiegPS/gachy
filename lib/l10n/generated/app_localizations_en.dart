@@ -167,14 +167,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get automaticSnapshotsSubtitle =>
-      'Create a verified SQLite recovery point every 24 hours and before imports or restores';
+      'Keep the latest verified import today and one recovery point from the previous day or session';
 
   @override
-  String get snapshotRetention => 'Snapshot retention cap';
+  String get snapshotRetention => 'Manual snapshot limit';
 
   @override
   String get snapshotRetentionSubtitle =>
-      'Maximum automatic snapshots retained before FIFO pruning';
+      'Maximum snapshots retained when you create recovery points manually';
 
   @override
   String get snapshotNow => 'Snapshot now';
@@ -268,6 +268,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncingWishes => 'Syncing wishes';
 
   @override
+  String get launchSyncChecking => 'Checking your Genshin wish history…';
+
+  @override
+  String get launchSyncDescription =>
+      'Wishi is reading the local game cache and looking for new wishes. Your saved data remains available.';
+
+  @override
+  String get globalImportAlreadyRunning =>
+      'An import is already running. Wishi allows only one data import at a time.';
+
+  @override
   String get upToDate => 'Up to date';
 
   @override
@@ -290,6 +301,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get needsAttention => 'Needs attention';
+
+  @override
+  String get backupPendingShort => 'Backup pending';
+
+  @override
+  String get backupPendingMessage =>
+      'Your wishes were saved correctly. The verified recovery backup is pending and Wishi will retry it automatically.';
 
   @override
   String get syncCacheMissing =>
@@ -439,10 +457,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importFromLocalGame => 'Import from Genshin (Local Game Bridge)';
 
   @override
-  String get importExistingUigf => 'Import existing data (UIGF file)';
+  String get importExistingUigf => 'Import a UIGF file';
 
   @override
-  String get createAccountManually => 'Create account profile manually';
+  String get createAccountManually => 'Create an account manually';
+
+  @override
+  String get onboardingEyebrow => 'YOUR WISH HISTORY, FINALLY CLEAR';
+
+  @override
+  String get onboardingTitle => 'Understand every wish. Keep every result.';
+
+  @override
+  String get onboardingBody =>
+      'Wishi turns your local Wish History into a clear timeline, calculates pity and guarantees, and preserves records the game may eventually stop showing.';
+
+  @override
+  String get onboardingPrivacy =>
+      'Private by design · your history is stored on this device';
+
+  @override
+  String get onboardingPrimaryAction => 'Find my Genshin wish history';
+
+  @override
+  String get onboardingLocalHint =>
+      'Genshin can be closed if Wish History was opened recently.';
+
+  @override
+  String get onboardingOtherWays => 'Other ways to begin';
+
+  @override
+  String get onboardingSyncTitle => 'Sync only what is new';
+
+  @override
+  String get onboardingSyncBody =>
+      'After the first import, Wishi checks recent pages instead of rebuilding everything.';
+
+  @override
+  String get onboardingPityTitle => 'Make pity understandable';
+
+  @override
+  String get onboardingPityBody =>
+      'See pity, guarantees, 50/50 results and banner history in one coherent view.';
+
+  @override
+  String get onboardingArchiveTitle => 'Keep the history you earned';
+
+  @override
+  String get onboardingArchiveBody =>
+      'Older wishes remain in your local archive even after the game stops displaying them.';
+
+  @override
+  String get onboardingFlowSource => 'Wish History';
+
+  @override
+  String get onboardingFlowTimeline => 'Timeline';
+
+  @override
+  String get onboardingFlowPity => 'Pity';
+
+  @override
+  String get onboardingFlowArchive => 'Local backup';
+
+  @override
+  String get onboardingIllustrationDescription =>
+      'Wish records flowing from local game history into an organized timeline, pity indicator and protected local archive.';
 
   @override
   String get characterEventWish => 'Character Event Wish';
@@ -1773,7 +1852,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get localSnapshotsDescription =>
-      'Verified recovery points created before risky operations and on demand';
+      'Latest verified daily import, previous daily/session baseline, and snapshots you create manually';
 
   @override
   String get deleteSnapshot => 'Delete snapshot';
@@ -1793,6 +1872,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupTypeBeforeImport => 'Pre-import snapshot';
 
   @override
+  String get backupTypeAfterImport => 'Confirmed post-import backup';
+
+  @override
   String get backupTypeBeforeRestore => 'Pre-restore safety copy';
 
   @override
@@ -1809,9 +1891,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Local source of truth with integrity checks and WAL journal';
 
   @override
-  String databaseHealthy(int version) {
-    return 'Healthy (v$version)';
-  }
+  String get databaseHealthy => 'Healthy';
 
   @override
   String get databaseChecking => 'Checking';
@@ -1827,14 +1907,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get totalWishesMetric => 'Total wishes';
-
-  @override
-  String get schemaMetric => 'Schema';
-
-  @override
-  String schemaVersion(int version) {
-    return 'Version $version';
-  }
 
   @override
   String get databaseHealthReadFailed =>
@@ -1935,6 +2007,9 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get unlimitedSnapshots => 'Unlimited';
 
   @override
   String get manualSnapshotTrigger => 'Manual recovery point';
@@ -2100,6 +2175,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get progressSaving =>
       'Deduplicating and committing verified wishes to the local database…';
+
+  @override
+  String get progressBackingUp =>
+      'Verifying the database and creating the recovery snapshot…';
 
   @override
   String get progressCompleted => 'Synchronization completed and saved locally';

@@ -58,8 +58,7 @@ class _AppChipState extends State<AppChip> {
         onTap: widget.onSelected != null
             ? () => widget.onSelected!(!widget.isSelected)
             : null,
-        child: AnimatedContainer(
-          duration: AppDurations.fast,
+        child: Container(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.spacing12,
             vertical: AppSpacing.spacing4,

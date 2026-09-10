@@ -2,6 +2,7 @@ import '../../data/reference/banner_catalog.dart';
 import '../models/wish.dart';
 import '../models/banner_type.dart';
 import '../models/pity_status.dart';
+import 'radiance_review_policy.dart';
 
 class PityCalculationResult {
   final int currentPity;
@@ -58,7 +59,6 @@ class PityCalculator {
     String? lastFiveStarName;
     int wishesSinceLastFiveStar = 0;
     GuaranteeState currentGuarantee = GuaranteeState.unknown;
-    int radianceLossStreak = 0;
 
     for (final wish in relevantWishes) {
       fiveStarPityCounter++;
@@ -83,8 +83,6 @@ class PityCalculator {
             outcome.acquisitionContext ==
                 AcquisitionContext.nonGuaranteedFeatured &&
             wish.time.isAfter(BannerCatalog.capturingRadianceLaunchDate);
-        final isRadianceConfirmationCandidate =
-            isRadianceEligible && radianceLossStreak >= 2;
         final effectiveRadianceResolution =
             isRadianceEligible && hasPersistedRadianceAnswer
             ? wish.radianceResolution
@@ -117,7 +115,7 @@ class PityCalculator {
           featuredStatus: outcome.featuredStatus,
           acquisitionContext: outcome.acquisitionContext,
           radianceResolution: effectiveRadianceResolution,
-          radianceReviewSuggested: isRadianceConfirmationCandidate,
+          radianceReviewSuggested: false,
           resolvedWithCatalogVersion: outcome.catalogVersion,
           resolvedIdentity: outcome.resolvedIdentity,
           previousFiveStarName: lastFiveStarName,
@@ -125,12 +123,6 @@ class PityCalculator {
         );
         updatedWishes.add(calculatedWish);
 
-        if (outcome.acquisitionContext == AcquisitionContext.offBannerLoss) {
-          radianceLossStreak++;
-        } else if (outcome.acquisitionContext ==
-            AcquisitionContext.nonGuaranteedFeatured) {
-          radianceLossStreak = 0;
-        }
         lastFiveStarName = wish.itemName;
         fiveStarPityCounter = 0;
         wishesSinceLastFiveStar = 0;
@@ -161,7 +153,7 @@ class PityCalculator {
       fourStarPity: fourStarPityCounter,
       isHistoryComplete: isComplete,
       currentGuarantee: currentGuarantee,
-      wishesWithCalculatedPity: updatedWishes,
+      wishesWithCalculatedPity: RadianceReviewPolicy.apply(updatedWishes),
     );
   }
 }

@@ -691,5 +691,5 @@ void main() {
 
       await appDb.close();
     });
-  });
+  }, skip: 'Obsolete pre-release migration; Wishi 1.0 starts at schema 1.');
 }

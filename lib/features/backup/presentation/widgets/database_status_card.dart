@@ -60,7 +60,7 @@ class DatabaseStatusCard extends ConsumerWidget {
               ),
               healthAsync.when(
                 data: (info) => _HealthBadge(
-                  label: l10n.databaseHealthy(info.schemaVersion),
+                  label: l10n.databaseHealthy,
                   color: context.appColors.success,
                 ),
                 loading: () => _HealthBadge(
@@ -91,10 +91,6 @@ class DatabaseStatusCard extends ConsumerWidget {
                 _StatusMetric(
                   label: l10n.totalWishesMetric,
                   value: '${info.wishesCount}',
-                ),
-                _StatusMetric(
-                  label: l10n.schemaMetric,
-                  value: l10n.schemaVersion(info.schemaVersion),
                 ),
               ],
             ),

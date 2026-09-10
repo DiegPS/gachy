@@ -17,11 +17,11 @@ import '../models/import_progress.dart';
 import '../models/import_result.dart';
 import '../models/wish.dart';
 import '../models/wish_auth_context.dart';
+import '../models/backup_record.dart';
 import '../repositories/account_repository.dart';
 import '../repositories/wish_repository.dart';
 
 import '../../data/reference/server_time_helper.dart';
-import '../models/backup_record.dart';
 import '../repositories/backup_repository.dart';
 import 'wish_sync_policy.dart';
 
@@ -66,12 +66,13 @@ class GenshinWishImporter {
     var duplicateCount = 0;
     var conflictCount = 0;
     final conflictDetails = <WishConflict>[];
+    var postImportBackupVerified = false;
+    String? backupWarning;
 
     try {
       cancellationToken?.throwIfCancelled();
 
       final settings = await database.settingsDao.getSettings();
-      var safetySnapshotCreated = false;
 
       // 1. Locate and extract cache if auth context was not injected
       if (authContext == null) {
@@ -540,27 +541,6 @@ class GenshinWishImporter {
           ),
         );
 
-        if (!safetySnapshotCreated &&
-            (settings?.isAutoBackupEnabled ?? true) &&
-            backupRepository != null &&
-            bannerWishes.isNotEmpty) {
-          final fetchedIds = bannerWishes
-              .map((wish) => wish.externalWishId)
-              .whereType<String>()
-              .toSet();
-          final existing = await wishRepository.getByExternalIds(
-            targetAccount.internalId,
-            fetchedIds,
-          );
-          if (existing.length < fetchedIds.length) {
-            await backupRepository!.createSnapshot(
-              type: BackupType.beforeImport,
-              note: 'Automatic safety copy before HoYoverse import',
-            );
-            safetySnapshotCreated = true;
-          }
-        }
-
         final bannerInsertResult = await wishRepository.insertMany(
           bannerWishes,
         );
@@ -692,6 +672,37 @@ class GenshinWishImporter {
         ),
       );
 
+      // A completed session is only reported after SQLite has verified the
+      // committed state and copied every currently available WAL frame into
+      // the main database. This validation is independent from the optional
+      // backup preference: disabling backups never disables data checks.
+      await database.verifyCommittedState();
+      await database.checkpointWal();
+
+      if (insertedCount > 0 &&
+          (settings?.isAutoBackupEnabled ?? true) &&
+          backupRepository != null) {
+        onProgress?.call(
+          ImportProgress(
+            stage: 'backing_up',
+            itemsFetched: collectedWishes.length,
+            progressFraction: 0.98,
+            message: 'Verifying the import and creating its recovery point...',
+          ),
+        );
+        try {
+          await backupRepository!.createSnapshot(
+            type: BackupType.afterImport,
+            note: 'Verified recovery point after successful HoYoverse import',
+          );
+          postImportBackupVerified = true;
+        } catch (error) {
+          // The committed import remains valid. Startup recovery will retry the
+          // missing post-import snapshot without downloading the wishes again.
+          backupWarning = LogSanitizer.sanitize(error.toString());
+        }
+      }
+
       onProgress?.call(
         ImportProgress(
           stage: 'completed',
@@ -717,6 +728,8 @@ class GenshinWishImporter {
         preservedBeyondRemoteWindow: preservedHistoricalWishes,
         unresolvedHistoricalGaps: unresolvedGapIds.length,
         requestedAccountUid: normalizedPreferredUid,
+        postImportBackupVerified: postImportBackupVerified,
+        backupWarning: backupWarning,
       );
     } catch (e) {
       // Mark import session as failed or cancelled in SQLite if session was initiated

@@ -9,27 +9,37 @@ class ImportAlreadyRunningException implements Exception {
   String toString() => 'A $activeOwner synchronization is already running.';
 }
 
-class ImportExecutionGate {
-  String? _activeOwner;
+class ImportExecutionState {
+  final String? activeOwner;
 
-  bool get isRunning => _activeOwner != null;
+  const ImportExecutionState({this.activeOwner});
+
+  bool get isRunning => activeOwner != null;
+}
+
+class ImportExecutionGate extends Notifier<ImportExecutionState> {
+  @override
+  ImportExecutionState build() => const ImportExecutionState();
+
+  bool get isRunning => state.isRunning;
 
   Future<T> run<T>({
     required String owner,
     required Future<T> Function() operation,
   }) async {
-    if (_activeOwner != null) {
-      throw ImportAlreadyRunningException(_activeOwner!);
+    if (state.activeOwner != null) {
+      throw ImportAlreadyRunningException(state.activeOwner!);
     }
-    _activeOwner = owner;
+    state = ImportExecutionState(activeOwner: owner);
     try {
       return await operation();
     } finally {
-      _activeOwner = null;
+      if (ref.mounted) state = const ImportExecutionState();
     }
   }
 }
 
-final importExecutionGateProvider = Provider<ImportExecutionGate>(
-  (ref) => ImportExecutionGate(),
-);
+final importExecutionGateProvider =
+    NotifierProvider<ImportExecutionGate, ImportExecutionState>(
+      ImportExecutionGate.new,
+    );

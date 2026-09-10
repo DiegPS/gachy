@@ -92,21 +92,13 @@ class BackupNotifier extends Notifier<BackupState> {
       await loadSnapshots();
       if (!ref.mounted) return;
       if (!settings.isAutoBackupEnabled) return;
-      final latestAutomatic = state.snapshots
-          .where((snapshot) => snapshot.type == BackupType.autoSnapshot)
-          .firstOrNull;
-      if (latestAutomatic == null ||
-          DateTime.now().toUtc().difference(
-                latestAutomatic.timestamp.toUtc(),
-              ) >=
-              const Duration(hours: 24)) {
-        await _repository.createSnapshot(
-          type: BackupType.autoSnapshot,
-          note: 'Daily automatic recovery point',
-        );
-        if (!ref.mounted) return;
-        await loadSnapshots();
-      }
+
+      await _repository.ensurePostImportSnapshot();
+      // The repository may create a missing recovery point or prune obsolete
+      // automatic slots. Reload in both cases so the UI never shows deleted
+      // files until the next application restart.
+      await loadSnapshots();
+      if (!ref.mounted) return;
       if (!ref.mounted) return;
       state = state.copyWith(clearError: true);
     } catch (error) {

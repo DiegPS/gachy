@@ -81,6 +81,7 @@ flutter:
 
   assets:
     - assets/branding/wish_tracker_store_logo.png
+    - assets/onboarding/wishi_data_flow.png
 
 msix_config:
   display_name: Wishi

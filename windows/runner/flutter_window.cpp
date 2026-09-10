@@ -1,5 +1,7 @@
 #include "flutter_window.h"
 
+#include <commctrl.h>
+
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
@@ -10,6 +12,20 @@ namespace {
 // #182444). Keep Windows UI Automation disabled until that upstream defect is
 // fixed and this workaround is deliberately removed and re-certified.
 constexpr bool kDisableWindowsAccessibility = true;
+
+constexpr UINT_PTR kAccessibilityBlockSubclassId = 1;
+
+LRESULT CALLBACK BlockAccessibilityWindowProc(
+    HWND window, UINT message, WPARAM wparam, LPARAM lparam,
+    UINT_PTR subclass_id, DWORD_PTR reference_data) {
+  if (message == WM_GETOBJECT) {
+    return 0;
+  }
+  if (message == WM_NCDESTROY) {
+    RemoveWindowSubclass(window, BlockAccessibilityWindowProc, subclass_id);
+  }
+  return DefSubclassProc(window, message, wparam, lparam);
+}
 }  // namespace
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
@@ -34,6 +50,11 @@ bool FlutterWindow::OnCreate() {
   }
   RegisterPlugins(flutter_controller_->engine());
   const HWND flutter_view = flutter_controller_->view()->GetNativeWindow();
+  if (kDisableWindowsAccessibility &&
+      !SetWindowSubclass(flutter_view, BlockAccessibilityWindowProc,
+                         kAccessibilityBlockSubclassId, 0)) {
+    return false;
+  }
   SetChildContent(flutter_view);
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {

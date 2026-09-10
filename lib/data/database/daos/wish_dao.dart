@@ -91,6 +91,26 @@ class WishDao extends DatabaseAccessor<AppDatabase> with _$WishDaoMixin {
         .get();
   }
 
+  /// Fetches only the small character-event 5-star chain needed to derive
+  /// Capturing Radiance review suggestions for paged reads.
+  Future<List<WishEntry>> getCharacterFiveStarsAscending(String accountId) {
+    return (select(wishesTable)
+          ..where(
+            (t) =>
+                t.accountId.equals(accountId) &
+                t.rarity.equals(5) &
+                (t.bannerType.equals('character_event') |
+                    t.gachaType.equals('301') |
+                    t.gachaType.equals('400')),
+          )
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.time),
+            (t) => OrderingTerm.asc(t.externalWishId),
+            (t) => OrderingTerm.asc(t.id),
+          ]))
+        .get();
+  }
+
   /// Counts total wishes matching optional banner filter
   Future<int> getWishCount({
     required String accountId,

@@ -266,6 +266,8 @@ class DbEnumCodec {
         return 'auto_snapshot';
       case BackupType.beforeImport:
         return 'before_import';
+      case BackupType.afterImport:
+        return 'after_import';
       case BackupType.beforeRestore:
         return 'before_restore';
       case BackupType.manual:
@@ -283,6 +285,9 @@ class DbEnumCodec {
       case 'before_import':
       case 'beforeImport':
         return BackupType.beforeImport;
+      case 'after_import':
+      case 'afterImport':
+        return BackupType.afterImport;
       case 'before_restore':
       case 'beforeRestore':
         return BackupType.beforeRestore;

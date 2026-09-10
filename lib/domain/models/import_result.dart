@@ -31,6 +31,8 @@ class ImportResult {
   final int preservedBeyondRemoteWindow;
   final int unresolvedHistoricalGaps;
   final String? requestedAccountUid;
+  final bool postImportBackupVerified;
+  final String? backupWarning;
 
   const ImportResult({
     this.detected = 0,
@@ -48,6 +50,8 @@ class ImportResult {
     this.preservedBeyondRemoteWindow = 0,
     this.unresolvedHistoricalGaps = 0,
     this.requestedAccountUid,
+    this.postImportBackupVerified = false,
+    this.backupWarning,
   });
 
   bool get synchronizedDifferentAccount =>
@@ -74,6 +78,8 @@ class ImportResult {
     int? preservedBeyondRemoteWindow,
     int? unresolvedHistoricalGaps,
     String? requestedAccountUid,
+    bool? postImportBackupVerified,
+    String? backupWarning,
   }) {
     return ImportResult(
       detected: detected ?? this.detected,
@@ -94,10 +100,13 @@ class ImportResult {
       unresolvedHistoricalGaps:
           unresolvedHistoricalGaps ?? this.unresolvedHistoricalGaps,
       requestedAccountUid: requestedAccountUid ?? this.requestedAccountUid,
+      postImportBackupVerified:
+          postImportBackupVerified ?? this.postImportBackupVerified,
+      backupWarning: backupWarning ?? this.backupWarning,
     );
   }
 
   @override
   String toString() =>
-      'ImportResult(detected: $detected, inserted: $inserted, duplicates: $duplicates, conflicts: $conflicts, pages: $pagesFetched, incremental: $incrementalBanners, full: $fullScanBanners, preservedHistorical: $preservedBeyondRemoteWindow, gaps: $unresolvedHistoricalGaps, account: ${account?.maskedUid ?? "none"}, requestedAccount: ${requestedAccountUid == null ? "none" : "masked"}, bannerPages: $bannerPagesFetched, bannerInserted: $bannerInserted, terminationReasons: $bannerTerminationReasons)';
+      'ImportResult(detected: $detected, inserted: $inserted, duplicates: $duplicates, conflicts: $conflicts, pages: $pagesFetched, incremental: $incrementalBanners, full: $fullScanBanners, preservedHistorical: $preservedBeyondRemoteWindow, gaps: $unresolvedHistoricalGaps, backupVerified: $postImportBackupVerified, backupWarning: ${backupWarning == null ? "none" : "present"}, account: ${account?.maskedUid ?? "none"}, requestedAccount: ${requestedAccountUid == null ? "none" : "masked"}, bannerPages: $bannerPagesFetched, bannerInserted: $bannerInserted, terminationReasons: $bannerTerminationReasons)';
 }

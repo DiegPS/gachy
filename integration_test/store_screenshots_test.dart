@@ -44,7 +44,7 @@ void main() {
             databaseHealthProvider.overrideWith(
               (ref) async => const DatabaseHealthInfo(
                 canOpen: true,
-                schemaVersion: 11,
+                schemaVersion: 1,
                 databaseSizeBytes: 248 * 1024,
                 accountsCount: 2,
                 wishesCount: 2482,

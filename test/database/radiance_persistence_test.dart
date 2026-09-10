@@ -51,6 +51,39 @@ void main() {
     var stored = await wishes.getWishes(accountId: 'acc-radiance', limit: 100);
     var odette = stored.firstWhere((wish) => wish.id == '5');
     expect(odette.radianceResolution, RadianceResolution.possible);
+    expect(odette.radianceReviewSuggested, isTrue);
+
+    final page = await wishes.getWishPage(
+      accountId: 'acc-radiance',
+      bannerType: BannerType.characterEvent,
+      rarityFilter: 5,
+    );
+    final pagedOdette = page.items.firstWhere((wish) => wish.id == '5');
+    expect(pagedOdette.radianceResolution, RadianceResolution.possible);
+    expect(
+      pagedOdette.radianceReviewSuggested,
+      isTrue,
+      reason: 'Wish History must receive the same review state as Overview.',
+    );
+
+    final recentOdette = (await wishes.getRecentFiveStars(
+      accountId: 'acc-radiance',
+    )).firstWhere((wish) => wish.id == '5');
+    final streamedOdette = (await wishes.watchWishes('acc-radiance').first)
+        .firstWhere((wish) => wish.id == '5');
+    for (final projection in [
+      odette,
+      pagedOdette,
+      recentOdette,
+      streamedOdette,
+    ]) {
+      expect(projection.radianceResolution, RadianceResolution.possible);
+      expect(
+        projection.radianceReviewSuggested,
+        isTrue,
+        reason: 'Every repository read path must expose the same domain wish.',
+      );
+    }
 
     await wishes.updateWish(
       odette.copyWith(radianceResolution: RadianceResolution.confirmed),

@@ -3,6 +3,7 @@ import '../../../domain/models/import_result.dart';
 import '../../../domain/models/wish.dart';
 import '../../../domain/repositories/wish_repository.dart';
 import '../../../domain/services/pity_calculator.dart';
+import '../../../domain/services/radiance_review_policy.dart';
 import '../../database/app_database.dart';
 import '../../database/mappers/database_mappers.dart';
 import '../../reference/server_time_helper.dart';
@@ -12,6 +13,47 @@ class DriftWishRepository implements WishRepository {
   static const _pityCalc = PityCalculator();
 
   DriftWishRepository(this._db);
+
+  /// Enriches raw persisted wishes with the only contextual field that is not
+  /// stored: whether a 5-star merits Capturing Radiance confirmation.
+  ///
+  /// All public read paths pass through this method. This keeps SQLite as the
+  /// source of stable truth while preventing Overview, streams, and paginated
+  /// Wish History from presenting different versions of the same pull.
+  Future<List<Wish>> _withRadianceReviewState(
+    String accountId,
+    Iterable<WishEntry> entries,
+  ) async {
+    final requested = entries.toList(growable: false);
+    if (requested.isEmpty) return const [];
+
+    final domainWishes = requested
+        .map((entry) => entry.toDomain())
+        .toList(growable: false);
+    if (!domainWishes.any(
+      (wish) => wish.radianceResolution == RadianceResolution.possible,
+    )) {
+      return domainWishes;
+    }
+
+    final chainEntries = await _db.wishDao.getCharacterFiveStarsAscending(
+      accountId,
+    );
+    final reviewedChain = RadianceReviewPolicy.apply(
+      chainEntries.map((entry) => entry.toDomain()).toList(growable: false),
+    );
+    final reviewById = {
+      for (final wish in reviewedChain) wish.id: wish.radianceReviewSuggested,
+    };
+
+    return domainWishes
+        .map(
+          (wish) => wish.copyWith(
+            radianceReviewSuggested: reviewById[wish.id] ?? false,
+          ),
+        )
+        .toList(growable: false);
+  }
 
   Future<Map<String, Wish>> _getCalculatedMap(String accountId) async {
     final account = await _db.accountDao.getAccountById(accountId);
@@ -85,7 +127,7 @@ class DriftWishRepository implements WishRepository {
       offset: offset,
     );
 
-    return entries.map((e) => e.toDomain()).toList();
+    return _withRadianceReviewState(accountId, entries);
   }
 
   @override
@@ -118,8 +160,9 @@ class DriftWishRepository implements WishRepository {
       searchQuery: searchQuery,
     );
     final last = visible.lastOrNull;
+    final enriched = await _withRadianceReviewState(accountId, visible);
     return WishPage(
-      items: visible.map((entry) => entry.toDomain()).toList(growable: false),
+      items: enriched,
       nextCursor: hasMore && last != null
           ? WishCursor(time: last.time, id: last.id)
           : null,

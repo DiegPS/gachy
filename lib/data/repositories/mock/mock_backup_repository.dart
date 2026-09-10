@@ -31,6 +31,9 @@ class MockBackupRepository implements BackupRepository {
   }
 
   @override
+  Future<BackupRecord?> ensurePostImportSnapshot() async => null;
+
+  @override
   Future<void> restoreSnapshot(String snapshotId) async {
     // In mock, verifies snapshot exists and completes cleanly
     final exists = _snapshots.any((s) => s.id == snapshotId);
@@ -76,8 +79,7 @@ class MockBackupRepository implements BackupRepository {
   Future<bool> importBackupJson(String jsonContent) async {
     try {
       final decoded = jsonDecode(jsonContent) as Map<String, dynamic>;
-      return decoded['format'] == 'WishiBackup' ||
-          decoded['format'] == 'WishTrackerBackup';
+      return decoded['format'] == 'WishiBackup';
     } catch (_) {
       return false;
     }

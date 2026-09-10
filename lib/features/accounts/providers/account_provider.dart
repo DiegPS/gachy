@@ -89,6 +89,15 @@ final activeAccountProvider = NotifierProvider<ActiveAccountNotifier, Account?>(
   ActiveAccountNotifier.new,
 );
 
+/// Resolves the persisted account state before an empty-state screen is shown.
+///
+/// [activeAccountProvider] is reactive and intentionally starts with `null`;
+/// this one-shot read distinguishes "SQLite is still loading" from "this is a
+/// genuine first run with no account".
+final activeAccountBootstrapProvider = FutureProvider<Account?>((ref) {
+  return ref.watch(accountRepositoryProvider).getActiveAccount();
+});
+
 /// Derived active account ID that prevents redundant downstream rebuilds on initial load
 final activeAccountIdProvider = Provider<String>((ref) {
   final account = ref.watch(activeAccountProvider);

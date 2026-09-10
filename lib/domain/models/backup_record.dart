@@ -1,6 +1,7 @@
 enum BackupType {
   autoSnapshot,
   beforeImport,
+  afterImport,
   beforeRestore,
   manual,
   cloud;
@@ -11,6 +12,8 @@ enum BackupType {
         return 'Auto Snapshot';
       case BackupType.beforeImport:
         return 'Pre-import Snapshot';
+      case BackupType.afterImport:
+        return 'Confirmed Post-import Backup';
       case BackupType.beforeRestore:
         return 'Pre-restore Safety';
       case BackupType.manual:

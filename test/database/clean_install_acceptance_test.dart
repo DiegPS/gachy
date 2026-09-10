@@ -21,7 +21,7 @@ void main() {
     var production = await AppDatabase.createProduction();
     var health = await production.getHealthInfo();
     expect(health.canOpen, isTrue);
-    expect(health.schemaVersion, 11);
+    expect(health.schemaVersion, 1);
     expect(health.accountsCount, 0);
     expect(health.wishesCount, 0);
     await production.close();
@@ -52,43 +52,5 @@ void main() {
     );
 
     await production.close();
-  });
-
-  test('Wishi adopts an existing WishTracker data directory atomically', () async {
-    final root = await Directory.systemTemp.createTemp(
-      'wishi_brand_migration_',
-    );
-    addTearDown(() async {
-      if (await root.exists()) await root.delete(recursive: true);
-    });
-    final legacy = Directory(
-      '${root.path}${Platform.pathSeparator}WishTracker',
-    );
-    await legacy.create(recursive: true);
-    final legacyDatabase = File(
-      '${legacy.path}${Platform.pathSeparator}wish_tracker.db',
-    );
-    await legacyDatabase.writeAsString('existing-user-data');
-    final legacyCache = File(
-      '${legacy.path}${Platform.pathSeparator}cache${Platform.pathSeparator}asset.bin',
-    );
-    await legacyCache.parent.create(recursive: true);
-    await legacyCache.writeAsBytes([1, 2, 3]);
-
-    final resolved = await AppPaths.resolveApplicationDirectory(root.path);
-
-    expect(resolved.path, '${root.path}${Platform.pathSeparator}Wishi');
-    expect(await legacy.exists(), isFalse);
-    expect(
-      await File('${resolved.path}${Platform.pathSeparator}wish_tracker.db')
-          .readAsString(),
-      'existing-user-data',
-    );
-    expect(
-      await File(
-        '${resolved.path}${Platform.pathSeparator}cache${Platform.pathSeparator}asset.bin',
-      ).readAsBytes(),
-      [1, 2, 3],
-    );
   });
 }

@@ -51,9 +51,7 @@ class _AppCardState extends State<AppCard> {
             ? context.appColors.surfaceCardHover
             : context.appColors.surfaceCard);
 
-    Widget content = AnimatedContainer(
-      duration: AppDurations.fast,
-      curve: AppDurations.defaultCurve,
+    Widget content = Container(
       padding: widget.padding,
       decoration: BoxDecoration(
         color: bg,

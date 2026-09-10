@@ -136,9 +136,7 @@ class _AppButtonState extends State<AppButton> {
         onTapUp: (_) => setState(() => _isPressed = false),
         onTapCancel: () => setState(() => _isPressed = false),
         onTap: widget.isLoading ? null : widget.onPressed,
-        child: AnimatedContainer(
-          duration: AppDurations.fast,
-          curve: AppDurations.defaultCurve,
+        child: Container(
           height: widget.size.height,
           padding: EdgeInsets.symmetric(
             horizontal: widget.size.horizontalPadding,
@@ -181,16 +179,32 @@ class _AppButtonState extends State<AppButton> {
                 ),
                 const SizedBox(width: AppSpacing.spacing8),
               ],
-              Text(
-                widget.label,
-                style: AppTypography.labelLarge.copyWith(
-                  fontSize: widget.size.fontSize,
-                  color: effectiveTextColor,
-                  fontWeight: widget.variant == AppButtonVariant.primary
-                      ? FontWeight.w700
-                      : FontWeight.w600,
+              if (widget.isFullWidth)
+                Flexible(
+                  child: Text(
+                    widget.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.labelLarge.copyWith(
+                      fontSize: widget.size.fontSize,
+                      color: effectiveTextColor,
+                      fontWeight: widget.variant == AppButtonVariant.primary
+                          ? FontWeight.w700
+                          : FontWeight.w600,
+                    ),
+                  ),
+                )
+              else
+                Text(
+                  widget.label,
+                  style: AppTypography.labelLarge.copyWith(
+                    fontSize: widget.size.fontSize,
+                    color: effectiveTextColor,
+                    fontWeight: widget.variant == AppButtonVariant.primary
+                        ? FontWeight.w700
+                        : FontWeight.w600,
+                  ),
                 ),
-              ),
             ],
           ),
         ),

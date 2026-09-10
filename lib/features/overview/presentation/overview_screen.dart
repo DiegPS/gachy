@@ -22,7 +22,10 @@ import '../../statistics/providers/statistics_provider.dart';
 
 import '../../accounts/providers/account_provider.dart';
 import '../../accounts/presentation/account_switcher_dialog.dart';
+import '../../import/providers/background_sync_provider.dart';
+import '../../import/providers/import_execution_gate.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import 'widgets/first_run_onboarding.dart';
 
 class OverviewScreen extends ConsumerWidget {
   final VoidCallback onOpenWishes;
@@ -126,10 +129,25 @@ class OverviewScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final activeAccount = ref.watch(activeAccountProvider);
     if (activeAccount == null) {
-      return _EmptyOverviewOnboarding(
-        onSyncFromGenshin: onSyncFromGenshin,
-        onImportUigf: onImportUigf,
-        onCreateManual: () => AccountSwitcherDialog.show(context),
+      final persistedAccount = ref.watch(activeAccountBootstrapProvider);
+      final launchSync = ref.watch(backgroundSyncProvider);
+      final syncCanStillCreateAccount =
+          launchSync.status == BackgroundSyncStatus.checkingCache ||
+          launchSync.status == BackgroundSyncStatus.syncing ||
+          (launchSync.status == BackgroundSyncStatus.success &&
+              launchSync.result?.account != null);
+      if (persistedAccount.isLoading ||
+          persistedAccount.asData?.value != null ||
+          syncCanStillCreateAccount) {
+        return const _OverviewStartupGate();
+      }
+      final importExecution = ref.watch(importExecutionGateProvider);
+      return FirstRunOnboarding(
+        onSyncFromGenshin: importExecution.isRunning ? null : onSyncFromGenshin,
+        onImportUigf: importExecution.isRunning ? null : onImportUigf,
+        onCreateManual: importExecution.isRunning
+            ? null
+            : () => AccountSwitcherDialog.show(context),
       );
     }
 
@@ -343,82 +361,67 @@ class OverviewScreen extends ConsumerWidget {
   }
 }
 
-class _EmptyOverviewOnboarding extends StatelessWidget {
-  final VoidCallback? onSyncFromGenshin;
-  final VoidCallback? onImportUigf;
-  final VoidCallback onCreateManual;
-
-  const _EmptyOverviewOnboarding({
-    this.onSyncFromGenshin,
-    this.onImportUigf,
-    required this.onCreateManual,
-  });
+class _OverviewStartupGate extends ConsumerWidget {
+  const _OverviewStartupGate();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final sync = ref.watch(backgroundSyncProvider);
     return Center(
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 580),
-        padding: const EdgeInsets.all(AppSpacing.spacing32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.spacing16),
-              decoration: BoxDecoration(
-                color: context.appColors.goldAccentGlow,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.auto_awesome,
-                color: context.appColors.goldAccent,
-                size: 36,
-              ),
+      key: const Key('overview-startup-gate'),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 28,
+            height: 28,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.4,
+              color: context.appColors.goldAccent,
             ),
-            const SizedBox(height: AppSpacing.spacing20),
-            Text(
-              l10n.welcomeToWishTracker,
-              style: AppTypography.displayMedium.copyWith(
-                color: context.appColors.textPrimary,
-                fontWeight: FontWeight.w700,
-              ),
+          ),
+          const SizedBox(height: AppSpacing.spacing12),
+          Text(
+            _progressMessage(l10n, sync),
+            textAlign: TextAlign.center,
+            style: AppTypography.bodyMedium.copyWith(
+              color: context.appColors.textSecondary,
             ),
-            const SizedBox(height: AppSpacing.spacing8),
-            Text(
-              l10n.noAccountOnboarding,
-              textAlign: TextAlign.center,
-              style: AppTypography.bodyMedium.copyWith(
-                color: context.appColors.textSecondary,
-              ),
+          ),
+          const SizedBox(height: AppSpacing.spacing4),
+          Text(
+            sync.status == BackgroundSyncStatus.checkingCache
+                ? l10n.launchSyncDescription
+                : l10n.doNotCloseApplication,
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall.copyWith(
+              color: context.appColors.textMuted,
             ),
-            const SizedBox(height: AppSpacing.spacing24),
-            AppButton(
-              label: l10n.importFromLocalGame,
-              icon: const Icon(Icons.download),
-              variant: AppButtonVariant.primary,
-              isFullWidth: true,
-              onPressed: onSyncFromGenshin,
-            ),
-            const SizedBox(height: AppSpacing.spacing16),
-            AppButton(
-              label: l10n.importExistingUigf,
-              icon: const Icon(Icons.file_upload_outlined),
-              variant: AppButtonVariant.secondary,
-              isFullWidth: true,
-              onPressed: onImportUigf,
-            ),
-            const SizedBox(height: AppSpacing.spacing12),
-            AppButton(
-              label: l10n.createAccountManually,
-              icon: const Icon(Icons.person_add_alt_1_outlined),
-              variant: AppButtonVariant.ghost,
-              isFullWidth: true,
-              onPressed: onCreateManual,
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
+  }
+
+  String _progressMessage(AppLocalizations l10n, BackgroundSyncState state) {
+    if (state.status == BackgroundSyncStatus.checkingCache) {
+      return l10n.launchSyncChecking;
+    }
+    final progress = state.progress;
+    if (progress == null) return l10n.syncingWishes;
+    return switch (progress.stage) {
+      'init' || 'detecting' || 'reading_cache' => l10n.progressReadingCache,
+      'connecting' => l10n.progressConnecting,
+      'downloading' => l10n.progressDownloading(
+        progress.currentBannerName ?? l10n.wishHistory,
+        progress.pagesFetched,
+        progress.itemsFetched,
+      ),
+      'saving' => l10n.progressSaving,
+      'backing_up' => l10n.progressBackingUp,
+      'completed' => l10n.progressCompleted,
+      _ => l10n.progressGeneric,
+    };
   }
 }

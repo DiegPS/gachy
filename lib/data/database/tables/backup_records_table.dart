@@ -9,7 +9,8 @@ class BackupRecordsTable extends Table {
 
   DateTimeColumn get timestamp => dateTime()();
 
-  /// 'auto_snapshot', 'before_import', 'before_restore', 'manual', 'cloud'
+  /// 'auto_snapshot', 'before_import', 'after_import', 'before_restore',
+  /// 'manual', 'cloud'
   TextColumn get type => text()();
 
   IntColumn get accountsCount => integer().withDefault(const Constant(0))();

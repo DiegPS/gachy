@@ -167,14 +167,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get automaticSnapshotsSubtitle =>
-      'Crea un respaldo SQLite verificado cada 24 horas y antes de importar o restaurar';
+      'Conserva la última importación verificada de hoy y un respaldo del día o sesión anterior';
 
   @override
-  String get snapshotRetention => 'Límite de respaldos';
+  String get snapshotRetention => 'Límite de respaldos manuales';
 
   @override
   String get snapshotRetentionSubtitle =>
-      'Número máximo de respaldos automáticos antes de eliminar el más antiguo';
+      'Número máximo de respaldos conservados cuando tú creas puntos de recuperación manualmente';
 
   @override
   String get snapshotNow => 'Respaldar ahora';
@@ -268,6 +268,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get syncingWishes => 'Sincronizando deseos';
 
   @override
+  String get launchSyncChecking =>
+      'Comprobando tu historial de deseos de Genshin…';
+
+  @override
+  String get launchSyncDescription =>
+      'Wishi está leyendo la caché local del juego y buscando deseos nuevos. Tus datos guardados siguen disponibles.';
+
+  @override
+  String get globalImportAlreadyRunning =>
+      'Ya hay una importación en curso. Wishi solo permite una importación de datos a la vez.';
+
+  @override
   String get upToDate => 'Todo actualizado';
 
   @override
@@ -290,6 +302,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get needsAttention => 'Requiere atención';
+
+  @override
+  String get backupPendingShort => 'Respaldo pendiente';
+
+  @override
+  String get backupPendingMessage =>
+      'Tus deseos se guardaron correctamente. El respaldo de recuperación verificado está pendiente y Wishi volverá a intentarlo automáticamente.';
 
   @override
   String get syncCacheMissing =>
@@ -439,10 +458,71 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importFromLocalGame => 'Importar desde Genshin (conexión local)';
 
   @override
-  String get importExistingUigf => 'Importar datos existentes (archivo UIGF)';
+  String get importExistingUigf => 'Importar un archivo UIGF';
 
   @override
-  String get createAccountManually => 'Crear perfil de cuenta manualmente';
+  String get createAccountManually => 'Crear una cuenta manualmente';
+
+  @override
+  String get onboardingEyebrow => 'TU HISTORIAL DE DESEOS, POR FIN CLARO';
+
+  @override
+  String get onboardingTitle => 'Entiende cada deseo. Conserva cada resultado.';
+
+  @override
+  String get onboardingBody =>
+      'Wishi convierte tu historial local en una línea temporal clara, calcula el pity y las garantías, y conserva los registros que el juego podría dejar de mostrar.';
+
+  @override
+  String get onboardingPrivacy =>
+      'Privado desde el diseño · tu historial se guarda en este dispositivo';
+
+  @override
+  String get onboardingPrimaryAction => 'Encontrar mi historial de Genshin';
+
+  @override
+  String get onboardingLocalHint =>
+      'Genshin puede estar cerrado si abriste el historial de deseos recientemente.';
+
+  @override
+  String get onboardingOtherWays => 'Otras formas de comenzar';
+
+  @override
+  String get onboardingSyncTitle => 'Sincroniza solo lo nuevo';
+
+  @override
+  String get onboardingSyncBody =>
+      'Después de la primera importación, Wishi revisa las páginas recientes en vez de reconstruirlo todo.';
+
+  @override
+  String get onboardingPityTitle => 'Haz comprensible el pity';
+
+  @override
+  String get onboardingPityBody =>
+      'Consulta pity, garantías, resultados de 50/50 e historial de banners en una sola vista coherente.';
+
+  @override
+  String get onboardingArchiveTitle => 'Conserva el historial que ganaste';
+
+  @override
+  String get onboardingArchiveBody =>
+      'Los deseos antiguos permanecen en tu archivo local aunque el juego deje de mostrarlos.';
+
+  @override
+  String get onboardingFlowSource => 'Historial';
+
+  @override
+  String get onboardingFlowTimeline => 'Línea temporal';
+
+  @override
+  String get onboardingFlowPity => 'Pity';
+
+  @override
+  String get onboardingFlowArchive => 'Respaldo local';
+
+  @override
+  String get onboardingIllustrationDescription =>
+      'Registros de deseos que pasan del historial local del juego a una línea temporal organizada, un indicador de pity y un archivo local protegido.';
 
   @override
   String get characterEventWish => 'Gachapón promocional de personaje';
@@ -1784,7 +1864,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get localSnapshotsDescription =>
-      'Puntos de recuperación verificados creados antes de operaciones delicadas y bajo demanda';
+      'Última importación diaria verificada, respaldo del día o sesión anterior y los respaldos que tú crees manualmente';
 
   @override
   String get deleteSnapshot => 'Eliminar instantánea';
@@ -1804,6 +1884,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backupTypeBeforeImport => 'Instantánea previa a importación';
 
   @override
+  String get backupTypeAfterImport => 'Respaldo confirmado después de importar';
+
+  @override
   String get backupTypeBeforeRestore =>
       'Copia de seguridad previa a restauración';
 
@@ -1821,9 +1904,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Fuente de verdad local con comprobaciones de integridad y diario WAL';
 
   @override
-  String databaseHealthy(int version) {
-    return 'Correcta (v$version)';
-  }
+  String get databaseHealthy => 'Correcta';
 
   @override
   String get databaseChecking => 'Comprobando';
@@ -1839,14 +1920,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get totalWishesMetric => 'Deseos totales';
-
-  @override
-  String get schemaMetric => 'Esquema';
-
-  @override
-  String schemaVersion(int version) {
-    return 'Versión $version';
-  }
 
   @override
   String get databaseHealthReadFailed =>
@@ -1950,6 +2023,9 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get unlimitedSnapshots => 'Ilimitados';
 
   @override
   String get manualSnapshotTrigger => 'Punto de recuperación manual';
@@ -2119,6 +2195,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get progressSaving =>
       'Eliminando duplicados y guardando los deseos verificados en la base local…';
+
+  @override
+  String get progressBackingUp =>
+      'Verificando la base de datos y creando el respaldo de recuperación…';
 
   @override
   String get progressCompleted =>

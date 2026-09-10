@@ -757,6 +757,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
         progress.itemsFetched,
       ),
       'saving' => l10n.progressSaving,
+      'backing_up' => l10n.progressBackingUp,
       'completed' => l10n.progressCompleted,
       _ => l10n.progressGeneric,
     };

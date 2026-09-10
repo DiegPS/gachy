@@ -7,18 +7,22 @@ import 'package:path_provider/path_provider.dart';
 /// Resolves paths according to Windows standard application data guidelines:
 /// Conceptually `%LOCALAPPDATA%\Wishi\`.
 ///
-/// Existing pre-rename installations are migrated atomically from the legacy
-/// `WishTracker` directory before SQLite is opened.
 class AppPaths {
   AppPaths._();
 
   static const String _directoryName = 'Wishi';
-  static const String _legacyDirectoryName = 'WishTracker';
   static String? _overrideBaseDir;
+  static String? _testProcessBaseDir;
 
   /// Allows setting an override base directory (e.g. for testing or isolated environments).
   static void setOverrideBaseDirectory(String? path) {
     _overrideBaseDir = path;
+  }
+
+  /// Installs the safety root used by Flutter's global test bootstrap.
+  /// Application code never calls this method.
+  static void setTestProcessBaseDirectory(String? path) {
+    _testProcessBaseDir = path;
   }
 
   /// Resolves the root application data directory.
@@ -31,10 +35,16 @@ class AppPaths {
       return dir;
     }
 
+    if (_testProcessBaseDir != null) {
+      final dir = Directory(_testProcessBaseDir!);
+      if (!await dir.exists()) await dir.create(recursive: true);
+      return dir;
+    }
+
     if (Platform.isWindows) {
       final localAppData = Platform.environment['LOCALAPPDATA'];
       if (localAppData != null && localAppData.isNotEmpty) {
-        final dir = await resolveApplicationDirectory(localAppData);
+        final dir = Directory(p.join(localAppData, _directoryName));
         if (!await dir.exists()) {
           await dir.create(recursive: true);
         }
@@ -44,7 +54,7 @@ class AppPaths {
 
     // Fallback for non-Windows or if LOCALAPPDATA is undefined
     final support = await getApplicationSupportDirectory();
-    final dir = await resolveApplicationDirectory(support.path);
+    final dir = Directory(p.join(support.path, _directoryName));
     if (!await dir.exists()) {
       await dir.create(recursive: true);
     }
@@ -100,44 +110,6 @@ class AppPaths {
       totalBytes += await shmFile.length();
     }
     return totalBytes;
-  }
-
-  /// Resolves the branded directory and atomically adopts pre-Wishi data.
-  /// Public so migration behavior can be verified without touching a user's
-  /// real application-data directory.
-  static Future<Directory> resolveApplicationDirectory(String parent) async {
-    final current = Directory(p.join(parent, _directoryName));
-    final legacy = Directory(p.join(parent, _legacyDirectoryName));
-    final currentDatabase = File(p.join(current.path, 'wish_tracker.db'));
-    final legacyDatabase = File(p.join(legacy.path, 'wish_tracker.db'));
-
-    // Never replace a database that already exists under the new brand.
-    if (await currentDatabase.exists()) return current;
-
-    // Prefer the real legacy database over a partially-created empty Wishi
-    // directory. If possible, move the whole directory atomically so caches,
-    // snapshots, and reference data migrate together.
-    if (await legacyDatabase.exists()) {
-      if (!await current.exists()) {
-        try {
-          return await legacy.rename(current.path);
-        } on FileSystemException {
-          // Read-only media, antivirus, or another process may prevent the
-          // rename. Continue using the legacy location rather than presenting
-          // an empty database or risking a partial copy.
-        }
-      }
-      return legacy;
-    }
-
-    if (!await current.exists() && await legacy.exists()) {
-      try {
-        return await legacy.rename(current.path);
-      } on FileSystemException {
-        return legacy;
-      }
-    }
-    return current;
   }
 
   /// Directory for local SQLite snapshots and exported archives.

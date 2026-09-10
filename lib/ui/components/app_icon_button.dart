@@ -53,8 +53,7 @@ class _AppIconButtonState extends State<AppIconButton> {
       onExit: (_) => setState(() => _isHovered = false),
       child: GestureDetector(
         onTap: widget.onPressed,
-        child: AnimatedContainer(
-          duration: AppDurations.fast,
+        child: Container(
           width: widget.size,
           height: widget.size,
           decoration: BoxDecoration(

@@ -282,7 +282,7 @@ void main() {
         expect(incEvent.confidence, IncomeConfidence.estimated);
 
         await db.close();
-      });
+      }, skip: 'Obsolete pre-release migration; Wishi 1.0 starts at schema 1.');
     });
 
     // =========================================================================

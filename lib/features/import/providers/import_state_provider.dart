@@ -136,7 +136,7 @@ class ImportStateNotifier extends Notifier<ImportUiState> {
     try {
       final bridge = ref.read(localGameBridgeProvider);
       final result = await ref
-          .read(importExecutionGateProvider)
+          .read(importExecutionGateProvider.notifier)
           .run(
             owner: 'wish history',
             operation: () => bridge.importWishes(

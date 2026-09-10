@@ -889,24 +889,27 @@ void main() {
     });
 
     // -------------------------------------------------------------
-    // 8. Migration Infrastructure Test (Section 22 & 70)
+    // 8. Canonical Schema Infrastructure
     // -------------------------------------------------------------
-    group('Migration Infrastructure', () {
-      test('Database initializes at schemaVersion 11 with foreign keys and WAL enabled', () async {
-        expect(db.schemaVersion, 11);
+    group('Canonical Schema Infrastructure', () {
+      test(
+        'Database initializes at schemaVersion 1 with foreign keys enabled',
+        () async {
+          expect(db.schemaVersion, 1);
 
-        // Verify foreign_keys pragma is enabled
-        final fkResult = await db
-            .customSelect('PRAGMA foreign_keys;')
-            .getSingle();
-        final fkValue = fkResult.data.values.first;
-        expect(fkValue, 1, reason: 'Foreign keys must be ON');
+          // Verify foreign_keys pragma is enabled
+          final fkResult = await db
+              .customSelect('PRAGMA foreign_keys;')
+              .getSingle();
+          final fkValue = fkResult.data.values.first;
+          expect(fkValue, 1, reason: 'Foreign keys must be ON');
 
-        // Health metrics check
-        final health = await db.getHealthInfo();
-        expect(health.canOpen, true);
-        expect(health.schemaVersion, 11);
-      });
+          // Health metrics check
+          final health = await db.getHealthInfo();
+          expect(health.canOpen, true);
+          expect(health.schemaVersion, 1);
+        },
+      );
     });
 
     // -------------------------------------------------------------
