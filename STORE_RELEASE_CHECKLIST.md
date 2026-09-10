@@ -42,7 +42,8 @@ identical in every Store package; Microsoft assigns them to the reserved product
 
 - [x] Prepare publication-ready English and Spanish listing copy in `STORE_LISTING.md`.
 - [x] Publish `PRIVACY.md` at a public HTTPS URL and add the final support contact.
-- [ ] Upload final screenshots for English and Spanish listings.
+- [x] Generate final sanitized screenshots for English and Spanish listings.
+- [ ] Upload the prepared screenshots to both Partner Center listings.
 - [ ] Complete category, age rating, markets, pricing, and certification notes.
 - [x] Include the unofficial HoYoverse disclaimer and third-party notices.
 
@@ -51,6 +52,8 @@ Public publication fields verified on 2026-09-10:
 - Privacy policy: `https://github.com/DiegPS/wishi/blob/main/PRIVACY.md`
 - Support: `https://github.com/DiegPS/wishi/issues`
 - Both endpoints returned HTTP 200 before this release update was committed.
+- Twelve sanitized 1920 × 1080 screenshots are ready under
+  `store_assets/screenshots/en-US` and `store_assets/screenshots/es-MX`.
 
 Latest real-machine acceptance evidence (2026-09-10):
 

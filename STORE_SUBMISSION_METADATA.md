@@ -92,6 +92,11 @@ History cache and is not required to inspect the rest of the application.
 - Recommended screenshot canvas: 1920 × 1080.
 - Optional promotional 16:9 art: 1920 × 1080 or 3840 × 2160.
 
+The twelve ready-to-upload screenshots are stored in
+`store_assets/screenshots/en-US` and `store_assets/screenshots/es-MX`. They
+were rendered by the real Windows Flutter engine from isolated synthetic
+fixtures with the account sidebar collapsed and filesystem paths sanitized.
+
 Microsoft requires at least one screenshot and recommends multiple high-quality
 screenshots in
 [App screenshots and images](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/screenshots-and-images).

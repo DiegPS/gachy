@@ -109,7 +109,7 @@ verificados, interfaz bilingüe y temas del sistema, oscuro y claro.
 
 ## Screenshot plan
 
-Capture at the same 16:9 desktop size in both English and Spanish:
+The prepared 1920 × 1080 localized screenshots cover:
 
 1. Overview with the current dual character banner and recent five-star timeline.
 2. Wish History showing filters, results, and readable date/time formatting.

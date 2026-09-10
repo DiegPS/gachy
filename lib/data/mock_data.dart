@@ -159,7 +159,7 @@ class MockData {
       accountsCount: 1,
       wishesCount: 2210,
       fileSizeBytes: 218000,
-      note: 'Pre-import snapshot for America UID 600123456',
+      note: 'Pre-import snapshot for America (sanitized demo)',
     ),
   ];
 
