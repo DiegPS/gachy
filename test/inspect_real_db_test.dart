@@ -83,58 +83,62 @@ void main() {
     }
   });
 
-  test('Inspect real database through repositories and providers', () async {
-    final db = await AppDatabase.createProduction();
-    try {
-      final wishRepo = DriftWishRepository(db);
-      final activeAccounts = await db.accountDao.getAllAccounts();
-      final accountId = activeAccounts.first.id;
+  test(
+    'Inspect real database through repositories and providers',
+    tags: ['local-machine'],
+    () async {
+      final db = await AppDatabase.createProduction();
+      try {
+        final wishRepo = DriftWishRepository(db);
+        final activeAccounts = await db.accountDao.getAllAccounts();
+        final accountId = activeAccounts.first.id;
 
-      final recentFiveStars = await wishRepo.getRecentFiveStars(
-        accountId: accountId,
-      );
-      print(
-        '=== RECENT 5★ FROM DRIFT WISH REPOSITORY (${recentFiveStars.length}) ===',
-      );
-      for (final w in recentFiveStars) {
-        print(
-          '${w.itemName} | Pity: ${w.pity} | 4★Pity: ${w.fourStarPity} | Banner: ${w.bannerType.name} | Result: ${w.result.name}',
+        final recentFiveStars = await wishRepo.getRecentFiveStars(
+          accountId: accountId,
         );
+        print(
+          '=== RECENT 5★ FROM DRIFT WISH REPOSITORY (${recentFiveStars.length}) ===',
+        );
+        for (final w in recentFiveStars) {
+          print(
+            '${w.itemName} | Pity: ${w.pity} | 4★Pity: ${w.fourStarPity} | Banner: ${w.bannerType.name} | Result: ${w.result.name}',
+          );
+        }
+
+        final allWishesAsc = (await wishRepo.getWishes(
+          accountId: accountId,
+          bannerType: BannerType.characterEvent,
+          limit: 2000,
+        )).reversed.toList();
+
+        const statsCalc = StatisticsCalculator();
+        final stats = statsCalc.computeStatistics(allWishesAsc);
+        print('=== STATISTICS FOR CHARACTER EVENT ===');
+        print(
+          'Total: ${stats.totalWishes}, 5★: ${stats.totalFiveStars}, 4★: ${stats.totalFourStars}',
+        );
+        print(
+          '50/50 Wins: ${stats.fiftyFiftyWins}, Losses: ${stats.fiftyFiftyLosses}, WinRate: ${stats.winRatePercentage}%',
+        );
+
+        const guaranteeCalc = GuaranteeCalculator();
+        final gState = guaranteeCalc.determineGuaranteeState(
+          wishesChronologicalAscending: allWishesAsc,
+          bannerType: BannerType.characterEvent,
+        );
+        print('Guarantee State: $gState');
+
+        const radianceCalc = RadianceCalculator();
+        final fiveStars = allWishesAsc.where((w) => w.rarity == 5).toList();
+        final rState = radianceCalc.evaluateRadiance(
+          characterFiveStarsChronological: fiveStars,
+        );
+        print(
+          'Radiance State: ${rState.state.name}, Counter: ${rState.counter}/${rState.max}',
+        );
+      } finally {
+        await db.close();
       }
-
-      final allWishesAsc = (await wishRepo.getWishes(
-        accountId: accountId,
-        bannerType: BannerType.characterEvent,
-        limit: 2000,
-      )).reversed.toList();
-
-      const statsCalc = StatisticsCalculator();
-      final stats = statsCalc.computeStatistics(allWishesAsc);
-      print('=== STATISTICS FOR CHARACTER EVENT ===');
-      print(
-        'Total: ${stats.totalWishes}, 5★: ${stats.totalFiveStars}, 4★: ${stats.totalFourStars}',
-      );
-      print(
-        '50/50 Wins: ${stats.fiftyFiftyWins}, Losses: ${stats.fiftyFiftyLosses}, WinRate: ${stats.winRatePercentage}%',
-      );
-
-      const guaranteeCalc = GuaranteeCalculator();
-      final gState = guaranteeCalc.determineGuaranteeState(
-        wishesChronologicalAscending: allWishesAsc,
-        bannerType: BannerType.characterEvent,
-      );
-      print('Guarantee State: $gState');
-
-      const radianceCalc = RadianceCalculator();
-      final fiveStars = allWishesAsc.where((w) => w.rarity == 5).toList();
-      final rState = radianceCalc.evaluateRadiance(
-        characterFiveStarsChronological: fiveStars,
-      );
-      print(
-        'Radiance State: ${rState.state.name}, Counter: ${rState.counter}/${rState.max}',
-      );
-    } finally {
-      await db.close();
-    }
-  });
+    },
+  );
 }

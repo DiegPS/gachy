@@ -23,7 +23,7 @@ void main() {
     // ------------------------------------------------------------------------
     // 1. EXISTING DATABASE MIGRATION (schemaVersion 2 -> 3)
     // ------------------------------------------------------------------------
-    test('1. Migration 2 -> 3 creates ugc_records without mutating existing 1184 wishes', () async {
+    test('1. Migration 2 -> current schema preserves 1184 wishes', () async {
       final tempDir = await Directory.systemTemp.createTemp(
         'wish_tracker_migration_v2_v3_',
       );
@@ -114,16 +114,44 @@ void main() {
         VALUES ('acc_main', '600123456', 'America', 1700000000, 1700000000);
       ''');
 
-      // Insert 1,184 realistic wish rows in batch
-      final batchWishes = StringBuffer();
-      for (int i = 1; i <= 1184; i++) {
-        final extId = '1700000000000000000${i.toString().padLeft(4, '0')}';
-        batchWishes.write('''
-          INSERT INTO wishes (id, account_id, external_wish_id, time, item_name, item_id, item_type, rarity, gacha_type, banner_type, source, pity, result, created_at)
-          VALUES ('wish_$i', 'acc_main', '$extId', 1704911130000 + $i, 'Debate Club', '12301', 'weapon', 3, '301', 'character_event', 'automatic', 1, 'none', 1704911130);
-        ''');
+      // Insert the realistic history with one prepared statement and one
+      // transaction. This keeps the acceptance test deterministic on cold CI
+      // runners without weakening the 1,184-row migration invariant.
+      rawDb.execute('BEGIN IMMEDIATE;');
+      final insertWish = rawDb.prepare('''
+        INSERT INTO wishes (
+          id, account_id, external_wish_id, time, item_name, item_id,
+          item_type, rarity, gacha_type, banner_type, source, pity, result,
+          created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+      ''');
+      try {
+        for (int i = 1; i <= 1184; i++) {
+          final extId = '1700000000000000000${i.toString().padLeft(4, '0')}';
+          insertWish.execute([
+            'wish_$i',
+            'acc_main',
+            extId,
+            1704911130000 + i,
+            'Debate Club',
+            '12301',
+            'weapon',
+            3,
+            '301',
+            'character_event',
+            'automatic',
+            1,
+            'none',
+            1704911130,
+          ]);
+        }
+        rawDb.execute('COMMIT;');
+      } catch (_) {
+        rawDb.execute('ROLLBACK;');
+        rethrow;
+      } finally {
+        insertWish.dispose();
       }
-      rawDb.execute(batchWishes.toString());
 
       rawDb.execute('''
         INSERT INTO planner_targets (id, account_id, name, item_type, desired_state, priority, order_index, enabled, created_at, updated_at, current_copies, desired_copies, needs_review)
@@ -219,50 +247,54 @@ void main() {
     // ------------------------------------------------------------------------
     // 2. REAL LOCAL GENSHIN ACCEPTANCE TEST
     // ------------------------------------------------------------------------
-    test('2. Real local Genshin installation produces authenticated WishAuthContext without authkey leakage', () async {
-      final installInfo = await GenshinLogParser.locateAndParse(
-        checkExists: true,
-      );
-      expect(
-        installInfo,
-        isNotNull,
-        reason: 'Local Genshin installation must be detectable',
-      );
+    test(
+      '2. Real local Genshin installation produces authenticated WishAuthContext without authkey leakage',
+      tags: ['local-machine'],
+      () async {
+        final installInfo = await GenshinLogParser.locateAndParse(
+          checkExists: true,
+        );
+        expect(
+          installInfo,
+          isNotNull,
+          reason: 'Local Genshin installation must be detectable',
+        );
 
-      final data2Path = await WebCacheLocator.locateData2File(
-        installInfo!.gameDataDir,
-      );
-      expect(File(data2Path).existsSync(), isTrue);
+        final data2Path = await WebCacheLocator.locateData2File(
+          installInfo!.gameDataDir,
+        );
+        expect(File(data2Path).existsSync(), isTrue);
 
-      final authContext = await WishUrlExtractor.extractFromCacheFile(
-        data2Path,
-      );
-      expect(authContext.authkey.isNotEmpty, isTrue);
-      expect(
-        authContext.apiBaseUrl,
-        'https://public-operation-hk4e-sg.hoyoverse.com/gacha_info/api/getGachaLog',
-      );
+        final authContext = await WishUrlExtractor.extractFromCacheFile(
+          data2Path,
+        );
+        expect(authContext.authkey.isNotEmpty, isTrue);
+        expect(
+          authContext.apiBaseUrl,
+          'https://public-operation-hk4e-sg.hoyoverse.com/gacha_info/api/getGachaLog',
+        );
 
-      // Security check: authkey is strictly redacted in string conversions
-      final asString = authContext.toString();
-      expect(
-        asString.contains(authContext.authkey),
-        isFalse,
-        reason: 'Raw authkey must NEVER appear in logs or toString()',
-      );
-      expect(asString.contains('[REDACTED]'), isTrue);
+        // Security check: authkey is strictly redacted in string conversions
+        final asString = authContext.toString();
+        expect(
+          asString.contains(authContext.authkey),
+          isFalse,
+          reason: 'Raw authkey must NEVER appear in logs or toString()',
+        );
+        expect(asString.contains('[REDACTED]'), isTrue);
 
-      // Verify real production SQLite database on disk
-      final prodDbFile = await AppPaths.getDatabaseFile();
-      if (await prodDbFile.exists()) {
-        final prodDb = AppDatabase(NativeDatabase(prodDbFile));
-        final health = await prodDb.getHealthInfo();
-        expect(health.canOpen, isTrue);
-        expect(health.schemaVersion, 11);
-        expect(health.wishesCount, greaterThanOrEqualTo(0));
-        await prodDb.close();
-      }
-    });
+        // Verify real production SQLite database on disk
+        final prodDbFile = await AppPaths.getDatabaseFile();
+        if (await prodDbFile.exists()) {
+          final prodDb = AppDatabase(NativeDatabase(prodDbFile));
+          final health = await prodDb.getHealthInfo();
+          expect(health.canOpen, isTrue);
+          expect(health.schemaVersion, 11);
+          expect(health.wishesCount, greaterThanOrEqualTo(0));
+          await prodDb.close();
+        }
+      },
+    );
 
     // ------------------------------------------------------------------------
     // 3. HK4E_UGC-ONLY ROUND TRIP (info + hk4e_ugc + NO hk4e)

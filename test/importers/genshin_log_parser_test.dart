@@ -64,14 +64,17 @@ TelemetryInterface path:C:\\Games\\Genshin Impact\\Genshin Impact game\\GenshinI
       expect(info, isNull);
     });
 
-    test('Locates real output_log.txt if present on this machine', () async {
-      // In this environment, we know output_log.txt exists!
-      final info = await GenshinLogParser.locateAndParse(checkExists: true);
-      if (Platform.isWindows) {
-        expect(info, isNotNull);
-        expect(info!.gameDataDir.contains('GenshinImpact_Data'), isTrue);
-        expect(Directory(info.gameDataDir).existsSync(), isTrue);
-      }
-    });
+    test(
+      'Locates real output_log.txt if present on this machine',
+      tags: ['local-machine'],
+      () async {
+        final info = await GenshinLogParser.locateAndParse(checkExists: true);
+        if (Platform.isWindows) {
+          expect(info, isNotNull);
+          expect(info!.gameDataDir.contains('GenshinImpact_Data'), isTrue);
+          expect(Directory(info.gameDataDir).existsSync(), isTrue);
+        }
+      },
+    );
   });
 }
