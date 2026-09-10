@@ -1,5 +1,7 @@
 # Wishi
 
+[![Windows CI](https://github.com/DiegPS/wishi/actions/workflows/windows-ci.yml/badge.svg)](https://github.com/DiegPS/wishi/actions/workflows/windows-ci.yml)
+
 Wishi is an unofficial, local-first Genshin Impact companion for Windows. It preserves wish history in SQLite, calculates pity and guarantees, provides statistics, and plans future pulls without uploading the user's database or authentication material to a Wishi server.
 
 ## Privacy and data flow

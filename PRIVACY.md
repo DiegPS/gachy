@@ -36,6 +36,11 @@ Wishi is a utility for game statistics and is not designed to collect real names
 
 ## Changes and contact
 
-Material policy changes will be included with an application update. Before Store submission, the publisher must add the support contact and public policy URL assigned to the final product listing.
+Material policy changes will be included with an application update. Questions,
+support requests, and privacy requests can be submitted through the public
+[Wishi issue tracker](https://github.com/DiegPS/wishi/issues).
+
+The current public version of this policy is available at
+https://github.com/DiegPS/wishi/blob/main/PRIVACY.md.
 
 Genshin Impact is a product of HoYoverse. Wishi is unofficial and is not affiliated with or endorsed by HoYoverse.

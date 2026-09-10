@@ -1,7 +1,7 @@
 # Wishi — Microsoft Store listing copy
 
-This file contains publication-ready copy. Replace only the bracketed URLs and
-contact fields after they exist publicly.
+This file contains publication-ready copy. Replace only the Partner Center
+identity values described in `STORE_RELEASE_CHECKLIST.md`.
 
 ## English (United States)
 
@@ -101,8 +101,8 @@ verificados, interfaz bilingüe y temas del sistema, oscuro y claro.
 
 ## Required publication fields
 
-- Privacy policy URL: `[PUBLIC_HTTPS_PRIVACY_URL]`
-- Support URL or email: `[PUBLIC_SUPPORT_URL_OR_EMAIL]`
+- Privacy policy URL: `https://github.com/DiegPS/wishi/blob/main/PRIVACY.md`
+- Support URL: `https://github.com/DiegPS/wishi/issues`
 - Accessibility declaration: **No** while Windows UI Automation remains intentionally disabled.
 - Suggested category: Entertainment
 - Pricing: Free

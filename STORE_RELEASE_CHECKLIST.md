@@ -4,6 +4,7 @@
 
 - [x] `flutter analyze` reports no diagnostics.
 - [x] `flutter test` passes all non-environment-dependent tests.
+- [x] GitHub Actions repeats formatting, analysis, tests, and the Windows release build on every change to `main`.
 - [x] Local-machine acceptance passes against two real UIDs without mutating the production database.
 - [x] Live-network acceptance resolves current banners/artwork and performs an isolated incremental HoYoverse import.
 - [x] The release/MSIX payload contains no demo account markers or persisted authkey values.
@@ -32,10 +33,24 @@ These three identity values cannot be invented locally; Microsoft assigns them t
 ## Listing and policy
 
 - [x] Prepare publication-ready English and Spanish listing copy in `STORE_LISTING.md`.
-- [ ] Publish `PRIVACY.md` at a public HTTPS URL and add the final support contact.
+- [x] Publish `PRIVACY.md` at a public HTTPS URL and add the final support contact.
 - [ ] Upload final screenshots for English and Spanish listings.
 - [ ] Complete category, age rating, markets, pricing, and certification notes.
-- [ ] Include the unofficial HoYoverse disclaimer and third-party notices.
+- [x] Include the unofficial HoYoverse disclaimer and third-party notices.
+
+Public publication fields verified on 2026-09-10:
+
+- Privacy policy: `https://github.com/DiegPS/wishi/blob/main/PRIVACY.md`
+- Support: `https://github.com/DiegPS/wishi/issues`
+- Both endpoints returned HTTP 200 before this release update was committed.
+
+Latest real-machine acceptance evidence (2026-09-10):
+
+- Two local accounts and 2,315 persisted wishes were audited read-only.
+- Canonical identity resolution covered 2,315 of 2,315 wishes.
+- No persisted credential leak was detected.
+- The expired HoYoverse session produced the intended actionable message and did not modify the production database.
+- Current character and weapon banner artwork resolved successfully through the live reference pipeline.
 
 ## Clean-machine acceptance
 
