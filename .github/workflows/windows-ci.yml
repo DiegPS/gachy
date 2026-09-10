@@ -21,7 +21,7 @@ jobs:
 
     steps:
       - name: Check out source
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Install Flutter
         uses: subosito/flutter-action@v2
@@ -48,7 +48,7 @@ jobs:
         run: flutter build windows --release
 
       - name: Upload Windows release bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: wishi-windows-x64-${{ github.sha }}
           path: build/windows/x64/runner/Release/

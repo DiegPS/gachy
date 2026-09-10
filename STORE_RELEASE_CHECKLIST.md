@@ -5,6 +5,7 @@
 - [x] `flutter analyze` reports no diagnostics.
 - [x] `flutter test` passes all non-environment-dependent tests.
 - [x] GitHub Actions repeats formatting, analysis, tests, and the Windows release build on every change to `main`.
+- [x] GitHub Actions retains each verified Windows x64 release bundle for 14 days.
 - [x] Local-machine acceptance passes against two real UIDs without mutating the production database.
 - [x] Live-network acceptance resolves current banners/artwork and performs an isolated incremental HoYoverse import.
 - [x] The release/MSIX payload contains no demo account markers or persisted authkey values.
@@ -51,6 +52,9 @@ Latest real-machine acceptance evidence (2026-09-10):
 - No persisted credential leak was detected.
 - The expired HoYoverse session produced the intended actionable message and did not modify the production database.
 - Current character and weapon banner artwork resolved successfully through the live reference pipeline.
+- Partner Center choices and certification notes are prepared in `STORE_SUBMISSION_METADATA.md`; the final IARC result and market submission still require Partner Center.
+- The Release executable was launched with isolated user, local-app-data, and roaming-app-data directories; its schema-11 database contained 0 accounts, 0 wishes, and 0 demo markers.
+- Clean-release database verification is repeatable with `dart run tool/verify_clean_database.dart <database>`.
 
 ## Clean-machine acceptance
 

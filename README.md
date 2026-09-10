@@ -50,6 +50,6 @@ acceptance requirements.
 
 ## Release evidence
 
-The release checklist is maintained in [STORE_RELEASE_CHECKLIST.md](STORE_RELEASE_CHECKLIST.md). Licensing and third-party attribution are in [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The release checklist is maintained in [STORE_RELEASE_CHECKLIST.md](STORE_RELEASE_CHECKLIST.md), with prepared Partner Center fields in [STORE_SUBMISSION_METADATA.md](STORE_SUBMISSION_METADATA.md). Licensing and third-party attribution are in [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). See [SUPPORT.md](SUPPORT.md), [SECURITY.md](SECURITY.md), and [PRIVACY.md](PRIVACY.md) before sharing diagnostics or account data.
 
 Genshin Impact and related artwork are trademarks or copyrighted works of HoYoverse. This project is unofficial and is not affiliated with or endorsed by HoYoverse.
