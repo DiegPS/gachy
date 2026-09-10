@@ -23,7 +23,9 @@ Latest Partner Center package evidence (2026-09-10):
 - Publisher display name: `DiegPS`
 - Signature status: unsigned, as required before Partner Center applies Store signing.
 - Payload inspection: 119 files; no production UID, authkey value, local username, or demo-account marker found.
-- WACK is installed, but it requires administrator elevation on this machine. Re-run against this final-identity package from an elevated terminal.
+- WACK is installed, but it requires administrator elevation and an active user
+  session. Run `powershell -ExecutionPolicy Bypass -File tool/run_wack.ps1`
+  from an elevated terminal against the final-identity package.
 
 ## Partner Center identity
 

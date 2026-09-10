@@ -39,6 +39,8 @@ flutter run -t lib/main_demo.dart
 
 The `msix_config` identity matches the Wishi product reserved in Partner Center.
 Generate the submission package with `dart run msix:create --store`.
+Validate that package from an elevated PowerShell session with
+`powershell -ExecutionPolicy Bypass -File tool/run_wack.ps1`.
 
 ### Windows accessibility status
 
