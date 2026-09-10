@@ -1,4 +1,7 @@
 // ignore_for_file: avoid_print
+@Tags(['live-network'])
+library;
+
 import 'dart:convert';
 import 'dart:io';
 
