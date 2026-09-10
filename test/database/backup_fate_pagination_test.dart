@@ -26,7 +26,7 @@ void main() {
     await database.accountDao.insertAccount(
       AccountsTableCompanion.insert(
         id: 'account-a',
-        uid: const Value('600123456'),
+        uid: '600123456',
         createdAt: DateTime.utc(2026, 1, 1),
         lastUsedAt: DateTime.utc(2026, 1, 1),
       ),
@@ -215,7 +215,7 @@ void main() {
     await database.settingsDao.saveSettings(
       const SettingsTableCompanion(
         id: Value('global'),
-        maxAutomaticSnapshots: Value(0),
+        maxManualSnapshots: Value(0),
       ),
     );
     final repository = DriftBackupRepository(database);

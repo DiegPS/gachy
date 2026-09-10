@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wish_tracker/app/app.dart';
@@ -10,6 +11,7 @@ import 'package:wish_tracker/ui/theme/color_palette.dart';
 import 'package:wish_tracker/ui/components/app_card.dart';
 import 'package:wish_tracker/ui/components/app_table.dart';
 import 'package:wish_tracker/data/database/database_provider.dart';
+import 'package:wish_tracker/ui/tokens/app_typography.dart';
 
 import 'support/fixture_repository_bundle.dart';
 
@@ -42,6 +44,21 @@ BoxDecoration _decorationOf(Widget widget) {
 }
 
 void main() {
+  testWidgets('Inter variable font files are bundled and applied globally', (
+    tester,
+  ) async {
+    final regular = await rootBundle.load('assets/fonts/Inter-Variable.ttf');
+    final italic = await rootBundle.load(
+      'assets/fonts/Inter-VariableItalic.ttf',
+    );
+
+    expect(regular.lengthInBytes, greaterThan(800000));
+    expect(italic.lengthInBytes, greaterThan(800000));
+    expect(AppTypography.fontFamily, 'Inter');
+    expect(AppTheme.darkTheme.textTheme.bodyMedium?.fontFamily, 'Inter');
+    expect(AppTheme.lightTheme.textTheme.bodyMedium?.fontFamily, 'Inter');
+  });
+
   test(
     'new settings follow the system and legacy settings remain compatible',
     () {

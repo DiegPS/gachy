@@ -17,11 +17,13 @@ import '../../features/import/providers/import_execution_gate.dart';
 class DesktopTitleBar extends ConsumerWidget {
   final VoidCallback onOpenCommandPalette;
   final VoidCallback? onOpenImport;
+  final VoidCallback? onAddAccount;
 
   const DesktopTitleBar({
     super.key,
     required this.onOpenCommandPalette,
     required this.onOpenImport,
+    this.onAddAccount,
   });
 
   @override
@@ -64,8 +66,19 @@ class DesktopTitleBar extends ConsumerWidget {
           // Active Account Pill
           _AccountSelectorPill(
             account: activeAccount,
-            onTap: () => AccountSwitcherDialog.show(context),
+            onTap: () =>
+                AccountSwitcherDialog.show(context, onAddAccount: onAddAccount),
           ),
+          if (activeAccount != null) ...[
+            const SizedBox(width: AppSpacing.spacing4),
+            AppIconButton(
+              key: const Key('title-bar-add-account'),
+              icon: const Icon(Icons.person_add_alt_1_outlined),
+              size: 28,
+              tooltip: l10n.addNewAccountProfile,
+              onPressed: importExecution.isRunning ? null : onAddAccount,
+            ),
+          ],
 
           // Draggable window area
           Expanded(

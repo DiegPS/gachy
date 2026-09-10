@@ -83,6 +83,13 @@ flutter:
     - assets/branding/wish_tracker_store_logo.png
     - assets/onboarding/wishi_data_flow.png
 
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Variable.ttf
+        - asset: assets/fonts/Inter-VariableItalic.ttf
+          style: italic
+
 msix_config:
   display_name: Wishi
   publisher_display_name: DiegPS

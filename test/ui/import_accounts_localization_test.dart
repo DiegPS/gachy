@@ -37,44 +37,45 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('account switcher and profile form are localized in Spanish', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1000, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets(
+    'account switcher starts automatic account detection in Spanish',
+    (tester) async {
+      tester.view.physicalSize = const Size(1000, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          repositoryOverridesProvider.overrideWithValue(
-            createFixtureRepositoryBundle(),
+      var addAccountRequested = false;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            repositoryOverridesProvider.overrideWithValue(
+              createFixtureRepositoryBundle(),
+            ),
+          ],
+          child: _SpanishHarness(
+            onPressed: (context) => AccountSwitcherDialog.show(
+              context,
+              onAddAccount: () => addAccountRequested = true,
+            ),
           ),
-        ],
-        child: _SpanishHarness(
-          onPressed: (context) => AccountSwitcherDialog.show(context),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('Abrir'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Abrir'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Cambiar cuenta de Genshin'), findsOneWidget);
-    expect(find.text('Añadir perfil de cuenta'), findsOneWidget);
+      expect(find.text('Cambiar cuenta de Genshin'), findsOneWidget);
+      expect(find.text('Añadir perfil de cuenta'), findsOneWidget);
 
-    await tester.tap(find.text('Añadir perfil de cuenta'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Añadir perfil de cuenta'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('UID de Genshin'), findsOneWidget);
-    expect(find.text('Nombre del perfil'), findsOneWidget);
-    expect(find.text('Región del servidor'), findsOneWidget);
-    expect(find.text('América (UID 6xx)'), findsOneWidget);
-    expect(find.text('Crear perfil'), findsOneWidget);
-    expect(find.text('Create Profile'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+      expect(addAccountRequested, isTrue);
+      expect(find.byType(TextField), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('automatic import explains detection and progress in Spanish', (
     tester,
@@ -136,6 +137,7 @@ class _ReadyLocalGameBridge implements LocalGameBridge {
     void Function(ImportProgress)? onProgress,
     bool fullRescan = false,
     CancellationToken? cancellationToken,
+    LocalImportIntent intent = LocalImportIntent.synchronizeSelectedAccount,
   }) async {
     onProgress?.call(
       const ImportProgress(

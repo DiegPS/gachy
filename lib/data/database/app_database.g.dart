@@ -23,9 +23,10 @@ class $AccountsTableTable extends AccountsTable
   late final GeneratedColumn<String> uid = GeneratedColumn<String>(
     'uid',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
-    requiredDuringInsert: false,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
   static const VerificationMeta _serverMeta = const VerificationMeta('server');
   @override
@@ -114,6 +115,8 @@ class $AccountsTableTable extends AccountsTable
         _uidMeta,
         uid.isAcceptableOrUnknown(data['uid']!, _uidMeta),
       );
+    } else if (isInserting) {
+      context.missing(_uidMeta);
     }
     if (data.containsKey('server')) {
       context.handle(
@@ -171,7 +174,7 @@ class $AccountsTableTable extends AccountsTable
       uid: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}uid'],
-      ),
+      )!,
       server: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}server'],
@@ -205,8 +208,9 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   /// Stable internal identifier (primary key)
   final String id;
 
-  /// Official HoYoverse UID if known (nullable until linked/imported)
-  final String? uid;
+  /// Official HoYoverse UID discovered from an authenticated Wish History.
+  /// A clean Wishi 1.0 database has exactly one profile per UID.
+  final String uid;
 
   /// Server region code (e.g. 'america', 'europe', 'asia', 'tw_hk_mo')
   final String server;
@@ -224,7 +228,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   final DateTime lastUsedAt;
   const AccountEntry({
     required this.id,
-    this.uid,
+    required this.uid,
     required this.server,
     this.nickname,
     required this.customLabel,
@@ -235,9 +239,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    if (!nullToAbsent || uid != null) {
-      map['uid'] = Variable<String>(uid);
-    }
+    map['uid'] = Variable<String>(uid);
     map['server'] = Variable<String>(server);
     if (!nullToAbsent || nickname != null) {
       map['nickname'] = Variable<String>(nickname);
@@ -251,7 +253,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   AccountsTableCompanion toCompanion(bool nullToAbsent) {
     return AccountsTableCompanion(
       id: Value(id),
-      uid: uid == null && nullToAbsent ? const Value.absent() : Value(uid),
+      uid: Value(uid),
       server: Value(server),
       nickname: nickname == null && nullToAbsent
           ? const Value.absent()
@@ -269,7 +271,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return AccountEntry(
       id: serializer.fromJson<String>(json['id']),
-      uid: serializer.fromJson<String?>(json['uid']),
+      uid: serializer.fromJson<String>(json['uid']),
       server: serializer.fromJson<String>(json['server']),
       nickname: serializer.fromJson<String?>(json['nickname']),
       customLabel: serializer.fromJson<String>(json['customLabel']),
@@ -282,7 +284,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'uid': serializer.toJson<String?>(uid),
+      'uid': serializer.toJson<String>(uid),
       'server': serializer.toJson<String>(server),
       'nickname': serializer.toJson<String?>(nickname),
       'customLabel': serializer.toJson<String>(customLabel),
@@ -293,7 +295,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
 
   AccountEntry copyWith({
     String? id,
-    Value<String?> uid = const Value.absent(),
+    String? uid,
     String? server,
     Value<String?> nickname = const Value.absent(),
     String? customLabel,
@@ -301,7 +303,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
     DateTime? lastUsedAt,
   }) => AccountEntry(
     id: id ?? this.id,
-    uid: uid.present ? uid.value : this.uid,
+    uid: uid ?? this.uid,
     server: server ?? this.server,
     nickname: nickname.present ? nickname.value : this.nickname,
     customLabel: customLabel ?? this.customLabel,
@@ -363,7 +365,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
 
 class AccountsTableCompanion extends UpdateCompanion<AccountEntry> {
   final Value<String> id;
-  final Value<String?> uid;
+  final Value<String> uid;
   final Value<String> server;
   final Value<String?> nickname;
   final Value<String> customLabel;
@@ -382,7 +384,7 @@ class AccountsTableCompanion extends UpdateCompanion<AccountEntry> {
   });
   AccountsTableCompanion.insert({
     required String id,
-    this.uid = const Value.absent(),
+    required String uid,
     this.server = const Value.absent(),
     this.nickname = const Value.absent(),
     this.customLabel = const Value.absent(),
@@ -390,6 +392,7 @@ class AccountsTableCompanion extends UpdateCompanion<AccountEntry> {
     required DateTime lastUsedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
+       uid = Value(uid),
        createdAt = Value(createdAt),
        lastUsedAt = Value(lastUsedAt);
   static Insertable<AccountEntry> custom({
@@ -416,7 +419,7 @@ class AccountsTableCompanion extends UpdateCompanion<AccountEntry> {
 
   AccountsTableCompanion copyWith({
     Value<String>? id,
-    Value<String?>? uid,
+    Value<String>? uid,
     Value<String>? server,
     Value<String?>? nickname,
     Value<String>? customLabel,
@@ -4731,11 +4734,11 @@ class $SettingsTableTable extends SettingsTable
     ),
     defaultValue: const Constant(true),
   );
-  static const VerificationMeta _maxAutomaticSnapshotsMeta =
-      const VerificationMeta('maxAutomaticSnapshots');
+  static const VerificationMeta _maxManualSnapshotsMeta =
+      const VerificationMeta('maxManualSnapshots');
   @override
-  late final GeneratedColumn<int> maxAutomaticSnapshots = GeneratedColumn<int>(
-    'max_automatic_snapshots',
+  late final GeneratedColumn<int> maxManualSnapshots = GeneratedColumn<int>(
+    'max_manual_snapshots',
     aliasedName,
     false,
     type: DriftSqlType.int,
@@ -4805,7 +4808,7 @@ class $SettingsTableTable extends SettingsTable
     language,
     customGenshinPath,
     isAutoBackupEnabled,
-    maxAutomaticSnapshots,
+    maxManualSnapshots,
     isWatchModeEnabled,
     showRadiancePredictions,
     collapseSidebar,
@@ -4865,12 +4868,12 @@ class $SettingsTableTable extends SettingsTable
         ),
       );
     }
-    if (data.containsKey('max_automatic_snapshots')) {
+    if (data.containsKey('max_manual_snapshots')) {
       context.handle(
-        _maxAutomaticSnapshotsMeta,
-        maxAutomaticSnapshots.isAcceptableOrUnknown(
-          data['max_automatic_snapshots']!,
-          _maxAutomaticSnapshotsMeta,
+        _maxManualSnapshotsMeta,
+        maxManualSnapshots.isAcceptableOrUnknown(
+          data['max_manual_snapshots']!,
+          _maxManualSnapshotsMeta,
         ),
       );
     }
@@ -4943,9 +4946,9 @@ class $SettingsTableTable extends SettingsTable
         DriftSqlType.bool,
         data['${effectivePrefix}is_auto_backup_enabled'],
       )!,
-      maxAutomaticSnapshots: attachedDatabase.typeMapping.read(
+      maxManualSnapshots: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}max_automatic_snapshots'],
+        data['${effectivePrefix}max_manual_snapshots'],
       )!,
       isWatchModeEnabled: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
@@ -4981,7 +4984,7 @@ class SettingsEntry extends DataClass implements Insertable<SettingsEntry> {
   final String language;
   final String? customGenshinPath;
   final bool isAutoBackupEnabled;
-  final int maxAutomaticSnapshots;
+  final int maxManualSnapshots;
   final bool isWatchModeEnabled;
   final bool showRadiancePredictions;
   final bool collapseSidebar;
@@ -4993,7 +4996,7 @@ class SettingsEntry extends DataClass implements Insertable<SettingsEntry> {
     required this.language,
     this.customGenshinPath,
     required this.isAutoBackupEnabled,
-    required this.maxAutomaticSnapshots,
+    required this.maxManualSnapshots,
     required this.isWatchModeEnabled,
     required this.showRadiancePredictions,
     required this.collapseSidebar,
@@ -5010,7 +5013,7 @@ class SettingsEntry extends DataClass implements Insertable<SettingsEntry> {
       map['custom_genshin_path'] = Variable<String>(customGenshinPath);
     }
     map['is_auto_backup_enabled'] = Variable<bool>(isAutoBackupEnabled);
-    map['max_automatic_snapshots'] = Variable<int>(maxAutomaticSnapshots);
+    map['max_manual_snapshots'] = Variable<int>(maxManualSnapshots);
     map['is_watch_mode_enabled'] = Variable<bool>(isWatchModeEnabled);
     map['show_radiance_predictions'] = Variable<bool>(showRadiancePredictions);
     map['collapse_sidebar'] = Variable<bool>(collapseSidebar);
@@ -5030,7 +5033,7 @@ class SettingsEntry extends DataClass implements Insertable<SettingsEntry> {
           ? const Value.absent()
           : Value(customGenshinPath),
       isAutoBackupEnabled: Value(isAutoBackupEnabled),
-      maxAutomaticSnapshots: Value(maxAutomaticSnapshots),
+      maxManualSnapshots: Value(maxManualSnapshots),
       isWatchModeEnabled: Value(isWatchModeEnabled),
       showRadiancePredictions: Value(showRadiancePredictions),
       collapseSidebar: Value(collapseSidebar),
@@ -5056,9 +5059,7 @@ class SettingsEntry extends DataClass implements Insertable<SettingsEntry> {
       isAutoBackupEnabled: serializer.fromJson<bool>(
         json['isAutoBackupEnabled'],
       ),
-      maxAutomaticSnapshots: serializer.fromJson<int>(
-        json['maxAutomaticSnapshots'],
-      ),
+      maxManualSnapshots: serializer.fromJson<int>(json['maxManualSnapshots']),
       isWatchModeEnabled: serializer.fromJson<bool>(json['isWatchModeEnabled']),
       showRadiancePredictions: serializer.fromJson<bool>(
         json['showRadiancePredictions'],
@@ -5079,7 +5080,7 @@ class SettingsEntry extends DataClass implements Insertable<SettingsEntry> {
       'language': serializer.toJson<String>(language),
       'customGenshinPath': serializer.toJson<String?>(customGenshinPath),
       'isAutoBackupEnabled': serializer.toJson<bool>(isAutoBackupEnabled),
-      'maxAutomaticSnapshots': serializer.toJson<int>(maxAutomaticSnapshots),
+      'maxManualSnapshots': serializer.toJson<int>(maxManualSnapshots),
       'isWatchModeEnabled': serializer.toJson<bool>(isWatchModeEnabled),
       'showRadiancePredictions': serializer.toJson<bool>(
         showRadiancePredictions,
@@ -5096,7 +5097,7 @@ class SettingsEntry extends DataClass implements Insertable<SettingsEntry> {
     String? language,
     Value<String?> customGenshinPath = const Value.absent(),
     bool? isAutoBackupEnabled,
-    int? maxAutomaticSnapshots,
+    int? maxManualSnapshots,
     bool? isWatchModeEnabled,
     bool? showRadiancePredictions,
     bool? collapseSidebar,
@@ -5110,7 +5111,7 @@ class SettingsEntry extends DataClass implements Insertable<SettingsEntry> {
         ? customGenshinPath.value
         : this.customGenshinPath,
     isAutoBackupEnabled: isAutoBackupEnabled ?? this.isAutoBackupEnabled,
-    maxAutomaticSnapshots: maxAutomaticSnapshots ?? this.maxAutomaticSnapshots,
+    maxManualSnapshots: maxManualSnapshots ?? this.maxManualSnapshots,
     isWatchModeEnabled: isWatchModeEnabled ?? this.isWatchModeEnabled,
     showRadiancePredictions:
         showRadiancePredictions ?? this.showRadiancePredictions,
@@ -5133,9 +5134,9 @@ class SettingsEntry extends DataClass implements Insertable<SettingsEntry> {
       isAutoBackupEnabled: data.isAutoBackupEnabled.present
           ? data.isAutoBackupEnabled.value
           : this.isAutoBackupEnabled,
-      maxAutomaticSnapshots: data.maxAutomaticSnapshots.present
-          ? data.maxAutomaticSnapshots.value
-          : this.maxAutomaticSnapshots,
+      maxManualSnapshots: data.maxManualSnapshots.present
+          ? data.maxManualSnapshots.value
+          : this.maxManualSnapshots,
       isWatchModeEnabled: data.isWatchModeEnabled.present
           ? data.isWatchModeEnabled.value
           : this.isWatchModeEnabled,
@@ -5160,7 +5161,7 @@ class SettingsEntry extends DataClass implements Insertable<SettingsEntry> {
           ..write('language: $language, ')
           ..write('customGenshinPath: $customGenshinPath, ')
           ..write('isAutoBackupEnabled: $isAutoBackupEnabled, ')
-          ..write('maxAutomaticSnapshots: $maxAutomaticSnapshots, ')
+          ..write('maxManualSnapshots: $maxManualSnapshots, ')
           ..write('isWatchModeEnabled: $isWatchModeEnabled, ')
           ..write('showRadiancePredictions: $showRadiancePredictions, ')
           ..write('collapseSidebar: $collapseSidebar, ')
@@ -5177,7 +5178,7 @@ class SettingsEntry extends DataClass implements Insertable<SettingsEntry> {
     language,
     customGenshinPath,
     isAutoBackupEnabled,
-    maxAutomaticSnapshots,
+    maxManualSnapshots,
     isWatchModeEnabled,
     showRadiancePredictions,
     collapseSidebar,
@@ -5193,7 +5194,7 @@ class SettingsEntry extends DataClass implements Insertable<SettingsEntry> {
           other.language == this.language &&
           other.customGenshinPath == this.customGenshinPath &&
           other.isAutoBackupEnabled == this.isAutoBackupEnabled &&
-          other.maxAutomaticSnapshots == this.maxAutomaticSnapshots &&
+          other.maxManualSnapshots == this.maxManualSnapshots &&
           other.isWatchModeEnabled == this.isWatchModeEnabled &&
           other.showRadiancePredictions == this.showRadiancePredictions &&
           other.collapseSidebar == this.collapseSidebar &&
@@ -5207,7 +5208,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsEntry> {
   final Value<String> language;
   final Value<String?> customGenshinPath;
   final Value<bool> isAutoBackupEnabled;
-  final Value<int> maxAutomaticSnapshots;
+  final Value<int> maxManualSnapshots;
   final Value<bool> isWatchModeEnabled;
   final Value<bool> showRadiancePredictions;
   final Value<bool> collapseSidebar;
@@ -5220,7 +5221,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsEntry> {
     this.language = const Value.absent(),
     this.customGenshinPath = const Value.absent(),
     this.isAutoBackupEnabled = const Value.absent(),
-    this.maxAutomaticSnapshots = const Value.absent(),
+    this.maxManualSnapshots = const Value.absent(),
     this.isWatchModeEnabled = const Value.absent(),
     this.showRadiancePredictions = const Value.absent(),
     this.collapseSidebar = const Value.absent(),
@@ -5234,7 +5235,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsEntry> {
     this.language = const Value.absent(),
     this.customGenshinPath = const Value.absent(),
     this.isAutoBackupEnabled = const Value.absent(),
-    this.maxAutomaticSnapshots = const Value.absent(),
+    this.maxManualSnapshots = const Value.absent(),
     this.isWatchModeEnabled = const Value.absent(),
     this.showRadiancePredictions = const Value.absent(),
     this.collapseSidebar = const Value.absent(),
@@ -5248,7 +5249,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsEntry> {
     Expression<String>? language,
     Expression<String>? customGenshinPath,
     Expression<bool>? isAutoBackupEnabled,
-    Expression<int>? maxAutomaticSnapshots,
+    Expression<int>? maxManualSnapshots,
     Expression<bool>? isWatchModeEnabled,
     Expression<bool>? showRadiancePredictions,
     Expression<bool>? collapseSidebar,
@@ -5263,8 +5264,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsEntry> {
       if (customGenshinPath != null) 'custom_genshin_path': customGenshinPath,
       if (isAutoBackupEnabled != null)
         'is_auto_backup_enabled': isAutoBackupEnabled,
-      if (maxAutomaticSnapshots != null)
-        'max_automatic_snapshots': maxAutomaticSnapshots,
+      if (maxManualSnapshots != null)
+        'max_manual_snapshots': maxManualSnapshots,
       if (isWatchModeEnabled != null)
         'is_watch_mode_enabled': isWatchModeEnabled,
       if (showRadiancePredictions != null)
@@ -5283,7 +5284,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsEntry> {
     Value<String>? language,
     Value<String?>? customGenshinPath,
     Value<bool>? isAutoBackupEnabled,
-    Value<int>? maxAutomaticSnapshots,
+    Value<int>? maxManualSnapshots,
     Value<bool>? isWatchModeEnabled,
     Value<bool>? showRadiancePredictions,
     Value<bool>? collapseSidebar,
@@ -5297,8 +5298,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsEntry> {
       language: language ?? this.language,
       customGenshinPath: customGenshinPath ?? this.customGenshinPath,
       isAutoBackupEnabled: isAutoBackupEnabled ?? this.isAutoBackupEnabled,
-      maxAutomaticSnapshots:
-          maxAutomaticSnapshots ?? this.maxAutomaticSnapshots,
+      maxManualSnapshots: maxManualSnapshots ?? this.maxManualSnapshots,
       isWatchModeEnabled: isWatchModeEnabled ?? this.isWatchModeEnabled,
       showRadiancePredictions:
           showRadiancePredictions ?? this.showRadiancePredictions,
@@ -5329,10 +5329,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsEntry> {
     if (isAutoBackupEnabled.present) {
       map['is_auto_backup_enabled'] = Variable<bool>(isAutoBackupEnabled.value);
     }
-    if (maxAutomaticSnapshots.present) {
-      map['max_automatic_snapshots'] = Variable<int>(
-        maxAutomaticSnapshots.value,
-      );
+    if (maxManualSnapshots.present) {
+      map['max_manual_snapshots'] = Variable<int>(maxManualSnapshots.value);
     }
     if (isWatchModeEnabled.present) {
       map['is_watch_mode_enabled'] = Variable<bool>(isWatchModeEnabled.value);
@@ -5365,7 +5363,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsEntry> {
           ..write('language: $language, ')
           ..write('customGenshinPath: $customGenshinPath, ')
           ..write('isAutoBackupEnabled: $isAutoBackupEnabled, ')
-          ..write('maxAutomaticSnapshots: $maxAutomaticSnapshots, ')
+          ..write('maxManualSnapshots: $maxManualSnapshots, ')
           ..write('isWatchModeEnabled: $isWatchModeEnabled, ')
           ..write('showRadiancePredictions: $showRadiancePredictions, ')
           ..write('collapseSidebar: $collapseSidebar, ')
@@ -5605,7 +5603,8 @@ class BackupRecordEntry extends DataClass
   final String id;
   final DateTime timestamp;
 
-  /// 'auto_snapshot', 'before_import', 'before_restore', 'manual', 'cloud'
+  /// 'auto_snapshot', 'before_import', 'after_import', 'before_restore',
+  /// 'manual', 'cloud'
   final String type;
   final int accountsCount;
   final int wishesCount;
@@ -8882,7 +8881,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 typedef $$AccountsTableTableCreateCompanionBuilder =
     AccountsTableCompanion Function({
       required String id,
-      Value<String?> uid,
+      required String uid,
       Value<String> server,
       Value<String?> nickname,
       Value<String> customLabel,
@@ -8893,7 +8892,7 @@ typedef $$AccountsTableTableCreateCompanionBuilder =
 typedef $$AccountsTableTableUpdateCompanionBuilder =
     AccountsTableCompanion Function({
       Value<String> id,
-      Value<String?> uid,
+      Value<String> uid,
       Value<String> server,
       Value<String?> nickname,
       Value<String> customLabel,
@@ -9230,7 +9229,7 @@ class $$AccountsTableTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String?> uid = const Value.absent(),
+                Value<String> uid = const Value.absent(),
                 Value<String> server = const Value.absent(),
                 Value<String?> nickname = const Value.absent(),
                 Value<String> customLabel = const Value.absent(),
@@ -9250,7 +9249,7 @@ class $$AccountsTableTableTableManager
           createCompanionCallback:
               ({
                 required String id,
-                Value<String?> uid = const Value.absent(),
+                required String uid,
                 Value<String> server = const Value.absent(),
                 Value<String?> nickname = const Value.absent(),
                 Value<String> customLabel = const Value.absent(),
@@ -11316,7 +11315,7 @@ typedef $$SettingsTableTableCreateCompanionBuilder =
       Value<String> language,
       Value<String?> customGenshinPath,
       Value<bool> isAutoBackupEnabled,
-      Value<int> maxAutomaticSnapshots,
+      Value<int> maxManualSnapshots,
       Value<bool> isWatchModeEnabled,
       Value<bool> showRadiancePredictions,
       Value<bool> collapseSidebar,
@@ -11331,7 +11330,7 @@ typedef $$SettingsTableTableUpdateCompanionBuilder =
       Value<String> language,
       Value<String?> customGenshinPath,
       Value<bool> isAutoBackupEnabled,
-      Value<int> maxAutomaticSnapshots,
+      Value<int> maxManualSnapshots,
       Value<bool> isWatchModeEnabled,
       Value<bool> showRadiancePredictions,
       Value<bool> collapseSidebar,
@@ -11378,8 +11377,8 @@ class $$SettingsTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get maxAutomaticSnapshots => $composableBuilder(
-    column: $table.maxAutomaticSnapshots,
+  ColumnFilters<int> get maxManualSnapshots => $composableBuilder(
+    column: $table.maxManualSnapshots,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11443,8 +11442,8 @@ class $$SettingsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get maxAutomaticSnapshots => $composableBuilder(
-    column: $table.maxAutomaticSnapshots,
+  ColumnOrderings<int> get maxManualSnapshots => $composableBuilder(
+    column: $table.maxManualSnapshots,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -11502,8 +11501,8 @@ class $$SettingsTableTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<int> get maxAutomaticSnapshots => $composableBuilder(
-    column: $table.maxAutomaticSnapshots,
+  GeneratedColumn<int> get maxManualSnapshots => $composableBuilder(
+    column: $table.maxManualSnapshots,
     builder: (column) => column,
   );
 
@@ -11565,7 +11564,7 @@ class $$SettingsTableTableTableManager
                 Value<String> language = const Value.absent(),
                 Value<String?> customGenshinPath = const Value.absent(),
                 Value<bool> isAutoBackupEnabled = const Value.absent(),
-                Value<int> maxAutomaticSnapshots = const Value.absent(),
+                Value<int> maxManualSnapshots = const Value.absent(),
                 Value<bool> isWatchModeEnabled = const Value.absent(),
                 Value<bool> showRadiancePredictions = const Value.absent(),
                 Value<bool> collapseSidebar = const Value.absent(),
@@ -11578,7 +11577,7 @@ class $$SettingsTableTableTableManager
                 language: language,
                 customGenshinPath: customGenshinPath,
                 isAutoBackupEnabled: isAutoBackupEnabled,
-                maxAutomaticSnapshots: maxAutomaticSnapshots,
+                maxManualSnapshots: maxManualSnapshots,
                 isWatchModeEnabled: isWatchModeEnabled,
                 showRadiancePredictions: showRadiancePredictions,
                 collapseSidebar: collapseSidebar,
@@ -11593,7 +11592,7 @@ class $$SettingsTableTableTableManager
                 Value<String> language = const Value.absent(),
                 Value<String?> customGenshinPath = const Value.absent(),
                 Value<bool> isAutoBackupEnabled = const Value.absent(),
-                Value<int> maxAutomaticSnapshots = const Value.absent(),
+                Value<int> maxManualSnapshots = const Value.absent(),
                 Value<bool> isWatchModeEnabled = const Value.absent(),
                 Value<bool> showRadiancePredictions = const Value.absent(),
                 Value<bool> collapseSidebar = const Value.absent(),
@@ -11606,7 +11605,7 @@ class $$SettingsTableTableTableManager
                 language: language,
                 customGenshinPath: customGenshinPath,
                 isAutoBackupEnabled: isAutoBackupEnabled,
-                maxAutomaticSnapshots: maxAutomaticSnapshots,
+                maxManualSnapshots: maxManualSnapshots,
                 isWatchModeEnabled: isWatchModeEnabled,
                 showRadiancePredictions: showRadiancePredictions,
                 collapseSidebar: collapseSidebar,
@@ -13021,17 +13020,19 @@ class $$WishSyncCheckpointsTableTableTableManager
                     >
                   >(state) {
                     if (accountId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.accountId,
-                        referencedTable:
-                            $$WishSyncCheckpointsTableTableReferences
-                                ._accountIdTable(db),
-                        referencedColumn:
-                            $$WishSyncCheckpointsTableTableReferences
-                                ._accountIdTable(db)
-                                .id,
-                      ) as T;
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.accountId,
+                                referencedTable:
+                                    $$WishSyncCheckpointsTableTableReferences
+                                        ._accountIdTable(db),
+                                referencedColumn:
+                                    $$WishSyncCheckpointsTableTableReferences
+                                        ._accountIdTable(db)
+                                        .id,
+                              )
+                              as T;
                     }
 
                     return state;
@@ -13388,15 +13389,19 @@ class $$WishSyncManifestTableTableTableManager
                     >
                   >(state) {
                     if (accountId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.accountId,
-                        referencedTable: $$WishSyncManifestTableTableReferences
-                            ._accountIdTable(db),
-                        referencedColumn: $$WishSyncManifestTableTableReferences
-                            ._accountIdTable(db)
-                            .id,
-                      ) as T;
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.accountId,
+                                referencedTable:
+                                    $$WishSyncManifestTableTableReferences
+                                        ._accountIdTable(db),
+                                referencedColumn:
+                                    $$WishSyncManifestTableTableReferences
+                                        ._accountIdTable(db)
+                                        .id,
+                              )
+                              as T;
                     }
 
                     return state;

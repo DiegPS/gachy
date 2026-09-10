@@ -225,6 +225,7 @@ class WishHistoryNotifier extends Notifier<WishHistoryState> {
       );
       state = state.copyWith(
         wishes: combined,
+        selectedIndices: {},
         isLoadingMore: false,
         hasMore: page.nextCursor != null,
         totalCount: page.totalCount,
@@ -261,7 +262,7 @@ class WishHistoryNotifier extends Notifier<WishHistoryState> {
     loadWishes();
   }
 
-  void setSorting(int columnIndex) {
+  Future<void> setSorting(int columnIndex) async {
     bool ascending = true;
     if (state.filters.sortColumnIndex == columnIndex) {
       ascending = !state.filters.isSortAscending;
@@ -271,11 +272,61 @@ class WishHistoryNotifier extends Notifier<WishHistoryState> {
         sortColumnIndex: columnIndex,
         isSortAscending: ascending,
       ),
+      selectedIndices: {},
     );
+
+    // The cursor is chronological. Any user-selected ordering is only truthful
+    // when every matching row is present, so materialize the remaining local
+    // pages on demand instead of pretending that one 200-row page is global.
+    if (state.hasMore) {
+      await _loadAllRemainingForSorting();
+      return;
+    }
 
     final sorted = List<Wish>.from(state.wishes);
     _sortList(sorted, columnIndex, ascending);
     state = state.copyWith(wishes: sorted);
+  }
+
+  Future<void> _loadAllRemainingForSorting() async {
+    if (state.isLoading || state.isLoadingMore) return;
+    final generation = _loadGeneration;
+    var cursor = _nextCursor;
+    final combined = List<Wish>.from(state.wishes);
+    state = state.copyWith(isLoadingMore: true, clearError: true);
+
+    try {
+      while (cursor != null) {
+        final page = await _repository.getWishPage(
+          accountId: _accountId,
+          bannerType: state.filters.selectedBanner,
+          rarityFilter: state.filters.selectedRarity,
+          searchQuery: state.filters.searchQuery,
+          cursor: cursor,
+          pageSize: _pageSize,
+        );
+        if (!ref.mounted || generation != _loadGeneration) return;
+        combined.addAll(page.items);
+        cursor = page.nextCursor;
+      }
+
+      _nextCursor = null;
+      _sortList(
+        combined,
+        state.filters.sortColumnIndex,
+        state.filters.isSortAscending,
+      );
+      state = state.copyWith(
+        wishes: combined,
+        selectedIndices: {},
+        isLoadingMore: false,
+        hasMore: false,
+        clearError: true,
+      );
+    } catch (error) {
+      if (!ref.mounted || generation != _loadGeneration) return;
+      state = state.copyWith(isLoadingMore: false, errorMessage: '$error');
+    }
   }
 
   void _sortList(List<Wish> list, int columnIndex, bool ascending) {

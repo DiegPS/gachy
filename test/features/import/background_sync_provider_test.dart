@@ -45,6 +45,7 @@ class _BackgroundBridge implements LocalGameBridge {
     void Function(ImportProgress)? onProgress,
     bool fullRescan = false,
     CancellationToken? cancellationToken,
+    LocalImportIntent intent = LocalImportIntent.synchronizeSelectedAccount,
   }) async {
     importCalls++;
     onProgress?.call(

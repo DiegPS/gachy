@@ -55,6 +55,9 @@ class GenshinWishImporter {
     WishAuthContext? injectedAuthContext,
     CancellationToken? cancellationToken,
     String? preferredAccountUid,
+    bool useNewestCacheAccount = false,
+    bool activateResolvedAccount = false,
+    String? rejectAccountUid,
   }) async {
     WishAuthContext? authContext = injectedAuthContext;
     List<WishAuthContext>? cachedAuthCandidates;
@@ -126,10 +129,12 @@ class GenshinWishImporter {
       final preliminaryBanners = ['301', '200', '302', '500'];
       final preliminaryPages = <String, List<Map<String, dynamic>>>{};
       var candidates = cachedAuthCandidates ?? [authContext];
-      if (normalizedPreferredUid != null &&
+      var preferredFingerprints = <String>{};
+      if (!useNewestCacheAccount &&
+          normalizedPreferredUid != null &&
           normalizedPreferredUid.isNotEmpty &&
           candidates.length > 1) {
-        final preferredFingerprints = await database.wishAuthBindingDao
+        preferredFingerprints = await database.wishAuthBindingDao
             .fingerprintsForUid(normalizedPreferredUid);
         if (preferredFingerprints.isNotEmpty) {
           candidates = [...candidates]
@@ -176,10 +181,29 @@ class GenshinWishImporter {
           firstValidPages ??= candidatePages;
           firstValidUid ??= candidateUid;
 
+          if (useNewestCacheAccount) {
+            if (candidateUid == null || candidateUid.isEmpty) {
+              throw const AccountIdentityUnavailableException();
+            }
+            if (rejectAccountUid != null &&
+                candidateUid == rejectAccountUid.trim()) {
+              throw const NoNewAccountDetectedException();
+            }
+            authContext = candidate;
+            discoveredUid = candidateUid;
+            preliminaryPages.addAll(candidatePages);
+            validatedCandidate = true;
+            break;
+          }
+
           final matchesPreferred =
               normalizedPreferredUid == null ||
               normalizedPreferredUid.isEmpty ||
-              candidateUid == normalizedPreferredUid;
+              candidateUid == normalizedPreferredUid ||
+              (candidateUid == null &&
+                  preferredFingerprints.contains(
+                    _authkeyFingerprint(candidate),
+                  ));
           if (matchesPreferred) {
             authContext = candidate;
             discoveredUid = candidateUid;
@@ -197,7 +221,15 @@ class GenshinWishImporter {
           lastCredentialError = error;
         }
       }
-      if (!validatedCandidate && firstValidCandidate != null) {
+      if (!validatedCandidate &&
+          !useNewestCacheAccount &&
+          firstValidCandidate != null) {
+        if (normalizedPreferredUid != null &&
+            normalizedPreferredUid.isNotEmpty &&
+            firstValidUid != null &&
+            firstValidUid != normalizedPreferredUid) {
+          throw const SelectedAccountUnavailableException();
+        }
         authContext = firstValidCandidate;
         discoveredUid = firstValidUid;
         preliminaryPages.addAll(firstValidPages!);
@@ -224,6 +256,8 @@ class GenshinWishImporter {
         if (existing != null) {
           targetAccount = existing;
         } else {
+          final activeBeforeCreation = await accountRepository
+              .getActiveAccount();
           final server = inferServerFromUid(discoveredUid);
           targetAccount = Account(
             internalId: 'acc_$discoveredUid',
@@ -234,8 +268,7 @@ class GenshinWishImporter {
             lastUsedAt: DateTime.now(),
           );
           await accountRepository.createAccount(targetAccount);
-          final active = await accountRepository.getActiveAccount();
-          if (active == null) {
+          if (activeBeforeCreation == null) {
             await accountRepository.setActiveAccount(targetAccount.internalId);
           }
         }
@@ -245,16 +278,7 @@ class GenshinWishImporter {
         if (active != null) {
           targetAccount = active;
         } else {
-          targetAccount = Account(
-            internalId: 'acc_default_auto',
-            uid: '000000000',
-            server: 'America',
-            label: 'Default Account',
-            createdAt: DateTime.now(),
-            lastUsedAt: DateTime.now(),
-          );
-          await accountRepository.createAccount(targetAccount);
-          await accountRepository.setActiveAccount(targetAccount.internalId);
+          throw const AccountIdentityUnavailableException();
         }
       }
 
@@ -703,6 +727,10 @@ class GenshinWishImporter {
         }
       }
 
+      if (activateResolvedAccount) {
+        await accountRepository.setActiveAccount(targetAccount.internalId);
+      }
+
       onProgress?.call(
         ImportProgress(
           stage: 'completed',
@@ -759,6 +787,9 @@ class GenshinWishImporter {
       if (e is AuthkeyExpiredException ||
           e is AuthkeyInvalidException ||
           e is WebCacheNotFoundException ||
+          e is AccountIdentityUnavailableException ||
+          e is NoNewAccountDetectedException ||
+          e is SelectedAccountUnavailableException ||
           e is ImportCancelledException) {
         rethrow;
       }
@@ -792,4 +823,37 @@ class GenshinWishImporter {
 
   String _authkeyFingerprint(WishAuthContext context) =>
       sha256.convert(utf8.encode(context.authkey)).toString();
+}
+
+class AccountIdentityUnavailableException implements Exception {
+  final String message;
+
+  const AccountIdentityUnavailableException([
+    this.message = 'Wishi could not identify the account from Wish History. Open Genshin Impact with the account you want to add, open Wishes, then open Wish History and try again.',
+  ]);
+
+  @override
+  String toString() => message;
+}
+
+class SelectedAccountUnavailableException implements Exception {
+  final String message;
+
+  const SelectedAccountUnavailableException([
+    this.message = 'The newest valid Wish History belongs to another account. Use Add account to import it, or reopen Wish History on the selected account.',
+  ]);
+
+  @override
+  String toString() => message;
+}
+
+class NoNewAccountDetectedException implements Exception {
+  final String message;
+
+  const NoNewAccountDetectedException([
+    this.message = 'Wish History still belongs to the selected account. Open Wish History on the other Genshin account, wait for it to load, then try again.',
+  ]);
+
+  @override
+  String toString() => message;
 }

@@ -71,19 +71,16 @@ class AppPaths {
     return dir;
   }
 
-  /// The primary SQLite database file (`%LOCALAPPDATA%\Wishi\wish_tracker.db`).
-  ///
-  /// The filename stays stable so renamed installations can open the existing
-  /// database without a schema or data migration.
+  /// The canonical Wishi 1.0 SQLite database (`%LOCALAPPDATA%\Wishi\wishi.db`).
   static Future<File> get databaseFile async {
     final base = await baseDirectory;
-    return File(p.join(base.path, 'wish_tracker.db'));
+    return File(p.join(base.path, 'wishi.db'));
   }
 
   /// The demo SQLite database file used when running in demo/fixture mode.
   static Future<File> get demoDatabaseFile async {
     final base = await baseDirectory;
-    return File(p.join(base.path, 'wish_tracker_demo.db'));
+    return File(p.join(base.path, 'wishi_demo.db'));
   }
 
   /// Helper to get the correct database file based on demo flag.

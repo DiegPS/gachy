@@ -7,13 +7,13 @@ import '../../../../ui/tokens/app_tokens.dart';
 class FirstRunOnboarding extends StatelessWidget {
   final VoidCallback? onSyncFromGenshin;
   final VoidCallback? onImportUigf;
-  final VoidCallback? onCreateManual;
+  final VoidCallback? onAddAccount;
 
   const FirstRunOnboarding({
     super.key,
     this.onSyncFromGenshin,
     this.onImportUigf,
-    required this.onCreateManual,
+    required this.onAddAccount,
   });
 
   @override
@@ -47,7 +47,7 @@ class FirstRunOnboarding extends StatelessWidget {
                     final introduction = _Introduction(
                       onSyncFromGenshin: onSyncFromGenshin,
                       onImportUigf: onImportUigf,
-                      onCreateManual: onCreateManual,
+                      onAddAccount: onAddAccount,
                     );
                     final illustration = const _DataFlowIllustration();
                     return Column(
@@ -85,12 +85,12 @@ class FirstRunOnboarding extends StatelessWidget {
 class _Introduction extends StatelessWidget {
   final VoidCallback? onSyncFromGenshin;
   final VoidCallback? onImportUigf;
-  final VoidCallback? onCreateManual;
+  final VoidCallback? onAddAccount;
 
   const _Introduction({
     required this.onSyncFromGenshin,
     required this.onImportUigf,
-    required this.onCreateManual,
+    required this.onAddAccount,
   });
 
   @override
@@ -208,12 +208,12 @@ class _Introduction extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.spacing4),
             AppButton(
-              label: l10n.createAccountManually,
+              label: l10n.addNewAccountProfile,
               icon: const Icon(Icons.person_add_alt_1_outlined),
               variant: AppButtonVariant.ghost,
               size: AppButtonSize.compact,
               isFullWidth: true,
-              onPressed: onCreateManual,
+              onPressed: onAddAccount,
             ),
           ],
         ),

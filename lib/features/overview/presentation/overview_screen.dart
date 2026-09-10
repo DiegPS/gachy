@@ -21,7 +21,6 @@ import '../../wishes/providers/wish_history_provider.dart';
 import '../../statistics/providers/statistics_provider.dart';
 
 import '../../accounts/providers/account_provider.dart';
-import '../../accounts/presentation/account_switcher_dialog.dart';
 import '../../import/providers/background_sync_provider.dart';
 import '../../import/providers/import_execution_gate.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -32,6 +31,7 @@ class OverviewScreen extends ConsumerWidget {
   final VoidCallback onOpenPlanner;
   final VoidCallback? onSyncFromGenshin;
   final VoidCallback? onImportUigf;
+  final VoidCallback? onAddAccount;
 
   const OverviewScreen({
     super.key,
@@ -39,6 +39,7 @@ class OverviewScreen extends ConsumerWidget {
     required this.onOpenPlanner,
     this.onSyncFromGenshin,
     this.onImportUigf,
+    this.onAddAccount,
   });
 
   void _showFatePointDialog(BuildContext context, WidgetRef ref) {
@@ -145,9 +146,7 @@ class OverviewScreen extends ConsumerWidget {
       return FirstRunOnboarding(
         onSyncFromGenshin: importExecution.isRunning ? null : onSyncFromGenshin,
         onImportUigf: importExecution.isRunning ? null : onImportUigf,
-        onCreateManual: importExecution.isRunning
-            ? null
-            : () => AccountSwitcherDialog.show(context),
+        onAddAccount: importExecution.isRunning ? null : onAddAccount,
       );
     }
 

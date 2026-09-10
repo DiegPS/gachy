@@ -280,9 +280,7 @@ void main() {
         try {
           final accounts = await db.accountDao.getAllAccounts();
           expect(accounts.isNotEmpty, isTrue);
-          final account = accounts.firstWhere(
-            (a) => a.uid?.endsWith('72') == true,
-          );
+          final account = accounts.firstWhere((a) => a.uid.endsWith('72'));
           final serverRegion = ServerRegion.resolve(
             accountServer: account.server,
             uid: account.uid,

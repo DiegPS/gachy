@@ -34,7 +34,7 @@ void main() {
       expect(accounts, isNotEmpty);
 
       for (final account in accounts) {
-        final uid = account.uid ?? '';
+        final uid = account.uid;
         final wishes = await repository.getWishes(
           accountId: account.id,
           limit: 100000,

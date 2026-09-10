@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class AppTypography {
   AppTypography._();
 
-  static const String fontFamily = 'Segoe UI';
+  static const String fontFamily = 'Inter';
 
   static const TextStyle displayLarge = TextStyle(
     fontSize: 32,

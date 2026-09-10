@@ -32,6 +32,8 @@ enum ImportStepStatus { idle, checkingStatus, importing, success, error }
 
 enum ImportFailureKind {
   gameStatus,
+  accountIdentity,
+  accountMismatch,
   expiredSession,
   invalidSession,
   cacheMissing,
@@ -48,6 +50,7 @@ class ImportUiState {
   final String? errorDetails;
   final ImportFailureKind? errorKind;
   final bool fullRescan;
+  final LocalImportIntent intent;
 
   const ImportUiState({
     this.status = ImportStepStatus.idle,
@@ -58,6 +61,7 @@ class ImportUiState {
     this.errorDetails,
     this.errorKind,
     this.fullRescan = false,
+    this.intent = LocalImportIntent.synchronizeSelectedAccount,
   });
 
   bool get isImporting => status == ImportStepStatus.importing;
@@ -74,6 +78,7 @@ class ImportUiState {
     String? errorDetails,
     ImportFailureKind? errorKind,
     bool? fullRescan,
+    LocalImportIntent? intent,
   }) {
     return ImportUiState(
       status: status ?? this.status,
@@ -84,6 +89,7 @@ class ImportUiState {
       errorDetails: errorDetails ?? this.errorDetails,
       errorKind: errorKind ?? this.errorKind,
       fullRescan: fullRescan ?? this.fullRescan,
+      intent: intent ?? this.intent,
     );
   }
 }
@@ -142,6 +148,7 @@ class ImportStateNotifier extends Notifier<ImportUiState> {
             operation: () => bridge.importWishes(
               fullRescan: state.fullRescan,
               cancellationToken: _cancellationToken,
+              intent: state.intent,
               onProgress: (progress) {
                 if (!ref.mounted) return;
                 state = state.copyWith(currentProgress: progress);
@@ -196,15 +203,26 @@ class ImportStateNotifier extends Notifier<ImportUiState> {
         error.contains('Could not find')) {
       return ImportFailureKind.cacheMissing;
     }
+    if (error.contains('could not identify the account')) {
+      return ImportFailureKind.accountIdentity;
+    }
+    if (error.contains('still belongs to the selected account')) {
+      return ImportFailureKind.accountIdentity;
+    }
+    if (error.contains('belongs to another account')) {
+      return ImportFailureKind.accountMismatch;
+    }
     if (error.contains('rate limit') || error.contains('too frequently')) {
       return ImportFailureKind.rateLimited;
     }
     return ImportFailureKind.other;
   }
 
-  void reset() {
+  void reset({
+    LocalImportIntent intent = LocalImportIntent.synchronizeSelectedAccount,
+  }) {
     _cancellationToken?.cancel();
-    state = const ImportUiState();
+    state = ImportUiState(intent: intent);
   }
 }
 

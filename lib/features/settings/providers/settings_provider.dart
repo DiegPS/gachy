@@ -63,7 +63,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   }
 
   void setMaxSnapshots(int max) {
-    state = state.copyWith(maxAutomaticSnapshots: max);
+    state = state.copyWith(maxManualSnapshots: max);
     _repository.saveSettings(state);
   }
 

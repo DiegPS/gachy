@@ -51,7 +51,7 @@ void main() {
               ),
             ),
             databasePathProvider.overrideWith(
-              (ref) async => r'%LOCALAPPDATA%\Wishi\wish_tracker.db',
+              (ref) async => r'%LOCALAPPDATA%\Wishi\wishi.db',
             ),
             storageFootprintProvider.overrideWith((ref) async => 248 * 1024),
           ],

@@ -115,38 +115,6 @@ class SettingsScreen extends ConsumerWidget {
               ),
               Divider(height: 1, color: context.appColors.borderSubtle),
               _SettingsTile(
-                title: l10n.snapshotRetention,
-                subtitle: l10n.snapshotRetentionSubtitle,
-                trailing: DropdownButton<int>(
-                  value: settings.maxAutomaticSnapshots,
-                  dropdownColor: context.appColors.surfaceOverlay,
-                  items:
-                      ({
-                            0,
-                            5,
-                            10,
-                            20,
-                            50,
-                            settings.maxAutomaticSnapshots,
-                          }.toList()..sort())
-                          .map(
-                            (count) => DropdownMenuItem(
-                              value: count,
-                              child: Text(
-                                count == 0
-                                    ? l10n.unlimitedSnapshots
-                                    : l10n.copiesRetained(count),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                  onChanged: (value) {
-                    if (value != null) notifier.setMaxSnapshots(value);
-                  },
-                ),
-              ),
-              Divider(height: 1, color: context.appColors.borderSubtle),
-              _SettingsTile(
                 title: l10n.compactSidebar,
                 subtitle: l10n.compactSidebarSubtitle,
                 trailing: Switch(
@@ -166,9 +134,7 @@ class SettingsScreen extends ConsumerWidget {
             children: [
               _SettingsTile(
                 title: l10n.databaseLocation,
-                subtitle:
-                    dbPathAsync.value ??
-                    r'%LOCALAPPDATA%\Wishi\wish_tracker.db',
+                subtitle: dbPathAsync.value ?? r'%LOCALAPPDATA%\Wishi\wishi.db',
                 trailing: AppButton(
                   label: l10n.openDirectory,
                   size: AppButtonSize.compact,
@@ -272,6 +238,32 @@ class SettingsScreen extends ConsumerWidget {
                   value: settings.isAutoBackupEnabled,
                   activeColor: context.appColors.goldAccent,
                   onChanged: notifier.setAutoBackup,
+                ),
+              ),
+              Divider(height: 1, color: context.appColors.borderSubtle),
+              _SettingsTile(
+                title: l10n.snapshotRetention,
+                subtitle: l10n.snapshotRetentionSubtitle,
+                trailing: DropdownButton<int>(
+                  value: settings.maxManualSnapshots,
+                  dropdownColor: context.appColors.surfaceOverlay,
+                  items:
+                      ({0, 5, 10, 20, 50, settings.maxManualSnapshots}.toList()
+                            ..sort())
+                          .map(
+                            (count) => DropdownMenuItem(
+                              value: count,
+                              child: Text(
+                                count == 0
+                                    ? l10n.unlimitedSnapshots
+                                    : l10n.copiesRetained(count),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                  onChanged: (value) {
+                    if (value != null) notifier.setMaxSnapshots(value);
+                  },
                 ),
               ),
               Divider(height: 1, color: context.appColors.borderSubtle),

@@ -55,6 +55,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         onOpenPlanner: () => _selectDestination(SidebarDestination.planner),
         onSyncFromGenshin: _openAutomaticImportDialog,
         onImportUigf: () => showUigfImportFlow(context, ref),
+        onAddAccount: _openAddAccountDialog,
       ),
       WishHistoryScreen(
         onOpenImport: _openImportMenu,
@@ -97,7 +98,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         category: l10n.accounts,
         icon: Icons.switch_account_outlined,
         shortcut: 'Alt+A',
-        onSelect: () => AccountSwitcherDialog.show(context),
+        onSelect: _showAccountSwitcher,
       ),
       CommandAction(
         title: l10n.openPlanner,
@@ -197,6 +198,34 @@ class _AppShellState extends ConsumerState<AppShell> {
     );
   }
 
+  void _showAccountSwitcher() {
+    AccountSwitcherDialog.show(context, onAddAccount: _openAddAccountDialog);
+  }
+
+  void _openAddAccountDialog() {
+    if (_showGlobalImportAlreadyRunning()) return;
+    final l10n = AppLocalizations.of(context);
+    ImportDialog.show(
+      context,
+      mode: ImportDialogMode.addAccount,
+      onImportSuccess: () {
+        ref.invalidate(activeAccountBootstrapProvider);
+        ref.read(wishHistoryProvider.notifier).loadWishes();
+        final account = ref.read(importStateProvider).result?.account;
+        AppToast.show(
+          context,
+          message: account == null
+              ? l10n.wishesUpToDateToast
+              : l10n.accountAddedAndSelected(account.uid),
+          type: AppToastType.success,
+        );
+      },
+      onNavigateToHistory: () {
+        _selectDestination(SidebarDestination.wishes);
+      },
+    );
+  }
+
   bool _showGlobalImportAlreadyRunning() {
     final execution = ref.read(importExecutionGateProvider);
     if (!execution.isRunning) return false;
@@ -259,6 +288,9 @@ class _AppShellState extends ConsumerState<AppShell> {
             DesktopTitleBar(
               onOpenCommandPalette: _openCommandPalette,
               onOpenImport: importExecution.isRunning ? null : _openImportMenu,
+              onAddAccount: importExecution.isRunning
+                  ? null
+                  : _openAddAccountDialog,
             ),
 
             // Shell Body (Sidebar + Content Area)
@@ -271,7 +303,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                     isCollapsed: settings.collapseSidebar,
                     onToggleCollapse: () => settingsNotifier.toggleSidebar(),
                     activeAccount: ref.watch(activeAccountProvider),
-                    onSwitchAccount: () => AccountSwitcherDialog.show(context),
+                    onSwitchAccount: _showAccountSwitcher,
                   ),
 
                   // Responsive Content Area

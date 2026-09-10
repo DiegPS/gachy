@@ -92,7 +92,7 @@ class DataBackupScreen extends ConsumerWidget {
       final path = await ref
           .read(localFileTransferServiceProvider)
           .saveJson(
-            suggestedName: 'wish-tracker-uigf-$date.json',
+            suggestedName: 'wishi-uigf-$date.json',
             contents: summary.jsonString,
           );
       if (path == null || !context.mounted) return;
@@ -120,7 +120,7 @@ class DataBackupScreen extends ConsumerWidget {
       final path = await ref
           .read(localFileTransferServiceProvider)
           .saveJson(
-            suggestedName: 'wish-tracker-full-backup-$date.json',
+            suggestedName: 'wishi-full-backup-$date.json',
             contents: json,
           );
       if (path == null || !context.mounted) return;

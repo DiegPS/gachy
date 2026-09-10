@@ -18,6 +18,10 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
   Future<AccountEntry?> getAccountById(String id) =>
       (select(accountsTable)..where((t) => t.id.equals(id))).getSingleOrNull();
 
+  Future<AccountEntry?> getAccountByUid(String uid) => (select(
+    accountsTable,
+  )..where((t) => t.uid.equals(uid.trim()))).getSingleOrNull();
+
   Future<AccountEntry?> getActiveAccount() async {
     final settings = await (select(
       settingsTable,

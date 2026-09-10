@@ -60,11 +60,7 @@ class DriftAccountRepository implements AccountRepository {
 
   @override
   Future<Account?> getAccountByUid(String uid) async {
-    final norm = uid.trim();
-    final accounts = await getAllAccounts();
-    for (final acc in accounts) {
-      if (acc.uid.trim() == norm) return acc;
-    }
-    return null;
+    final entry = await _db.accountDao.getAccountByUid(uid);
+    return entry?.toDomain();
   }
 }

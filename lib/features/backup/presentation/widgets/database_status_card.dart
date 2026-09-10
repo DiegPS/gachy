@@ -80,10 +80,7 @@ class DatabaseStatusCard extends ConsumerWidget {
               spacing: AppSpacing.spacing24,
               runSpacing: AppSpacing.spacing12,
               children: [
-                _StatusMetric(
-                  label: l10n.databaseMetric,
-                  value: 'wish_tracker.db',
-                ),
+                _StatusMetric(label: l10n.databaseMetric, value: 'wishi.db'),
                 _StatusMetric(
                   label: l10n.accountsMetric,
                   value: '${info.accountsCount}',

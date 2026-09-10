@@ -128,8 +128,8 @@ extension DemoDatabaseSeeder on AppDatabase {
           isAutoBackupEnabled: Value(
             MockData.initialSettings.isAutoBackupEnabled,
           ),
-          maxAutomaticSnapshots: Value(
-            MockData.initialSettings.maxAutomaticSnapshots,
+          maxManualSnapshots: Value(
+            MockData.initialSettings.maxManualSnapshots,
           ),
           showRadiancePredictions: Value(
             MockData.initialSettings.showRadiancePredictions,

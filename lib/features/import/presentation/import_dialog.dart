@@ -7,33 +7,44 @@ import '../../../../ui/components/app_button.dart';
 import '../../../../ui/components/app_progress_bar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../domain/models/import_progress.dart';
+import '../../../../domain/services/local_game_bridge.dart';
 import '../providers/import_state_provider.dart';
+
+enum ImportDialogMode { synchronize, addAccount }
 
 class ImportDialog extends ConsumerStatefulWidget {
   final VoidCallback onImportSuccess;
   final VoidCallback? onNavigateToHistory;
+  final ImportDialogMode mode;
 
   const ImportDialog({
     super.key,
     required this.onImportSuccess,
     this.onNavigateToHistory,
+    this.mode = ImportDialogMode.synchronize,
   });
 
   static Future<void> show(
     BuildContext context, {
     required VoidCallback onImportSuccess,
     VoidCallback? onNavigateToHistory,
+    ImportDialogMode mode = ImportDialogMode.synchronize,
   }) {
     final l10n = AppLocalizations.of(context);
     return AppDialog.show(
       context: context,
-      title: l10n.automaticWishImport,
-      subtitle: l10n.automaticWishImportSubtitle,
+      title: mode == ImportDialogMode.addAccount
+          ? l10n.addAccountFromGenshin
+          : l10n.automaticWishImport,
+      subtitle: mode == ImportDialogMode.addAccount
+          ? l10n.addAccountFromGenshinSubtitle
+          : l10n.automaticWishImportSubtitle,
       barrierDismissible: false,
       showCloseButton: false,
       content: ImportDialog(
         onImportSuccess: onImportSuccess,
         onNavigateToHistory: onNavigateToHistory,
+        mode: mode,
       ),
     );
   }
@@ -50,7 +61,11 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final notifier = ref.read(importStateProvider.notifier);
-      notifier.reset();
+      notifier.reset(
+        intent: widget.mode == ImportDialogMode.addAccount
+            ? LocalImportIntent.addOrReconnectAccount
+            : LocalImportIntent.synchronizeSelectedAccount,
+      );
       notifier.checkGameStatus();
     });
   }
@@ -81,6 +96,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
     final isInstalled = det?.isLogFound ?? false;
     final isRunning = det?.isGameRunning ?? false;
     final isCacheReady = det?.isWishHistoryAvailable ?? false;
+    final isAddingAccount = widget.mode == ImportDialogMode.addAccount;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -149,7 +165,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
         const SizedBox(height: AppSpacing.spacing16),
 
         // Instructions banner if cache is not ready
-        if (!isCacheReady && !isChecking) ...[
+        if ((isAddingAccount || !isCacheReady) && !isChecking) ...[
           Container(
             padding: const EdgeInsets.all(AppSpacing.spacing12),
             decoration: BoxDecoration(
@@ -171,7 +187,9 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
                     ),
                     const SizedBox(width: AppSpacing.spacing8),
                     Text(
-                      l10n.prepareWishHistory,
+                      isAddingAccount
+                          ? l10n.prepareNewAccount
+                          : l10n.prepareWishHistory,
                       style: AppTypography.labelSmall.copyWith(
                         color: context.appColors.warning,
                         fontWeight: FontWeight.w700,
@@ -181,7 +199,9 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
                 ),
                 const SizedBox(height: AppSpacing.spacing8),
                 Text(
-                  l10n.prepareWishHistorySteps,
+                  isAddingAccount
+                      ? l10n.prepareNewAccountSteps
+                      : l10n.prepareWishHistorySteps,
                   style: AppTypography.bodySmall.copyWith(
                     color: context.appColors.textSecondary,
                     height: 1.4,
@@ -247,7 +267,9 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
               onPressed: () => Navigator.of(context).pop(),
             ),
             AppButton(
-              label: l10n.importWishes,
+              label: isAddingAccount
+                  ? l10n.detectAndAddAccount
+                  : l10n.importWishes,
               icon: const Icon(Icons.download),
               variant: AppButtonVariant.primary,
               onPressed: (isCacheReady && !isChecking)
@@ -450,7 +472,9 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.importCompleted,
+                      widget.mode == ImportDialogMode.addAccount
+                          ? l10n.accountAddedAndSelected(account?.uid ?? 'UID')
+                          : l10n.importCompleted,
                       style: AppTypography.titleSmall.copyWith(
                         color: context.appColors.textPrimary,
                       ),
@@ -616,6 +640,8 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
     final l10n = AppLocalizations.of(context);
     final errorMsg = switch (state.errorKind) {
       ImportFailureKind.gameStatus => l10n.gameStatusCheckFailed,
+      ImportFailureKind.accountIdentity => l10n.accountIdentityUnavailable,
+      ImportFailureKind.accountMismatch => l10n.selectedAccountUnavailable,
       ImportFailureKind.expiredSession => l10n.expiredWishLink,
       ImportFailureKind.invalidSession => l10n.invalidWishLink,
       ImportFailureKind.cacheMissing => l10n.wishCacheNotFoundError,
@@ -733,7 +759,13 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
               icon: const Icon(Icons.refresh),
               variant: AppButtonVariant.primary,
               onPressed: () {
-                ref.read(importStateProvider.notifier).reset();
+                ref
+                    .read(importStateProvider.notifier)
+                    .reset(
+                      intent: widget.mode == ImportDialogMode.addAccount
+                          ? LocalImportIntent.addOrReconnectAccount
+                          : LocalImportIntent.synchronizeSelectedAccount,
+                    );
                 ref.read(importStateProvider.notifier).checkGameStatus();
               },
             ),

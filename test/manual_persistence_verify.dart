@@ -32,7 +32,7 @@ void main() {
     try {
       // 0. Verify the real database file location
       final dbFile = await AppPaths.databaseFile;
-      expect(dbFile.path.contains('wish_tracker.db'), isTrue);
+      expect(dbFile.path.contains('wishi.db'), isTrue);
 
       const testAccountId = 'acc_manual_lifecycle_test';
 

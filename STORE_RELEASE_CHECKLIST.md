@@ -6,7 +6,7 @@
 - [x] `flutter test` passes all non-environment-dependent tests.
 - [x] GitHub Actions repeats formatting, analysis, tests, and the Windows release build on every change to `main`.
 - [x] GitHub Actions retains each verified Windows x64 release bundle for 14 days.
-- [x] Local-machine acceptance passes against two real UIDs without mutating the production database.
+- [ ] Local-machine acceptance passes against two real UIDs without mutating the production database.
 - [x] Live-network acceptance resolves current banners/artwork and performs an isolated incremental HoYoverse import.
 - [x] The release/MSIX payload contains no demo account markers or persisted authkey values.
 - [x] `flutter build windows --release` succeeds.
@@ -57,13 +57,14 @@ Public publication fields verified on 2026-09-10:
 
 Latest real-machine acceptance evidence (2026-09-10):
 
-- Two local accounts and 2,315 persisted wishes were audited read-only.
-- Canonical identity resolution covered 2,315 of 2,315 wishes.
+- One local account and 1,140 persisted wishes were audited read-only.
+- SQLite integrity, foreign keys, account isolation, external IDs, sync
+  checkpoints, and the two automatic recovery points passed on 2026-09-10.
 - No persisted credential leak was detected.
 - The expired HoYoverse session produced the intended actionable message and did not modify the production database.
 - Current character and weapon banner artwork resolved successfully through the live reference pipeline.
 - Partner Center choices and certification notes are prepared in `STORE_SUBMISSION_METADATA.md`; the final IARC result and market submission still require Partner Center.
-- The Release executable was launched with isolated user, local-app-data, and roaming-app-data directories; its schema-11 database contained 0 accounts, 0 wishes, and 0 demo markers.
+- The Release executable was launched with isolated user, local-app-data, and roaming-app-data directories; its canonical schema-1 database contained 0 accounts, 0 wishes, and 0 demo markers.
 - Clean-release database verification is repeatable with `dart run tool/verify_clean_database.dart <database>`.
 
 ## Clean-machine acceptance
@@ -77,4 +78,5 @@ Latest real-machine acceptance evidence (2026-09-10):
 - [ ] Switch System/Dark/Light and English/Spanish without stale colors or untranslated release-critical controls.
 - [ ] Validate keyboard navigation, high DPI, minimum window size, and that tooltip hover produces no AX3 errors.
 - [ ] Do not declare the app as accessible in the Store listing while Windows UI Automation is intentionally disabled in `flutter_window.cpp`.
-- [ ] Upgrade over the previous internal schema and confirm wishes, planner data, Fate Points, and checkpoints survive.
+- [ ] Confirm a clean Wishi 1.0 installation creates canonical schema 1 directly,
+      with no pre-release migration or legacy-brand data path.

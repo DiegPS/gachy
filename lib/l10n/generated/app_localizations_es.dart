@@ -461,9 +461,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importExistingUigf => 'Importar un archivo UIGF';
 
   @override
-  String get createAccountManually => 'Crear una cuenta manualmente';
-
-  @override
   String get onboardingEyebrow => 'TU HISTORIAL DE DESEOS, POR FIN CLARO';
 
   @override
@@ -1738,21 +1735,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get deleteAccount => 'Eliminar cuenta';
 
   @override
-  String get genshinUid => 'UID de Genshin';
-
-  @override
-  String get uidExample => 'p. ej., 600123456';
-
-  @override
-  String get profileLabel => 'Nombre del perfil';
-
-  @override
-  String get profileLabelExample => 'p. ej., cuenta principal de Lumine';
-
-  @override
-  String get serverRegion => 'Región del servidor';
-
-  @override
   String get serverAmerica => 'América (UID 6xx)';
 
   @override
@@ -1765,10 +1747,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get serverTwHkMo => 'TW/HK/MO (UID 9xx)';
 
   @override
-  String get createProfile => 'Crear perfil';
+  String get addNewAccountProfile => 'Añadir perfil de cuenta';
 
   @override
-  String get addNewAccountProfile => 'Añadir perfil de cuenta';
+  String get addAccountFromGenshin => 'Agregar una cuenta de Genshin';
+
+  @override
+  String get addAccountFromGenshinSubtitle =>
+      'Wishi detecta la UID y el servidor desde la sesión más reciente del historial de deseos';
+
+  @override
+  String get prepareNewAccount => 'Prepara la cuenta que quieres agregar';
+
+  @override
+  String get prepareNewAccountSteps =>
+      '1. Abre Genshin Impact con la otra cuenta.\n2. Entra a Deseos.\n3. Abre el Historial de deseos y espera a que cargue.\n4. Regresa aquí para que Wishi la detecte, agregue y sincronice.';
+
+  @override
+  String get detectAndAddAccount => 'Detectar y agregar cuenta';
+
+  @override
+  String get accountIdentityUnavailable =>
+      'Wishi no pudo identificar una UID en la sesión más reciente del historial. Abre el historial de la otra cuenta, comprueba que tenga al menos un deseo y vuelve a intentarlo.';
+
+  @override
+  String get selectedAccountUnavailable =>
+      'El historial más reciente pertenece a otra cuenta. Usa Agregar cuenta para importarla o vuelve a abrir el historial de la cuenta seleccionada.';
+
+  @override
+  String accountAddedAndSelected(String uid) {
+    return 'La UID $uid está lista y seleccionada';
+  }
 
   @override
   String get deleteProfile => 'Eliminar perfil';

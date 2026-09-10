@@ -65,7 +65,7 @@ void main() {
           body: FirstRunOnboarding(
             onSyncFromGenshin: () {},
             onImportUigf: () {},
-            onCreateManual: () {},
+            onAddAccount: () {},
           ),
         ),
       ),

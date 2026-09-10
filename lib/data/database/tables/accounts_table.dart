@@ -8,8 +8,9 @@ class AccountsTable extends Table {
   /// Stable internal identifier (primary key)
   TextColumn get id => text()();
 
-  /// Official HoYoverse UID if known (nullable until linked/imported)
-  TextColumn get uid => text().nullable()();
+  /// Official HoYoverse UID discovered from an authenticated Wish History.
+  /// A clean Wishi 1.0 database has exactly one profile per UID.
+  TextColumn get uid => text().unique()();
 
   /// Server region code (e.g. 'america', 'europe', 'asia', 'tw_hk_mo')
   TextColumn get server => text().withDefault(const Constant('america'))();

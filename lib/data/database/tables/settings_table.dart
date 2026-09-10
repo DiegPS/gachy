@@ -19,7 +19,7 @@ class SettingsTable extends Table {
   BoolColumn get isAutoBackupEnabled =>
       boolean().withDefault(const Constant(true))();
 
-  IntColumn get maxAutomaticSnapshots =>
+  IntColumn get maxManualSnapshots =>
       integer().withDefault(const Constant(10))();
 
   BoolColumn get isWatchModeEnabled =>

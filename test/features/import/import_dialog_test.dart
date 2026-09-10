@@ -31,6 +31,7 @@ class MockLocalGameBridge implements LocalGameBridge {
   );
 
   Completer<ImportResult>? importCompleter;
+  LocalImportIntent? lastIntent;
 
   @override
   Future<GameDetectionResult> checkGameStatus() async {
@@ -42,7 +43,9 @@ class MockLocalGameBridge implements LocalGameBridge {
     void Function(ImportProgress)? onProgress,
     bool fullRescan = false,
     CancellationToken? cancellationToken,
+    LocalImportIntent intent = LocalImportIntent.synchronizeSelectedAccount,
   }) async {
+    lastIntent = intent;
     onProgress?.call(
       const ImportProgress(
         stage: 'downloading',
@@ -157,6 +160,39 @@ void main() {
     );
     expect(importButton.onPressed, isNull);
   });
+
+  testWidgets(
+    'add-account mode explains the steps and uses newest account intent',
+    (tester) async {
+      final mockBridge = MockLocalGameBridge();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [localGameBridgeProvider.overrideWithValue(mockBridge)],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: ImportDialog(
+                mode: ImportDialogMode.addAccount,
+                onImportSuccess: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Prepare the account you want to add'), findsOneWidget);
+      expect(find.text('Detect and add account'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+
+      await tester.tap(find.text('Detect and add account'));
+      await tester.pumpAndSettle();
+
+      expect(mockBridge.lastIntent, LocalImportIntent.addOrReconnectAccount);
+    },
+  );
 
   testWidgets(
     'Cancel button appears and aborts import during importing state',

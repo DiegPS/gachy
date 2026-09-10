@@ -465,6 +465,188 @@ void main() {
       expect(attemptedKeys.first, 'PREFERRED_KEY');
     });
 
+    test(
+      'add-account import uses the newest valid cache account and selects it',
+      () async {
+        final now = DateTime.utc(2026, 9, 9);
+        await accountRepo.createAccount(
+          Account(
+            internalId: 'acc_600123456',
+            uid: '600123456',
+            server: 'America',
+            label: 'Existing',
+            createdAt: now,
+            lastUsedAt: now,
+          ),
+        );
+        await accountRepo.setActiveAccount('acc_600123456');
+
+        final directory = await Directory.systemTemp.createTemp(
+          'wish_add_account_candidates_',
+        );
+        addTearDown(() => directory.delete(recursive: true));
+        final cache = File('${directory.path}${Platform.pathSeparator}data_2');
+        await cache.writeAsString(
+          'https://public-operation-hk4e-sg.hoyoverse.com/gacha_info/api/getGachaLog?authkey=OLD_KEY&timestamp=1000&lang=en&game_biz=hk4e_global\x00'
+          'https://public-operation-hk4e-sg.hoyoverse.com/gacha_info/api/getGachaLog?authkey=NEW_KEY&timestamp=2000&lang=en&game_biz=hk4e_global\x00',
+        );
+        final attemptedKeys = <String>[];
+        final mockClient = MockClient((request) async {
+          final key = request.url.queryParameters['authkey']!;
+          attemptedKeys.add(key);
+          final isFirstPage = request.url.queryParameters['end_id'] == '0';
+          final uid = key == 'NEW_KEY' ? '612340072' : '600123456';
+          return http.Response(
+            json.encode({
+              'retcode': 0,
+              'message': 'OK',
+              'data': {
+                'list': isFirstPage
+                    ? [
+                        {
+                          'uid': uid,
+                          'gacha_type': '301',
+                          'time': '2026-09-09 08:00:00',
+                          'name': 'Slingshot',
+                          'item_type': 'Weapon',
+                          'rank_type': '3',
+                          'id': key == 'NEW_KEY' ? '9100002' : '9100001',
+                        },
+                      ]
+                    : <Object>[],
+              },
+            }),
+            200,
+          );
+        });
+        final importer = GenshinWishImporter(
+          accountRepository: accountRepo,
+          wishRepository: wishRepo,
+          database: db,
+          gachaClient: GachaLogClient(
+            httpClient: mockClient,
+            requestDelay: Duration.zero,
+          ),
+        );
+
+        final result = await importer.execute(
+          overrideData2Path: cache.path,
+          bannerCodes: const ['301'],
+          useNewestCacheAccount: true,
+          activateResolvedAccount: true,
+        );
+
+        expect(attemptedKeys.first, 'NEW_KEY');
+        expect(result.account?.uid, '612340072');
+        expect((await accountRepo.getActiveAccount())?.uid, '612340072');
+        expect(await accountRepo.getAllAccounts(), hasLength(2));
+      },
+    );
+
+    test(
+      'never creates a fictitious account when the API cannot reveal a UID',
+      () async {
+        final mockClient = MockClient(
+          (request) async => http.Response(
+            json.encode({
+              'retcode': 0,
+              'message': 'OK',
+              'data': {'list': <Object>[]},
+            }),
+            200,
+          ),
+        );
+        final importer = GenshinWishImporter(
+          accountRepository: accountRepo,
+          wishRepository: wishRepo,
+          database: db,
+          gachaClient: GachaLogClient(
+            httpClient: mockClient,
+            requestDelay: Duration.zero,
+          ),
+        );
+
+        await expectLater(
+          importer.execute(
+            injectedAuthContext: WishAuthContext(
+              apiBaseUrl: 'https://public-operation-hk4e-sg.hoyoverse.com/gacha_info/api/getGachaLog',
+              authkey: 'VALID_BUT_EMPTY',
+              authkeyVer: '1',
+              signType: '2',
+              gameBiz: 'hk4e_global',
+              lang: 'en',
+            ),
+            bannerCodes: const ['301'],
+          ),
+          throwsA(isA<AccountIdentityUnavailableException>()),
+        );
+        expect(await accountRepo.getAllAccounts(), isEmpty);
+      },
+    );
+
+    test(
+      'selected-account sync refuses to write another detected UID',
+      () async {
+        final now = DateTime.utc(2026, 9, 9);
+        await accountRepo.createAccount(
+          Account(
+            internalId: 'selected',
+            uid: '600123456',
+            server: 'America',
+            label: 'Selected',
+            createdAt: now,
+            lastUsedAt: now,
+          ),
+        );
+        await accountRepo.setActiveAccount('selected');
+        final mockClient = MockClient(
+          (request) async => http.Response(
+            json.encode({
+              'retcode': 0,
+              'message': 'OK',
+              'data': {
+                'list': [
+                  {
+                    'uid': '612340072',
+                    'gacha_type': '301',
+                    'time': '2026-09-09 08:00:00',
+                    'name': 'Slingshot',
+                    'item_type': 'Weapon',
+                    'rank_type': '3',
+                    'id': '9200001',
+                  },
+                ],
+              },
+            }),
+            200,
+          ),
+        );
+        final importer = GenshinWishImporter(
+          accountRepository: accountRepo,
+          wishRepository: wishRepo,
+          database: db,
+          gachaClient: GachaLogClient(
+            httpClient: mockClient,
+            requestDelay: Duration.zero,
+          ),
+        );
+
+        await expectLater(
+          importer.execute(
+            injectedAuthContext: WishAuthContext(
+              apiBaseUrl: 'https://public-operation-hk4e-sg.hoyoverse.com/gacha_info/api/getGachaLog',
+              authkey: 'OTHER_ACCOUNT',
+            ),
+            bannerCodes: const ['301'],
+            preferredAccountUid: '600123456',
+          ),
+          throwsA(isA<SelectedAccountUnavailableException>()),
+        );
+        expect(await accountRepo.getAllAccounts(), hasLength(1));
+        expect(await wishRepo.getWishCount(accountId: 'selected'), 0);
+      },
+    );
+
     test('Cancelling import via CancellationToken aborts gracefully before DB insert and updates session to cancelled', () async {
       final mockClient = MockClient((request) async {
         return http.Response(

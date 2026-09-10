@@ -20,4 +20,9 @@ void main() {
       expect(resolved.path, contains('wishi_test_suite_'));
     },
   );
+
+  test('clean 1.0 paths use only Wishi-branded database names', () async {
+    expect(p.basename((await AppPaths.databaseFile).path), 'wishi.db');
+    expect(p.basename((await AppPaths.demoDatabaseFile).path), 'wishi_demo.db');
+  });
 }

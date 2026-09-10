@@ -414,7 +414,7 @@ class DriftBackupRepository implements BackupRepository {
     }
 
     final settings = await _db.settingsDao.getSettings();
-    final configuredManualLimit = settings?.maxAutomaticSnapshots ?? 10;
+    final configuredManualLimit = settings?.maxManualSnapshots ?? 10;
     final manual = entries.where(
       (entry) => entry.toDomain().type == BackupType.manual,
     );

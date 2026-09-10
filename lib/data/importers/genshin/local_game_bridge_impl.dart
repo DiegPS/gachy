@@ -93,6 +93,7 @@ class LocalGameBridgeImpl implements LocalGameBridge {
     void Function(ImportProgress)? onProgress,
     bool fullRescan = false,
     CancellationToken? cancellationToken,
+    LocalImportIntent intent = LocalImportIntent.synchronizeSelectedAccount,
   }) async {
     final preferredAccount = await accountRepository.getActiveAccount();
     final importer =
@@ -108,7 +109,16 @@ class LocalGameBridgeImpl implements LocalGameBridge {
       onProgress: onProgress,
       fullRescan: fullRescan,
       cancellationToken: cancellationToken,
-      preferredAccountUid: preferredAccount?.uid,
+      preferredAccountUid:
+          intent == LocalImportIntent.synchronizeSelectedAccount
+          ? preferredAccount?.uid
+          : null,
+      useNewestCacheAccount: intent == LocalImportIntent.addOrReconnectAccount,
+      activateResolvedAccount:
+          intent == LocalImportIntent.addOrReconnectAccount,
+      rejectAccountUid: intent == LocalImportIntent.addOrReconnectAccount
+          ? preferredAccount?.uid
+          : null,
     );
   }
 }

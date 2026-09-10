@@ -460,9 +460,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importExistingUigf => 'Import a UIGF file';
 
   @override
-  String get createAccountManually => 'Create an account manually';
-
-  @override
   String get onboardingEyebrow => 'YOUR WISH HISTORY, FINALLY CLEAR';
 
   @override
@@ -1729,21 +1726,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccount => 'Delete account';
 
   @override
-  String get genshinUid => 'Genshin UID';
-
-  @override
-  String get uidExample => 'e.g. 600123456';
-
-  @override
-  String get profileLabel => 'Profile label';
-
-  @override
-  String get profileLabelExample => 'e.g. Lumine main account';
-
-  @override
-  String get serverRegion => 'Server region';
-
-  @override
   String get serverAmerica => 'America (UID 6xx)';
 
   @override
@@ -1756,10 +1738,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serverTwHkMo => 'TW/HK/MO (UID 9xx)';
 
   @override
-  String get createProfile => 'Create profile';
+  String get addNewAccountProfile => 'Add new account profile';
 
   @override
-  String get addNewAccountProfile => 'Add new account profile';
+  String get addAccountFromGenshin => 'Add a Genshin account';
+
+  @override
+  String get addAccountFromGenshinSubtitle =>
+      'Wishi detects the UID and server from the newest Wish History session';
+
+  @override
+  String get prepareNewAccount => 'Prepare the account you want to add';
+
+  @override
+  String get prepareNewAccountSteps =>
+      '1. Open Genshin Impact with the other account.\n2. Open Wishes.\n3. Open Wish History and wait until it loads.\n4. Return here and let Wishi detect, add and synchronize it.';
+
+  @override
+  String get detectAndAddAccount => 'Detect and add account';
+
+  @override
+  String get accountIdentityUnavailable =>
+      'Wishi could not identify a UID in the newest Wish History session. Open the other account’s Wish History, make sure it contains at least one wish, then try again.';
+
+  @override
+  String get selectedAccountUnavailable =>
+      'The newest Wish History belongs to another account. Use Add account to import it, or reopen Wish History on the selected account.';
+
+  @override
+  String accountAddedAndSelected(String uid) {
+    return 'UID $uid is ready and selected';
+  }
 
   @override
   String get deleteProfile => 'Delete profile';

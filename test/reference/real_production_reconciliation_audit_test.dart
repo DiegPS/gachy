@@ -40,7 +40,7 @@ void main() {
       tempDir = await Directory.systemTemp.createTemp(
         'wish_tracker_phase_5_5_audit_',
       );
-      tempDbFile = File('${tempDir.path}\\cloned_audit_wish_tracker.db');
+      tempDbFile = File('${tempDir.path}\\cloned_audit_wishi.db');
       await realDbFile.copy(tempDbFile.path);
 
       db = AppDatabase(NativeDatabase(tempDbFile));

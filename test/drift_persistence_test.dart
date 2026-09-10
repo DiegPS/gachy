@@ -140,6 +140,37 @@ void main() {
           await expectation;
         },
       );
+
+      test(
+        'rejects duplicate UID profiles at the canonical schema boundary',
+        () async {
+          final createdAt = DateTime.utc(2026, 1, 1);
+          await accountRepo.createAccount(
+            Account(
+              internalId: 'first',
+              uid: '600123456',
+              server: 'America',
+              label: 'First',
+              createdAt: createdAt,
+              lastUsedAt: createdAt,
+            ),
+          );
+
+          await expectLater(
+            accountRepo.createAccount(
+              Account(
+                internalId: 'duplicate',
+                uid: '600123456',
+                server: 'America',
+                label: 'Duplicate',
+                createdAt: createdAt,
+                lastUsedAt: createdAt,
+              ),
+            ),
+            throwsA(isA<SqliteException>()),
+          );
+        },
+      );
     });
 
     // -------------------------------------------------------------
@@ -562,7 +593,7 @@ void main() {
           language: AppLanguage.spanish,
           collapseSidebar: true,
           isAutoBackupEnabled: true,
-          maxAutomaticSnapshots: 15,
+          maxManualSnapshots: 15,
         );
 
         await settingsRepo.saveSettings(settings);
@@ -571,7 +602,7 @@ void main() {
         expect(loaded.themePreference, AppThemePreference.light);
         expect(loaded.language, AppLanguage.spanish);
         expect(loaded.collapseSidebar, true);
-        expect(loaded.maxAutomaticSnapshots, 15);
+        expect(loaded.maxManualSnapshots, 15);
       });
     });
 

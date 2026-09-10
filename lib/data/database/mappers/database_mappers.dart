@@ -311,7 +311,7 @@ class DbEnumCodec {
 extension AccountMapper on AccountEntry {
   Account toDomain() => Account(
     internalId: id,
-    uid: uid ?? '',
+    uid: uid,
     server: server,
     nickname: nickname,
     label: customLabel,
@@ -323,7 +323,7 @@ extension AccountMapper on AccountEntry {
 extension AccountDomainMapper on Account {
   AccountsTableCompanion toCompanion() => AccountsTableCompanion(
     id: Value(internalId),
-    uid: Value(uid.isNotEmpty ? uid : null),
+    uid: Value(uid),
     server: Value(server),
     nickname: Value(nickname),
     customLabel: Value(label),
@@ -497,7 +497,7 @@ extension SettingsMapper on SettingsEntry {
     ),
     language: DbEnumCodec.appLanguageFromString(language),
     isAutoBackupEnabled: isAutoBackupEnabled,
-    maxAutomaticSnapshots: maxAutomaticSnapshots,
+    maxManualSnapshots: maxManualSnapshots,
     showRadiancePredictions: showRadiancePredictions,
     collapseSidebar: collapseSidebar,
   );
@@ -511,7 +511,7 @@ extension SettingsDomainMapper on AppSettings {
         themeMode: Value(themePreference.name),
         language: Value(DbEnumCodec.appLanguageToString(language)),
         isAutoBackupEnabled: Value(isAutoBackupEnabled),
-        maxAutomaticSnapshots: Value(maxAutomaticSnapshots),
+        maxManualSnapshots: Value(maxManualSnapshots),
         showRadiancePredictions: Value(showRadiancePredictions),
         collapseSidebar: Value(collapseSidebar),
         lastActiveAccountId: Value(lastActiveAccountId),

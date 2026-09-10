@@ -38,7 +38,7 @@ class AppSettings {
   bool get isDarkMode => themePreference == AppThemePreference.dark;
   final AppLanguage language;
   final bool isAutoBackupEnabled;
-  final int maxAutomaticSnapshots;
+  final int maxManualSnapshots;
   final bool showRadiancePredictions;
   final bool collapseSidebar;
 
@@ -47,7 +47,7 @@ class AppSettings {
     bool? isDarkMode,
     this.language = AppLanguage.english,
     this.isAutoBackupEnabled = true,
-    this.maxAutomaticSnapshots = 10,
+    this.maxManualSnapshots = 10,
     this.showRadiancePredictions = true,
     this.collapseSidebar = false,
   }) : themePreference = isDarkMode == null
@@ -59,7 +59,7 @@ class AppSettings {
     AppThemePreference? themePreference,
     AppLanguage? language,
     bool? isAutoBackupEnabled,
-    int? maxAutomaticSnapshots,
+    int? maxManualSnapshots,
     bool? showRadiancePredictions,
     bool? collapseSidebar,
   }) {
@@ -73,8 +73,7 @@ class AppSettings {
                     : AppThemePreference.light)),
       language: language ?? this.language,
       isAutoBackupEnabled: isAutoBackupEnabled ?? this.isAutoBackupEnabled,
-      maxAutomaticSnapshots:
-          maxAutomaticSnapshots ?? this.maxAutomaticSnapshots,
+      maxManualSnapshots: maxManualSnapshots ?? this.maxManualSnapshots,
       showRadiancePredictions:
           showRadiancePredictions ?? this.showRadiancePredictions,
       collapseSidebar: collapseSidebar ?? this.collapseSidebar,
@@ -87,7 +86,7 @@ class AppSettings {
       'themePreference': themePreference.name,
       'language': language.name,
       'isAutoBackupEnabled': isAutoBackupEnabled,
-      'maxAutomaticSnapshots': maxAutomaticSnapshots,
+      'maxManualSnapshots': maxManualSnapshots,
       'showRadiancePredictions': showRadiancePredictions,
       'collapseSidebar': collapseSidebar,
     };
@@ -108,7 +107,7 @@ class AppSettings {
         orElse: () => AppLanguage.english,
       ),
       isAutoBackupEnabled: json['isAutoBackupEnabled'] as bool? ?? true,
-      maxAutomaticSnapshots: json['maxAutomaticSnapshots'] as int? ?? 10,
+      maxManualSnapshots: json['maxManualSnapshots'] as int? ?? 10,
       showRadiancePredictions: json['showRadiancePredictions'] as bool? ?? true,
       collapseSidebar: json['collapseSidebar'] as bool? ?? false,
     );

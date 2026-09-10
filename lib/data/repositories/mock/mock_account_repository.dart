@@ -84,6 +84,9 @@ class MockAccountRepository implements AccountRepository {
 
   @override
   Future<void> createAccount(Account account) async {
+    if (_accounts.any((existing) => existing.uid == account.uid)) {
+      throw StateError('An account with this UID already exists.');
+    }
     _accounts.add(account);
     _notifyAll();
   }

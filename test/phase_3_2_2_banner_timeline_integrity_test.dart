@@ -481,9 +481,7 @@ void main() {
         final db = await AppDatabase.createProduction();
         try {
           final accounts = await db.accountDao.getAllAccounts();
-          final account = accounts.firstWhere(
-            (a) => a.uid?.endsWith('72') == true,
-          );
+          final account = accounts.firstWhere((a) => a.uid.endsWith('72'));
           final rows = await db
               .customSelect(
                 "SELECT id, external_wish_id, time, item_name, item_id, gacha_type, rarity, banner_name "

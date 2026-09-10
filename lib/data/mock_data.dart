@@ -167,7 +167,7 @@ class MockData {
     themePreference: AppThemePreference.system,
     language: AppLanguage.english,
     isAutoBackupEnabled: true,
-    maxAutomaticSnapshots: 10,
+    maxManualSnapshots: 10,
     showRadiancePredictions: true,
     collapseSidebar: false,
   );

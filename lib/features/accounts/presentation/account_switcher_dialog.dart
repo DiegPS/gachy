@@ -3,44 +3,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/models/account.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../../ui/tokens/app_tokens.dart';
-import '../../../ui/components/app_dialog.dart';
 import '../../../ui/components/app_button.dart';
-import '../../../ui/components/app_text_field.dart';
+import '../../../ui/components/app_dialog.dart';
+import '../../../ui/tokens/app_tokens.dart';
 import '../providers/account_provider.dart';
 
-class AccountSwitcherDialog extends ConsumerStatefulWidget {
-  const AccountSwitcherDialog({super.key});
+class AccountSwitcherDialog extends ConsumerWidget {
+  final VoidCallback? onAddAccount;
 
-  static Future<void> show(BuildContext context) {
+  const AccountSwitcherDialog({super.key, this.onAddAccount});
+
+  static Future<void> show(BuildContext context, {VoidCallback? onAddAccount}) {
     final l10n = AppLocalizations.of(context);
     return AppDialog.show(
       context: context,
       title: l10n.switchGenshinAccount,
       subtitle: l10n.manageLocalProfiles,
-      content: const AccountSwitcherDialog(),
+      content: AccountSwitcherDialog(onAddAccount: onAddAccount),
     );
   }
 
-  @override
-  ConsumerState<AccountSwitcherDialog> createState() =>
-      _AccountSwitcherDialogState();
-}
-
-class _AccountSwitcherDialogState extends ConsumerState<AccountSwitcherDialog> {
-  bool _isCreating = false;
-  final _uidController = TextEditingController();
-  final _labelController = TextEditingController();
-  String _selectedServer = 'America';
-
-  @override
-  void dispose() {
-    _uidController.dispose();
-    _labelController.dispose();
-    super.dispose();
-  }
-
-  void _confirmDelete(Account account) {
+  void _confirmDelete(BuildContext context, WidgetRef ref, Account account) {
     final l10n = AppLocalizations.of(context);
     AppDialog.show(
       context: context,
@@ -84,135 +67,44 @@ class _AccountSwitcherDialogState extends ConsumerState<AccountSwitcherDialog> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final accounts = ref.watch(accountListProvider);
     final activeAccount = ref.watch(activeAccountProvider);
-
-    if (_isCreating) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppTextField(
-            label: l10n.genshinUid,
-            hintText: l10n.uidExample,
-            controller: _uidController,
-          ),
-          const SizedBox(height: AppSpacing.spacing12),
-          AppTextField(
-            label: l10n.profileLabel,
-            hintText: l10n.profileLabelExample,
-            controller: _labelController,
-          ),
-          const SizedBox(height: AppSpacing.spacing12),
-          Text(
-            l10n.serverRegion,
-            style: AppTypography.labelMedium.copyWith(
-              color: context.appColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.spacing6),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.spacing12,
-            ),
-            decoration: BoxDecoration(
-              color: context.appColors.surfaceCard,
-              borderRadius: AppRadius.border8,
-              border: Border.all(color: context.appColors.borderCard),
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: _selectedServer,
-                dropdownColor: context.appColors.surfaceOverlay,
-                isExpanded: true,
-                items: [
-                  DropdownMenuItem(
-                    value: 'America',
-                    child: Text(l10n.serverAmerica),
-                  ),
-                  DropdownMenuItem(
-                    value: 'Europe',
-                    child: Text(l10n.serverEurope),
-                  ),
-                  DropdownMenuItem(value: 'Asia', child: Text(l10n.serverAsia)),
-                  DropdownMenuItem(
-                    value: 'TW/HK/MO',
-                    child: Text(l10n.serverTwHkMo),
-                  ),
-                ],
-                onChanged: (val) {
-                  if (val != null) setState(() => _selectedServer = val);
-                },
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.spacing20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              AppButton(
-                label: l10n.cancel,
-                variant: AppButtonVariant.ghost,
-                onPressed: () => setState(() => _isCreating = false),
-              ),
-              const SizedBox(width: AppSpacing.spacing8),
-              AppButton(
-                label: l10n.createProfile,
-                variant: AppButtonVariant.primary,
-                onPressed: () async {
-                  if (_uidController.text.trim().isEmpty) return;
-                  final newAcc = Account(
-                    internalId: 'acc_${DateTime.now().millisecondsSinceEpoch}',
-                    uid: _uidController.text.trim(),
-                    server: _selectedServer,
-                    label: _labelController.text.trim().isNotEmpty
-                        ? _labelController.text.trim()
-                        : 'UID ${_uidController.text.trim()}',
-                    createdAt: DateTime.now(),
-                    lastUsedAt: DateTime.now(),
-                  );
-                  await ref
-                      .read(accountListProvider.notifier)
-                      .addAccount(newAcc);
-                  await ref
-                      .read(activeAccountProvider.notifier)
-                      .selectAccount(newAcc.internalId);
-                  if (context.mounted) Navigator.of(context).pop();
-                },
-              ),
-            ],
-          ),
-        ],
-      );
-    }
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final acc in accounts) ...[
+        for (final account in accounts) ...[
           _AccountTile(
-            account: acc,
-            isActive: acc.internalId == activeAccount?.internalId,
+            account: account,
+            isActive: account.internalId == activeAccount?.internalId,
             onSelect: () {
               ref
                   .read(activeAccountProvider.notifier)
-                  .selectAccount(acc.internalId);
+                  .selectAccount(account.internalId);
               Navigator.of(context).pop();
             },
-            onDelete: () => _confirmDelete(acc),
+            onDelete: () => _confirmDelete(context, ref, account),
           ),
           const SizedBox(height: AppSpacing.spacing8),
         ],
         const SizedBox(height: AppSpacing.spacing12),
         AppButton(
+          key: const Key('add-account-from-genshin'),
           label: l10n.addNewAccountProfile,
-          icon: const Icon(Icons.add),
+          icon: const Icon(Icons.person_add_alt_1_outlined),
           variant: AppButtonVariant.secondary,
           isFullWidth: true,
-          onPressed: () => setState(() => _isCreating = true),
+          onPressed: onAddAccount == null
+              ? null
+              : () {
+                  Navigator.of(context).pop();
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    onAddAccount?.call();
+                  });
+                },
         ),
       ],
     );
@@ -249,19 +141,17 @@ class _AccountTileState extends State<_AccountTile> {
       'TW/HK/MO' => l10n.serverTwHkMo,
       final server => server,
     };
-    final bg = widget.isActive
+    final background = widget.isActive
         ? context.appColors.goldAccent.withOpacity(0.12)
         : (_isHovered
               ? context.appColors.surfaceCardHover
               : context.appColors.surfaceCard);
-
     final border = Border.all(
       color: widget.isActive
           ? context.appColors.goldAccent
           : (_isHovered
                 ? context.appColors.borderHighlight
                 : context.appColors.borderCard),
-      width: 1,
     );
 
     return MouseRegion(
@@ -277,7 +167,7 @@ class _AccountTileState extends State<_AccountTile> {
             vertical: AppSpacing.spacing12,
           ),
           decoration: BoxDecoration(
-            color: bg,
+            color: background,
             borderRadius: AppRadius.border8,
             border: border,
           ),
@@ -286,13 +176,13 @@ class _AccountTileState extends State<_AccountTile> {
               Container(
                 width: 36,
                 height: 36,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: widget.isActive
                       ? context.appColors.goldAccent
                       : context.appColors.surfaceActive,
                   shape: BoxShape.circle,
                 ),
-                alignment: Alignment.center,
                 child: Text(
                   widget.account.label.isNotEmpty
                       ? widget.account.label[0].toUpperCase()
@@ -311,7 +201,7 @@ class _AccountTileState extends State<_AccountTile> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget.account.label,
+                      widget.account.displayName,
                       style: AppTypography.titleSmall.copyWith(
                         color: context.appColors.textPrimary,
                       ),
@@ -329,7 +219,7 @@ class _AccountTileState extends State<_AccountTile> {
                   ],
                 ),
               ),
-              if (widget.onDelete != null) ...[
+              if (widget.onDelete != null)
                 IconButton(
                   icon: Icon(
                     Icons.delete_outline,
@@ -341,14 +231,14 @@ class _AccountTileState extends State<_AccountTile> {
                   hoverColor: context.appColors.danger.withOpacity(0.12),
                   onPressed: widget.onDelete,
                 ),
+              if (widget.isActive) ...[
                 const SizedBox(width: AppSpacing.spacing4),
-              ],
-              if (widget.isActive)
                 Icon(
                   Icons.check_circle,
                   color: context.appColors.goldAccent,
                   size: 20,
                 ),
+              ],
             ],
           ),
         ),

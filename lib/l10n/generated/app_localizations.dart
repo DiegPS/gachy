@@ -890,12 +890,6 @@ abstract class AppLocalizations {
   /// **'Import a UIGF file'**
   String get importExistingUigf;
 
-  /// No description provided for @createAccountManually.
-  ///
-  /// In en, this message translates to:
-  /// **'Create an account manually'**
-  String get createAccountManually;
-
   /// No description provided for @onboardingEyebrow.
   ///
   /// In en, this message translates to:
@@ -2978,36 +2972,6 @@ abstract class AppLocalizations {
   /// **'Delete account'**
   String get deleteAccount;
 
-  /// No description provided for @genshinUid.
-  ///
-  /// In en, this message translates to:
-  /// **'Genshin UID'**
-  String get genshinUid;
-
-  /// No description provided for @uidExample.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. 600123456'**
-  String get uidExample;
-
-  /// No description provided for @profileLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile label'**
-  String get profileLabel;
-
-  /// No description provided for @profileLabelExample.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. Lumine main account'**
-  String get profileLabelExample;
-
-  /// No description provided for @serverRegion.
-  ///
-  /// In en, this message translates to:
-  /// **'Server region'**
-  String get serverRegion;
-
   /// No description provided for @serverAmerica.
   ///
   /// In en, this message translates to:
@@ -3032,17 +2996,59 @@ abstract class AppLocalizations {
   /// **'TW/HK/MO (UID 9xx)'**
   String get serverTwHkMo;
 
-  /// No description provided for @createProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Create profile'**
-  String get createProfile;
-
   /// No description provided for @addNewAccountProfile.
   ///
   /// In en, this message translates to:
   /// **'Add new account profile'**
   String get addNewAccountProfile;
+
+  /// No description provided for @addAccountFromGenshin.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Genshin account'**
+  String get addAccountFromGenshin;
+
+  /// No description provided for @addAccountFromGenshinSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wishi detects the UID and server from the newest Wish History session'**
+  String get addAccountFromGenshinSubtitle;
+
+  /// No description provided for @prepareNewAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare the account you want to add'**
+  String get prepareNewAccount;
+
+  /// No description provided for @prepareNewAccountSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Open Genshin Impact with the other account.\n2. Open Wishes.\n3. Open Wish History and wait until it loads.\n4. Return here and let Wishi detect, add and synchronize it.'**
+  String get prepareNewAccountSteps;
+
+  /// No description provided for @detectAndAddAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect and add account'**
+  String get detectAndAddAccount;
+
+  /// No description provided for @accountIdentityUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Wishi could not identify a UID in the newest Wish History session. Open the other account’s Wish History, make sure it contains at least one wish, then try again.'**
+  String get accountIdentityUnavailable;
+
+  /// No description provided for @selectedAccountUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The newest Wish History belongs to another account. Use Add account to import it, or reopen Wish History on the selected account.'**
+  String get selectedAccountUnavailable;
+
+  /// No description provided for @accountAddedAndSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'UID {uid} is ready and selected'**
+  String accountAddedAndSelected(String uid);
 
   /// No description provided for @deleteProfile.
   ///
