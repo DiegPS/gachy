@@ -139,6 +139,8 @@ class _AccountTileState extends State<_AccountTile> {
       'Europe' => l10n.serverEurope,
       'Asia' => l10n.serverAsia,
       'TW/HK/MO' => l10n.serverTwHkMo,
+      'China (Official)' => l10n.serverChinaOfficial,
+      'China (Channel)' => l10n.serverChinaChannel,
       final server => server,
     };
     final background = widget.isActive

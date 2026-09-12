@@ -3002,6 +3002,18 @@ abstract class AppLocalizations {
   /// **'TW/HK/MO (UID 9xx)'**
   String get serverTwHkMo;
 
+  /// No description provided for @serverChinaOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Mainland China · Official (UID 1xx/2xx)'**
+  String get serverChinaOfficial;
+
+  /// No description provided for @serverChinaChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mainland China · Channel (UID 5xx)'**
+  String get serverChinaChannel;
+
   /// No description provided for @addNewAccountProfile.
   ///
   /// In en, this message translates to:

@@ -54,6 +54,13 @@ TelemetryInterface path:C:\\Games\\Genshin Impact\\Genshin Impact game\\GenshinI
       expect(info.gameDataDir.contains('GenshinImpact_Data'), isTrue);
     });
 
+    test('Includes YuanShen installation fallbacks for Mainland China', () {
+      final paths = GenshinLogParser.getCommonInstallPaths();
+
+      expect(paths.where((path) => path.endsWith('YuanShen_Data')), isNotEmpty);
+      expect(paths.any((path) => path.contains('原神')), isTrue);
+    });
+
     test('Returns null when log content has no game directory path', () {
       const logSample =
           'Just some random logs without paths\nError: something broke';

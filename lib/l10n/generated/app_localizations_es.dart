@@ -1751,6 +1751,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get serverTwHkMo => 'TW/HK/MO (UID 9xx)';
 
   @override
+  String get serverChinaOfficial => 'China continental · Oficial (UID 1xx/2xx)';
+
+  @override
+  String get serverChinaChannel => 'China continental · Canal (UID 5xx)';
+
+  @override
   String get addNewAccountProfile => 'Añadir perfil de cuenta';
 
   @override

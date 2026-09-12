@@ -708,7 +708,9 @@ void main() {
       await expectLater(future, throwsA(isA<ImportCancelledException>()));
 
       // Verify no wishes were inserted into database
-      final wishes = await wishRepo.getWishes(accountId: 'acc_600111222');
+      final wishes = await wishRepo.getWishes(
+        accountId: 'acc_genshin_600111222',
+      );
       expect(wishes.isEmpty, isTrue);
 
       // Verify import session was marked cancelled in SQLite
@@ -753,6 +755,79 @@ void main() {
         ),
         throwsA(isA<AuthkeyExpiredException>()),
       );
+    });
+
+    test('Mainland China import repairs account region and stores API time as UTC+8', () async {
+      const testUid = '123456789';
+      final incorrectlyClassifiedAccount = Account(
+        internalId: 'acc_$testUid',
+        uid: testUid,
+        server: 'America',
+        label: 'UID $testUid (America)',
+        createdAt: DateTime.utc(2026, 1, 1),
+        lastUsedAt: DateTime.utc(2026, 1, 1),
+      );
+      await accountRepo.createAccount(incorrectlyClassifiedAccount);
+
+      final mockClient = MockClient((request) async {
+        final endId = request.url.queryParameters['end_id'] ?? '0';
+        final list = endId == '0'
+            ? [
+                {
+                  'uid': testUid,
+                  'gacha_type': '301',
+                  'time': '2026-03-02 14:00:00',
+                  'name': 'Cool Steel',
+                  'item_type': 'Weapon',
+                  'rank_type': '3',
+                  'id': '2100000000000000001',
+                },
+              ]
+            : <Map<String, dynamic>>[];
+        return http.Response(
+          json.encode({
+            'retcode': 0,
+            'message': 'OK',
+            'data': {'list': list},
+          }),
+          200,
+        );
+      });
+
+      final importer = GenshinWishImporter(
+        accountRepository: accountRepo,
+        wishRepository: wishRepo,
+        database: db,
+        gachaClient: GachaLogClient(
+          httpClient: mockClient,
+          requestDelay: Duration.zero,
+        ),
+      );
+      final authContext = WishAuthContext(
+        apiBaseUrl: 'https://public-operation-hk4e.mihoyo.com/gacha_info/api/getGachaLog',
+        authkey: 'CHINA_SESSION_KEY',
+        gameBiz: 'hk4e_cn',
+        lang: 'zh-cn',
+        additionalParams: const {'region': 'cn_gf01'},
+      );
+
+      final result = await importer.execute(
+        injectedAuthContext: authContext,
+        bannerCodes: ['301'],
+      );
+
+      expect(result.inserted, 1);
+      final repairedAccount = await accountRepo.getAccountByUid(testUid);
+      expect(repairedAccount!.server, 'China (Official)');
+      expect(
+        repairedAccount.label,
+        'UID $testUid (China (Official))',
+        reason: 'Only the generated label should follow the repaired region',
+      );
+      final wishes = await wishRepo.getWishes(
+        accountId: repairedAccount.internalId,
+      );
+      expect(wishes.single.time, DateTime.utc(2026, 3, 2, 6));
     });
 
     test('Regression: existing account with UID X + 1,184 wishes does not duplicate on re-import', () async {

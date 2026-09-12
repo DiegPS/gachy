@@ -5,6 +5,7 @@ import '../../../domain/models/game_detection_result.dart';
 import '../../../domain/models/import_progress.dart';
 import '../../../domain/models/import_result.dart';
 import '../../../domain/repositories/account_repository.dart';
+import '../../../domain/repositories/backup_repository.dart';
 import '../../../domain/repositories/wish_repository.dart';
 import '../../../domain/services/genshin_wish_importer.dart';
 import '../../../domain/services/local_game_bridge.dart';
@@ -19,12 +20,14 @@ class LocalGameBridgeImpl implements LocalGameBridge {
   final AccountRepository accountRepository;
   final WishRepository wishRepository;
   final AppDatabase database;
+  final BackupRepository? backupRepository;
   final GenshinWishImporter? customImporter;
 
   LocalGameBridgeImpl({
     required this.accountRepository,
     required this.wishRepository,
     required this.database,
+    this.backupRepository,
     this.customImporter,
   });
 
@@ -102,7 +105,7 @@ class LocalGameBridgeImpl implements LocalGameBridge {
           accountRepository: accountRepository,
           wishRepository: wishRepository,
           database: database,
-          backupRepository: DriftBackupRepository(database),
+          backupRepository: backupRepository ?? DriftBackupRepository(database),
         );
 
     return importer.execute(

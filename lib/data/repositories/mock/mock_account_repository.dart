@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../../domain/games/game_id.dart';
 import '../../../domain/models/account.dart';
 import '../../../domain/repositories/account_repository.dart';
 import '../../mock_data.dart';
@@ -84,7 +85,10 @@ class MockAccountRepository implements AccountRepository {
 
   @override
   Future<void> createAccount(Account account) async {
-    if (_accounts.any((existing) => existing.uid == account.uid)) {
+    if (_accounts.any(
+      (existing) =>
+          existing.gameId == account.gameId && existing.uid == account.uid,
+    )) {
       throw StateError('An account with this UID already exists.');
     }
     _accounts.add(account);
@@ -114,9 +118,14 @@ class MockAccountRepository implements AccountRepository {
   }
 
   @override
-  Future<Account?> getAccountByUid(String uid) async {
+  Future<Account?> getAccountByUid(
+    String uid, {
+    GameId gameId = GameId.genshinImpact,
+  }) async {
     final norm = uid.trim();
-    final idx = _accounts.indexWhere((a) => a.uid.trim() == norm);
+    final idx = _accounts.indexWhere(
+      (a) => a.gameId == gameId && a.uid.trim() == norm,
+    );
     return idx != -1 ? _accounts[idx] : null;
   }
 }

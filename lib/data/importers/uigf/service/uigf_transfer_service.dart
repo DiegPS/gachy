@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../../domain/models/account.dart';
+import '../../../../domain/games/game_id.dart';
 import '../../../../domain/models/backup_record.dart';
 import '../../../../domain/models/import_result.dart';
 import '../../../../domain/models/wish.dart';
@@ -209,7 +210,11 @@ class UigfTransferService {
           } else {
             final region = ServerRegion.resolve(uid: uid);
             final newAccount = Account(
-              internalId: 'acc_${uid}_${DateTime.now().millisecondsSinceEpoch}',
+              gameId: GameId.genshinImpact,
+              internalId: GameAccountKey(
+                gameId: GameId.genshinImpact,
+                uid: uid,
+              ).internalId,
               uid: uid,
               server: region.displayName,
               label: 'UID $uid (${region.displayName})',
@@ -256,7 +261,11 @@ class UigfTransferService {
           if (!accountMapByUid.containsKey(uid)) {
             final region = ServerRegion.resolve(uid: uid);
             final newAccount = Account(
-              internalId: 'acc_${uid}_${DateTime.now().millisecondsSinceEpoch}',
+              gameId: GameId.genshinImpact,
+              internalId: GameAccountKey(
+                gameId: GameId.genshinImpact,
+                uid: uid,
+              ).internalId,
               uid: uid,
               server: region.displayName,
               label: 'UID $uid (${region.displayName})',

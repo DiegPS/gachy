@@ -1,6 +1,8 @@
 import '../../data/importers/genshin/log_sanitizer.dart';
+import '../games/game_id.dart';
 
 class Account {
+  final GameId gameId;
   final String internalId;
   final String uid;
   final String server;
@@ -10,6 +12,7 @@ class Account {
   final DateTime lastUsedAt;
 
   const Account({
+    this.gameId = GameId.genshinImpact,
     required this.internalId,
     required this.uid,
     required this.server,
@@ -29,6 +32,7 @@ class Account {
       'Account(internalId: ${LogSanitizer.sanitizeUid(internalId)}, uid: $maskedUid, server: $server, label: ${LogSanitizer.sanitizeUid(label)})';
 
   Account copyWith({
+    GameId? gameId,
     String? internalId,
     String? uid,
     String? server,
@@ -38,6 +42,7 @@ class Account {
     DateTime? lastUsedAt,
   }) {
     return Account(
+      gameId: gameId ?? this.gameId,
       internalId: internalId ?? this.internalId,
       uid: uid ?? this.uid,
       server: server ?? this.server,
@@ -49,6 +54,7 @@ class Account {
   }
 
   Map<String, dynamic> toJson() => {
+    'gameId': gameId.storageKey,
     'internalId': internalId,
     'uid': uid,
     'server': server,
@@ -59,6 +65,7 @@ class Account {
   };
 
   factory Account.fromJson(Map<String, dynamic> json) => Account(
+    gameId: GameId.fromStorage(json['gameId'] as String),
     internalId: json['internalId'] as String,
     uid: json['uid'] as String,
     server: json['server'] as String,
@@ -73,6 +80,7 @@ class Account {
       identical(this, other) ||
       other is Account &&
           runtimeType == other.runtimeType &&
+          gameId == other.gameId &&
           internalId == other.internalId &&
           uid == other.uid &&
           server == other.server &&
@@ -83,6 +91,7 @@ class Account {
 
   @override
   int get hashCode => Object.hash(
+    gameId,
     internalId,
     uid,
     server,

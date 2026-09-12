@@ -7,7 +7,17 @@ enum ServerRegion {
   america(offsetHours: -5, apiCode: 'os_usa', displayName: 'America'),
   europe(offsetHours: 1, apiCode: 'os_euro', displayName: 'Europe'),
   asia(offsetHours: 8, apiCode: 'os_asia', displayName: 'Asia'),
-  twHkMo(offsetHours: 8, apiCode: 'os_cht', displayName: 'TW/HK/MO');
+  twHkMo(offsetHours: 8, apiCode: 'os_cht', displayName: 'TW/HK/MO'),
+  chinaOfficial(
+    offsetHours: 8,
+    apiCode: 'cn_gf01',
+    displayName: 'China (Official)',
+  ),
+  chinaChannel(
+    offsetHours: 8,
+    apiCode: 'cn_qd01',
+    displayName: 'China (Channel)',
+  );
 
   final int offsetHours;
   final String apiCode;
@@ -28,8 +38,10 @@ enum ServerRegion {
 
   /// Resolves the authentic server region according to strict source priority:
   /// 1. Explicit [accountServer] persisted from account/import.
-  /// 2. HoYoverse [regionCode] from Wish History URL context (`os_usa`, `os_euro`, `os_asia`, `os_cht`).
-  /// 3. [uid] prefix ONLY as a fallback (`6...` -> America, `7...` -> Europe, `8...`/`18...` -> Asia, `9...` -> TW/HK/MO).
+  /// 2. HoYoverse [regionCode] from Wish History URL context.
+  /// 3. [uid] prefix ONLY as a fallback (`1...`/`2...` -> Mainland
+  ///    official, `5...` -> Mainland channel, `6...` -> America,
+  ///    `7...` -> Europe, `8...`/`18...` -> Asia, `9...` -> TW/HK/MO).
   static ServerRegion resolve({
     String? accountServer,
     String? regionCode,
@@ -54,6 +66,18 @@ enum ServerRegion {
           s == 'os_cht') {
         return ServerRegion.twHkMo;
       }
+      if (s.contains('cn_qd01') ||
+          s.contains('china (channel)') ||
+          s.contains('world tree') ||
+          s.contains('世界树')) {
+        return ServerRegion.chinaChannel;
+      }
+      if (s.contains('cn_gf01') ||
+          s.contains('china') ||
+          s.contains('celestia') ||
+          s.contains('天空岛')) {
+        return ServerRegion.chinaOfficial;
+      }
     }
 
     // 2. HoYoverse region code from gacha query params
@@ -63,13 +87,22 @@ enum ServerRegion {
       if (r == 'os_euro') return ServerRegion.europe;
       if (r == 'os_asia') return ServerRegion.asia;
       if (r == 'os_cht') return ServerRegion.twHkMo;
+      if (r == 'cn_gf01') return ServerRegion.chinaOfficial;
+      if (r == 'cn_qd01') return ServerRegion.chinaChannel;
     }
 
     // 3. Fallback to UID prefix
     final u = uid?.trim() ?? '';
+    // Modern Asia UIDs may be ten digits and start with 18, so this must be
+    // checked before the Mainland China `1...` prefix.
+    if (u.startsWith('18')) return ServerRegion.asia;
+    if (u.startsWith('1') || u.startsWith('2')) {
+      return ServerRegion.chinaOfficial;
+    }
+    if (u.startsWith('5')) return ServerRegion.chinaChannel;
     if (u.startsWith('6')) return ServerRegion.america;
     if (u.startsWith('7')) return ServerRegion.europe;
-    if (u.startsWith('8') || u.startsWith('18')) return ServerRegion.asia;
+    if (u.startsWith('8')) return ServerRegion.asia;
     if (u.startsWith('9')) return ServerRegion.twHkMo;
 
     // Default to America for this client installation if completely unspecified

@@ -1,3 +1,5 @@
+import '../games/game_id.dart';
+import '../games/pull_record.dart';
 import 'banner_type.dart';
 import 'resolved_wish_identity.dart';
 import 'wish_outcome.dart';
@@ -59,16 +61,35 @@ enum WishSource {
   }
 }
 
-class Wish {
+class Wish implements PullRecord {
+  @override
+  GameId get gameId => GameId.genshinImpact;
+
+  @override
+  String get recordId => id;
+
+  @override
+  String? get externalRecordId => externalWishId;
+
+  @override
+  DateTime get occurredAt => time;
+
+  @override
+  String get poolCode => gachaType;
+
   final String id;
+  @override
   final String accountId;
   final String? externalWishId;
   final DateTime time;
+  @override
   final String itemName;
+  @override
   final String? itemId;
   String? get rawItemId => itemId;
   final ResolvedWishIdentity? resolvedIdentity;
   final WishItemType itemType;
+  @override
   final int rarity; // 3, 4, 5
   final String gachaType;
   final BannerType bannerType;

@@ -11,6 +11,7 @@ import '../../data/importers/genshin/genshin_log_parser.dart';
 import '../../data/importers/genshin/log_sanitizer.dart';
 import '../../data/importers/genshin/web_cache_locator.dart';
 import '../../data/importers/genshin/wish_url_extractor.dart';
+import '../games/game_id.dart';
 import '../models/account.dart';
 import '../models/cancellation_token.dart';
 import '../models/import_progress.dart';
@@ -42,8 +43,8 @@ class GenshinWishImporter {
     this.backupRepository,
   }) : gachaClient = gachaClient ?? GachaLogClient();
 
-  static String inferServerFromUid(String uid) {
-    return ServerRegion.resolve(uid: uid).displayName;
+  static String inferServerFromUid(String uid, {String? regionCode}) {
+    return ServerRegion.resolve(regionCode: regionCode, uid: uid).displayName;
   }
 
   /// Executes the full wish import workflow
@@ -242,6 +243,7 @@ class GenshinWishImporter {
       final validatedAuthContext = authContext!;
       if (discoveredUid != null && discoveredUid.isNotEmpty) {
         await database.wishAuthBindingDao.remember(
+          gameId: GameId.genshinImpact,
           fingerprint: _authkeyFingerprint(validatedAuthContext),
           uid: discoveredUid,
           validatedAt: DateTime.now().toUtc(),
@@ -252,18 +254,39 @@ class GenshinWishImporter {
 
       // 3. Resolve Account
       if (discoveredUid != null && discoveredUid.isNotEmpty) {
-        final existing = await accountRepository.getAccountByUid(discoveredUid);
+        final resolvedServer = inferServerFromUid(
+          discoveredUid,
+          regionCode: validatedAuthContext.additionalParams['region'],
+        );
+        final existing = await accountRepository.getAccountByUid(
+          discoveredUid,
+          gameId: GameId.genshinImpact,
+        );
         if (existing != null) {
-          targetAccount = existing;
+          if (existing.server != resolvedServer) {
+            final generatedLabel = 'UID $discoveredUid (${existing.server})';
+            targetAccount = existing.copyWith(
+              server: resolvedServer,
+              label: existing.label == generatedLabel
+                  ? 'UID $discoveredUid ($resolvedServer)'
+                  : existing.label,
+            );
+            await accountRepository.updateAccount(targetAccount);
+          } else {
+            targetAccount = existing;
+          }
         } else {
           final activeBeforeCreation = await accountRepository
               .getActiveAccount();
-          final server = inferServerFromUid(discoveredUid);
           targetAccount = Account(
-            internalId: 'acc_$discoveredUid',
+            gameId: GameId.genshinImpact,
+            internalId: GameAccountKey(
+              gameId: GameId.genshinImpact,
+              uid: discoveredUid,
+            ).internalId,
             uid: discoveredUid,
-            server: server,
-            label: 'UID $discoveredUid ($server)',
+            server: resolvedServer,
+            label: 'UID $discoveredUid ($resolvedServer)',
             createdAt: DateTime.now(),
             lastUsedAt: DateTime.now(),
           );

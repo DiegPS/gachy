@@ -67,7 +67,7 @@ class LogSanitizer {
 
     // 3. Match internal account IDs like "acc_600654321"
     result = result.replaceAllMapped(
-      RegExp(r'(acc_)(\d{6,11})', caseSensitive: false),
+      RegExp(r'(acc_(?:[a-z_]+_)?)(\d{6,11})', caseSensitive: false),
       (m) {
         final prefix = m.group(1)!;
         final uidDigits = m.group(2)!;

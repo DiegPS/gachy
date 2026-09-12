@@ -1,31 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../data/database/database_provider.dart';
-import '../../../data/importers/genshin/local_game_bridge_impl.dart';
 import '../../../data/importers/genshin/log_sanitizer.dart';
 import '../../../domain/models/cancellation_token.dart';
 import '../../../domain/models/game_detection_result.dart';
 import '../../../domain/models/import_progress.dart';
 import '../../../domain/models/import_result.dart';
 import '../../../domain/services/local_game_bridge.dart';
-import '../../accounts/providers/account_provider.dart';
-import '../../wishes/providers/wish_history_provider.dart';
+import '../../games/providers/game_provider.dart';
 import 'import_execution_gate.dart';
 
 final localGameBridgeProvider = Provider<LocalGameBridge>((ref) {
-  final db = ref.watch(appDatabaseProvider);
-  final accountRepo = ref.watch(accountRepositoryProvider);
-  final wishRepo = ref.watch(wishRepositoryProvider);
-
-  if (db != null) {
-    return LocalGameBridgeImpl(
-      accountRepository: accountRepo,
-      wishRepository: wishRepo,
-      database: db,
-    );
-  }
-
-  throw StateError('Database must be initialized before using LocalGameBridge');
+  return ref.watch(activeGameAdapterProvider).localGameBridge;
 });
 
 enum ImportStepStatus { idle, checkingStatus, importing, success, error }

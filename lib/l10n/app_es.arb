@@ -568,6 +568,8 @@
   "serverEurope": "Europa (UID 7xx)",
   "serverAsia": "Asia (UID 8xx)",
   "serverTwHkMo": "TW/HK/MO (UID 9xx)",
+  "serverChinaOfficial": "China continental · Oficial (UID 1xx/2xx)",
+  "serverChinaChannel": "China continental · Canal (UID 5xx)",
   "addNewAccountProfile": "Añadir perfil de cuenta",
   "addAccountFromGenshin": "Agregar una cuenta de Genshin",
   "addAccountFromGenshinSubtitle": "Gachy detecta la UID y el servidor desde la sesión más reciente del historial de deseos",

@@ -71,6 +71,13 @@ class GenshinLogParser {
       r'C:\Genshin Impact\Genshin Impact game\GenshinImpact_Data',
       r'D:\Games\Genshin Impact\Genshin Impact game\GenshinImpact_Data',
       r'C:\Games\Genshin Impact\Genshin Impact game\GenshinImpact_Data',
+      r'C:\Program Files\Genshin Impact\Genshin Impact Game\YuanShen_Data',
+      r'C:\Program Files\miHoYo\原神\YuanShen_Data',
+      r'C:\Program Files\原神\原神 game\YuanShen_Data',
+      r'C:\原神\原神 game\YuanShen_Data',
+      r'D:\原神\原神 game\YuanShen_Data',
+      r'C:\Games\原神\YuanShen_Data',
+      r'D:\Games\原神\YuanShen_Data',
     ];
   }
 

@@ -1209,7 +1209,7 @@ void main() {
 
       // 1. Check import_sessions table specifically
       final sessions = await db.importSessionDao.getSessionsForAccount(
-        'acc_600654321',
+        'acc_genshin_600654321',
       );
       expect(sessions.isNotEmpty, isTrue);
       for (final s in sessions) {

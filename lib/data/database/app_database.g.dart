@@ -18,6 +18,16 @@ class $AccountsTableTable extends AccountsTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _gameIdMeta = const VerificationMeta('gameId');
+  @override
+  late final GeneratedColumn<String> gameId = GeneratedColumn<String>(
+    'game_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('genshin'),
+  );
   static const VerificationMeta _uidMeta = const VerificationMeta('uid');
   @override
   late final GeneratedColumn<String> uid = GeneratedColumn<String>(
@@ -26,7 +36,6 @@ class $AccountsTableTable extends AccountsTable
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
   static const VerificationMeta _serverMeta = const VerificationMeta('server');
   @override
@@ -86,6 +95,7 @@ class $AccountsTableTable extends AccountsTable
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    gameId,
     uid,
     server,
     nickname,
@@ -109,6 +119,12 @@ class $AccountsTableTable extends AccountsTable
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('game_id')) {
+      context.handle(
+        _gameIdMeta,
+        gameId.isAcceptableOrUnknown(data['game_id']!, _gameIdMeta),
+      );
     }
     if (data.containsKey('uid')) {
       context.handle(
@@ -164,12 +180,20 @@ class $AccountsTableTable extends AccountsTable
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {gameId, uid},
+  ];
+  @override
   AccountEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return AccountEntry(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
+      )!,
+      gameId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}game_id'],
       )!,
       uid: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -208,8 +232,11 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   /// Stable internal identifier (primary key)
   final String id;
 
+  /// Stable game namespace. New games add adapters, never account columns.
+  final String gameId;
+
   /// Official HoYoverse UID discovered from an authenticated Wish History.
-  /// A clean Gachy 1.0 database has exactly one profile per UID.
+  /// A UID is unique only inside a game namespace.
   final String uid;
 
   /// Server region code (e.g. 'america', 'europe', 'asia', 'tw_hk_mo')
@@ -228,6 +255,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   final DateTime lastUsedAt;
   const AccountEntry({
     required this.id,
+    required this.gameId,
     required this.uid,
     required this.server,
     this.nickname,
@@ -239,6 +267,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['game_id'] = Variable<String>(gameId);
     map['uid'] = Variable<String>(uid);
     map['server'] = Variable<String>(server);
     if (!nullToAbsent || nickname != null) {
@@ -253,6 +282,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   AccountsTableCompanion toCompanion(bool nullToAbsent) {
     return AccountsTableCompanion(
       id: Value(id),
+      gameId: Value(gameId),
       uid: Value(uid),
       server: Value(server),
       nickname: nickname == null && nullToAbsent
@@ -271,6 +301,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return AccountEntry(
       id: serializer.fromJson<String>(json['id']),
+      gameId: serializer.fromJson<String>(json['gameId']),
       uid: serializer.fromJson<String>(json['uid']),
       server: serializer.fromJson<String>(json['server']),
       nickname: serializer.fromJson<String?>(json['nickname']),
@@ -284,6 +315,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'gameId': serializer.toJson<String>(gameId),
       'uid': serializer.toJson<String>(uid),
       'server': serializer.toJson<String>(server),
       'nickname': serializer.toJson<String?>(nickname),
@@ -295,6 +327,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
 
   AccountEntry copyWith({
     String? id,
+    String? gameId,
     String? uid,
     String? server,
     Value<String?> nickname = const Value.absent(),
@@ -303,6 +336,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
     DateTime? lastUsedAt,
   }) => AccountEntry(
     id: id ?? this.id,
+    gameId: gameId ?? this.gameId,
     uid: uid ?? this.uid,
     server: server ?? this.server,
     nickname: nickname.present ? nickname.value : this.nickname,
@@ -313,6 +347,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   AccountEntry copyWithCompanion(AccountsTableCompanion data) {
     return AccountEntry(
       id: data.id.present ? data.id.value : this.id,
+      gameId: data.gameId.present ? data.gameId.value : this.gameId,
       uid: data.uid.present ? data.uid.value : this.uid,
       server: data.server.present ? data.server.value : this.server,
       nickname: data.nickname.present ? data.nickname.value : this.nickname,
@@ -330,6 +365,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   String toString() {
     return (StringBuffer('AccountEntry(')
           ..write('id: $id, ')
+          ..write('gameId: $gameId, ')
           ..write('uid: $uid, ')
           ..write('server: $server, ')
           ..write('nickname: $nickname, ')
@@ -343,6 +379,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   @override
   int get hashCode => Object.hash(
     id,
+    gameId,
     uid,
     server,
     nickname,
@@ -355,6 +392,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       identical(this, other) ||
       (other is AccountEntry &&
           other.id == this.id &&
+          other.gameId == this.gameId &&
           other.uid == this.uid &&
           other.server == this.server &&
           other.nickname == this.nickname &&
@@ -365,6 +403,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
 
 class AccountsTableCompanion extends UpdateCompanion<AccountEntry> {
   final Value<String> id;
+  final Value<String> gameId;
   final Value<String> uid;
   final Value<String> server;
   final Value<String?> nickname;
@@ -374,6 +413,7 @@ class AccountsTableCompanion extends UpdateCompanion<AccountEntry> {
   final Value<int> rowid;
   const AccountsTableCompanion({
     this.id = const Value.absent(),
+    this.gameId = const Value.absent(),
     this.uid = const Value.absent(),
     this.server = const Value.absent(),
     this.nickname = const Value.absent(),
@@ -384,6 +424,7 @@ class AccountsTableCompanion extends UpdateCompanion<AccountEntry> {
   });
   AccountsTableCompanion.insert({
     required String id,
+    this.gameId = const Value.absent(),
     required String uid,
     this.server = const Value.absent(),
     this.nickname = const Value.absent(),
@@ -397,6 +438,7 @@ class AccountsTableCompanion extends UpdateCompanion<AccountEntry> {
        lastUsedAt = Value(lastUsedAt);
   static Insertable<AccountEntry> custom({
     Expression<String>? id,
+    Expression<String>? gameId,
     Expression<String>? uid,
     Expression<String>? server,
     Expression<String>? nickname,
@@ -407,6 +449,7 @@ class AccountsTableCompanion extends UpdateCompanion<AccountEntry> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (gameId != null) 'game_id': gameId,
       if (uid != null) 'uid': uid,
       if (server != null) 'server': server,
       if (nickname != null) 'nickname': nickname,
@@ -419,6 +462,7 @@ class AccountsTableCompanion extends UpdateCompanion<AccountEntry> {
 
   AccountsTableCompanion copyWith({
     Value<String>? id,
+    Value<String>? gameId,
     Value<String>? uid,
     Value<String>? server,
     Value<String?>? nickname,
@@ -429,6 +473,7 @@ class AccountsTableCompanion extends UpdateCompanion<AccountEntry> {
   }) {
     return AccountsTableCompanion(
       id: id ?? this.id,
+      gameId: gameId ?? this.gameId,
       uid: uid ?? this.uid,
       server: server ?? this.server,
       nickname: nickname ?? this.nickname,
@@ -444,6 +489,9 @@ class AccountsTableCompanion extends UpdateCompanion<AccountEntry> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (gameId.present) {
+      map['game_id'] = Variable<String>(gameId.value);
     }
     if (uid.present) {
       map['uid'] = Variable<String>(uid.value);
@@ -473,6 +521,7 @@ class AccountsTableCompanion extends UpdateCompanion<AccountEntry> {
   String toString() {
     return (StringBuffer('AccountsTableCompanion(')
           ..write('id: $id, ')
+          ..write('gameId: $gameId, ')
           ..write('uid: $uid, ')
           ..write('server: $server, ')
           ..write('nickname: $nickname, ')
@@ -8586,6 +8635,16 @@ class $WishAuthBindingsTableTable extends WishAuthBindingsTable
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $WishAuthBindingsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _gameIdMeta = const VerificationMeta('gameId');
+  @override
+  late final GeneratedColumn<String> gameId = GeneratedColumn<String>(
+    'game_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('genshin'),
+  );
   static const VerificationMeta _authkeyFingerprintMeta =
       const VerificationMeta('authkeyFingerprint');
   @override
@@ -8620,6 +8679,7 @@ class $WishAuthBindingsTableTable extends WishAuthBindingsTable
       );
   @override
   List<GeneratedColumn> get $columns => [
+    gameId,
     authkeyFingerprint,
     uid,
     lastValidatedAt,
@@ -8636,6 +8696,12 @@ class $WishAuthBindingsTableTable extends WishAuthBindingsTable
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('game_id')) {
+      context.handle(
+        _gameIdMeta,
+        gameId.isAcceptableOrUnknown(data['game_id']!, _gameIdMeta),
+      );
+    }
     if (data.containsKey('authkey_fingerprint')) {
       context.handle(
         _authkeyFingerprintMeta,
@@ -8670,11 +8736,15 @@ class $WishAuthBindingsTableTable extends WishAuthBindingsTable
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {authkeyFingerprint};
+  Set<GeneratedColumn> get $primaryKey => {gameId, authkeyFingerprint};
   @override
   WishAuthBindingEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return WishAuthBindingEntry(
+      gameId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}game_id'],
+      )!,
       authkeyFingerprint: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}authkey_fingerprint'],
@@ -8698,10 +8768,12 @@ class $WishAuthBindingsTableTable extends WishAuthBindingsTable
 
 class WishAuthBindingEntry extends DataClass
     implements Insertable<WishAuthBindingEntry> {
+  final String gameId;
   final String authkeyFingerprint;
   final String uid;
   final DateTime lastValidatedAt;
   const WishAuthBindingEntry({
+    required this.gameId,
     required this.authkeyFingerprint,
     required this.uid,
     required this.lastValidatedAt,
@@ -8709,6 +8781,7 @@ class WishAuthBindingEntry extends DataClass
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['game_id'] = Variable<String>(gameId);
     map['authkey_fingerprint'] = Variable<String>(authkeyFingerprint);
     map['uid'] = Variable<String>(uid);
     map['last_validated_at'] = Variable<DateTime>(lastValidatedAt);
@@ -8717,6 +8790,7 @@ class WishAuthBindingEntry extends DataClass
 
   WishAuthBindingsTableCompanion toCompanion(bool nullToAbsent) {
     return WishAuthBindingsTableCompanion(
+      gameId: Value(gameId),
       authkeyFingerprint: Value(authkeyFingerprint),
       uid: Value(uid),
       lastValidatedAt: Value(lastValidatedAt),
@@ -8729,6 +8803,7 @@ class WishAuthBindingEntry extends DataClass
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return WishAuthBindingEntry(
+      gameId: serializer.fromJson<String>(json['gameId']),
       authkeyFingerprint: serializer.fromJson<String>(
         json['authkeyFingerprint'],
       ),
@@ -8740,6 +8815,7 @@ class WishAuthBindingEntry extends DataClass
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'gameId': serializer.toJson<String>(gameId),
       'authkeyFingerprint': serializer.toJson<String>(authkeyFingerprint),
       'uid': serializer.toJson<String>(uid),
       'lastValidatedAt': serializer.toJson<DateTime>(lastValidatedAt),
@@ -8747,16 +8823,19 @@ class WishAuthBindingEntry extends DataClass
   }
 
   WishAuthBindingEntry copyWith({
+    String? gameId,
     String? authkeyFingerprint,
     String? uid,
     DateTime? lastValidatedAt,
   }) => WishAuthBindingEntry(
+    gameId: gameId ?? this.gameId,
     authkeyFingerprint: authkeyFingerprint ?? this.authkeyFingerprint,
     uid: uid ?? this.uid,
     lastValidatedAt: lastValidatedAt ?? this.lastValidatedAt,
   );
   WishAuthBindingEntry copyWithCompanion(WishAuthBindingsTableCompanion data) {
     return WishAuthBindingEntry(
+      gameId: data.gameId.present ? data.gameId.value : this.gameId,
       authkeyFingerprint: data.authkeyFingerprint.present
           ? data.authkeyFingerprint.value
           : this.authkeyFingerprint,
@@ -8770,6 +8849,7 @@ class WishAuthBindingEntry extends DataClass
   @override
   String toString() {
     return (StringBuffer('WishAuthBindingEntry(')
+          ..write('gameId: $gameId, ')
           ..write('authkeyFingerprint: $authkeyFingerprint, ')
           ..write('uid: $uid, ')
           ..write('lastValidatedAt: $lastValidatedAt')
@@ -8778,11 +8858,13 @@ class WishAuthBindingEntry extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(authkeyFingerprint, uid, lastValidatedAt);
+  int get hashCode =>
+      Object.hash(gameId, authkeyFingerprint, uid, lastValidatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is WishAuthBindingEntry &&
+          other.gameId == this.gameId &&
           other.authkeyFingerprint == this.authkeyFingerprint &&
           other.uid == this.uid &&
           other.lastValidatedAt == this.lastValidatedAt);
@@ -8790,17 +8872,20 @@ class WishAuthBindingEntry extends DataClass
 
 class WishAuthBindingsTableCompanion
     extends UpdateCompanion<WishAuthBindingEntry> {
+  final Value<String> gameId;
   final Value<String> authkeyFingerprint;
   final Value<String> uid;
   final Value<DateTime> lastValidatedAt;
   final Value<int> rowid;
   const WishAuthBindingsTableCompanion({
+    this.gameId = const Value.absent(),
     this.authkeyFingerprint = const Value.absent(),
     this.uid = const Value.absent(),
     this.lastValidatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   WishAuthBindingsTableCompanion.insert({
+    this.gameId = const Value.absent(),
     required String authkeyFingerprint,
     required String uid,
     required DateTime lastValidatedAt,
@@ -8809,12 +8894,14 @@ class WishAuthBindingsTableCompanion
        uid = Value(uid),
        lastValidatedAt = Value(lastValidatedAt);
   static Insertable<WishAuthBindingEntry> custom({
+    Expression<String>? gameId,
     Expression<String>? authkeyFingerprint,
     Expression<String>? uid,
     Expression<DateTime>? lastValidatedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (gameId != null) 'game_id': gameId,
       if (authkeyFingerprint != null) 'authkey_fingerprint': authkeyFingerprint,
       if (uid != null) 'uid': uid,
       if (lastValidatedAt != null) 'last_validated_at': lastValidatedAt,
@@ -8823,12 +8910,14 @@ class WishAuthBindingsTableCompanion
   }
 
   WishAuthBindingsTableCompanion copyWith({
+    Value<String>? gameId,
     Value<String>? authkeyFingerprint,
     Value<String>? uid,
     Value<DateTime>? lastValidatedAt,
     Value<int>? rowid,
   }) {
     return WishAuthBindingsTableCompanion(
+      gameId: gameId ?? this.gameId,
       authkeyFingerprint: authkeyFingerprint ?? this.authkeyFingerprint,
       uid: uid ?? this.uid,
       lastValidatedAt: lastValidatedAt ?? this.lastValidatedAt,
@@ -8839,6 +8928,9 @@ class WishAuthBindingsTableCompanion
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (gameId.present) {
+      map['game_id'] = Variable<String>(gameId.value);
+    }
     if (authkeyFingerprint.present) {
       map['authkey_fingerprint'] = Variable<String>(authkeyFingerprint.value);
     }
@@ -8857,6 +8949,7 @@ class WishAuthBindingsTableCompanion
   @override
   String toString() {
     return (StringBuffer('WishAuthBindingsTableCompanion(')
+          ..write('gameId: $gameId, ')
           ..write('authkeyFingerprint: $authkeyFingerprint, ')
           ..write('uid: $uid, ')
           ..write('lastValidatedAt: $lastValidatedAt, ')
@@ -8993,6 +9086,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 typedef $$AccountsTableTableCreateCompanionBuilder =
     AccountsTableCompanion Function({
       required String id,
+      Value<String> gameId,
       required String uid,
       Value<String> server,
       Value<String?> nickname,
@@ -9004,6 +9098,7 @@ typedef $$AccountsTableTableCreateCompanionBuilder =
 typedef $$AccountsTableTableUpdateCompanionBuilder =
     AccountsTableCompanion Function({
       Value<String> id,
+      Value<String> gameId,
       Value<String> uid,
       Value<String> server,
       Value<String?> nickname,
@@ -9089,6 +9184,11 @@ class $$AccountsTableTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get gameId => $composableBuilder(
+    column: $table.gameId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9190,6 +9290,11 @@ class $$AccountsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get gameId => $composableBuilder(
+    column: $table.gameId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get uid => $composableBuilder(
     column: $table.uid,
     builder: (column) => ColumnOrderings(column),
@@ -9232,6 +9337,9 @@ class $$AccountsTableTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get gameId =>
+      $composableBuilder(column: $table.gameId, builder: (column) => column);
 
   GeneratedColumn<String> get uid =>
       $composableBuilder(column: $table.uid, builder: (column) => column);
@@ -9341,6 +9449,7 @@ class $$AccountsTableTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> gameId = const Value.absent(),
                 Value<String> uid = const Value.absent(),
                 Value<String> server = const Value.absent(),
                 Value<String?> nickname = const Value.absent(),
@@ -9350,6 +9459,7 @@ class $$AccountsTableTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => AccountsTableCompanion(
                 id: id,
+                gameId: gameId,
                 uid: uid,
                 server: server,
                 nickname: nickname,
@@ -9361,6 +9471,7 @@ class $$AccountsTableTableTableManager
           createCompanionCallback:
               ({
                 required String id,
+                Value<String> gameId = const Value.absent(),
                 required String uid,
                 Value<String> server = const Value.absent(),
                 Value<String?> nickname = const Value.absent(),
@@ -9370,6 +9481,7 @@ class $$AccountsTableTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => AccountsTableCompanion.insert(
                 id: id,
+                gameId: gameId,
                 uid: uid,
                 server: server,
                 nickname: nickname,
@@ -13174,17 +13286,19 @@ class $$WishSyncCheckpointsTableTableTableManager
                     >
                   >(state) {
                     if (accountId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.accountId,
-                        referencedTable:
-                            $$WishSyncCheckpointsTableTableReferences
-                                ._accountIdTable(db),
-                        referencedColumn:
-                            $$WishSyncCheckpointsTableTableReferences
-                                ._accountIdTable(db)
-                                .id,
-                      ) as T;
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.accountId,
+                                referencedTable:
+                                    $$WishSyncCheckpointsTableTableReferences
+                                        ._accountIdTable(db),
+                                referencedColumn:
+                                    $$WishSyncCheckpointsTableTableReferences
+                                        ._accountIdTable(db)
+                                        .id,
+                              )
+                              as T;
                     }
 
                     return state;
@@ -13541,15 +13655,19 @@ class $$WishSyncManifestTableTableTableManager
                     >
                   >(state) {
                     if (accountId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.accountId,
-                        referencedTable: $$WishSyncManifestTableTableReferences
-                            ._accountIdTable(db),
-                        referencedColumn: $$WishSyncManifestTableTableReferences
-                            ._accountIdTable(db)
-                            .id,
-                      ) as T;
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.accountId,
+                                referencedTable:
+                                    $$WishSyncManifestTableTableReferences
+                                        ._accountIdTable(db),
+                                referencedColumn:
+                                    $$WishSyncManifestTableTableReferences
+                                        ._accountIdTable(db)
+                                        .id,
+                              )
+                              as T;
                     }
 
                     return state;
@@ -13579,6 +13697,7 @@ typedef $$WishSyncManifestTableTableProcessedTableManager =
     >;
 typedef $$WishAuthBindingsTableTableCreateCompanionBuilder =
     WishAuthBindingsTableCompanion Function({
+      Value<String> gameId,
       required String authkeyFingerprint,
       required String uid,
       required DateTime lastValidatedAt,
@@ -13586,6 +13705,7 @@ typedef $$WishAuthBindingsTableTableCreateCompanionBuilder =
     });
 typedef $$WishAuthBindingsTableTableUpdateCompanionBuilder =
     WishAuthBindingsTableCompanion Function({
+      Value<String> gameId,
       Value<String> authkeyFingerprint,
       Value<String> uid,
       Value<DateTime> lastValidatedAt,
@@ -13601,6 +13721,11 @@ class $$WishAuthBindingsTableTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get gameId => $composableBuilder(
+    column: $table.gameId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get authkeyFingerprint => $composableBuilder(
     column: $table.authkeyFingerprint,
     builder: (column) => ColumnFilters(column),
@@ -13626,6 +13751,11 @@ class $$WishAuthBindingsTableTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get gameId => $composableBuilder(
+    column: $table.gameId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get authkeyFingerprint => $composableBuilder(
     column: $table.authkeyFingerprint,
     builder: (column) => ColumnOrderings(column),
@@ -13651,6 +13781,9 @@ class $$WishAuthBindingsTableTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get gameId =>
+      $composableBuilder(column: $table.gameId, builder: (column) => column);
+
   GeneratedColumn<String> get authkeyFingerprint => $composableBuilder(
     column: $table.authkeyFingerprint,
     builder: (column) => column,
@@ -13711,11 +13844,13 @@ class $$WishAuthBindingsTableTableTableManager
               ),
           updateCompanionCallback:
               ({
+                Value<String> gameId = const Value.absent(),
                 Value<String> authkeyFingerprint = const Value.absent(),
                 Value<String> uid = const Value.absent(),
                 Value<DateTime> lastValidatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WishAuthBindingsTableCompanion(
+                gameId: gameId,
                 authkeyFingerprint: authkeyFingerprint,
                 uid: uid,
                 lastValidatedAt: lastValidatedAt,
@@ -13723,11 +13858,13 @@ class $$WishAuthBindingsTableTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<String> gameId = const Value.absent(),
                 required String authkeyFingerprint,
                 required String uid,
                 required DateTime lastValidatedAt,
                 Value<int> rowid = const Value.absent(),
               }) => WishAuthBindingsTableCompanion.insert(
+                gameId: gameId,
                 authkeyFingerprint: authkeyFingerprint,
                 uid: uid,
                 lastValidatedAt: lastValidatedAt,

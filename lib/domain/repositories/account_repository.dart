@@ -1,3 +1,4 @@
+import '../games/game_id.dart';
 import '../models/account.dart';
 
 abstract interface class AccountRepository {
@@ -19,5 +20,8 @@ abstract interface class AccountRepository {
 
   Future<void> deleteAccount(String internalId);
 
-  Future<Account?> getAccountByUid(String uid);
+  Future<Account?> getAccountByUid(
+    String uid, {
+    GameId gameId = GameId.genshinImpact,
+  });
 }

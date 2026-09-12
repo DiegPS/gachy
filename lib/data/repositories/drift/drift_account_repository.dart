@@ -1,3 +1,4 @@
+import '../../../domain/games/game_id.dart';
 import '../../../domain/models/account.dart';
 import '../../../domain/repositories/account_repository.dart';
 import '../../database/app_database.dart';
@@ -59,8 +60,11 @@ class DriftAccountRepository implements AccountRepository {
   }
 
   @override
-  Future<Account?> getAccountByUid(String uid) async {
-    final entry = await _db.accountDao.getAccountByUid(uid);
+  Future<Account?> getAccountByUid(
+    String uid, {
+    GameId gameId = GameId.genshinImpact,
+  }) async {
+    final entry = await _db.accountDao.getAccountByUid(uid, gameId: gameId);
     return entry?.toDomain();
   }
 }

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../domain/models/account.dart';
+import '../../../domain/games/game_id.dart';
 import '../../../domain/models/app_settings.dart';
 import '../../../domain/models/backup_record.dart';
 import '../../../domain/models/banner_type.dart';
@@ -13,6 +14,10 @@ import '../app_database.dart';
 /// Explicit, stable enum serializers and deserializers (never using enum.index)
 class DbEnumCodec {
   DbEnumCodec._();
+
+  static String gameIdToString(GameId gameId) => gameId.storageKey;
+
+  static GameId gameIdFromString(String raw) => GameId.fromStorage(raw);
 
   static String bannerTypeToString(BannerType type) {
     switch (type) {
@@ -310,6 +315,7 @@ class DbEnumCodec {
 /// Conversion extensions bridging generated Drift row types and domain models
 extension AccountMapper on AccountEntry {
   Account toDomain() => Account(
+    gameId: DbEnumCodec.gameIdFromString(gameId),
     internalId: id,
     uid: uid,
     server: server,
@@ -323,6 +329,7 @@ extension AccountMapper on AccountEntry {
 extension AccountDomainMapper on Account {
   AccountsTableCompanion toCompanion() => AccountsTableCompanion(
     id: Value(internalId),
+    gameId: Value(DbEnumCodec.gameIdToString(gameId)),
     uid: Value(uid),
     server: Value(server),
     nickname: Value(nickname),

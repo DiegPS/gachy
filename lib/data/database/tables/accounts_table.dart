@@ -8,9 +8,12 @@ class AccountsTable extends Table {
   /// Stable internal identifier (primary key)
   TextColumn get id => text()();
 
+  /// Stable game namespace. New games add adapters, never account columns.
+  TextColumn get gameId => text().withDefault(const Constant('genshin'))();
+
   /// Official HoYoverse UID discovered from an authenticated Wish History.
-  /// A clean Gachy 1.0 database has exactly one profile per UID.
-  TextColumn get uid => text().unique()();
+  /// A UID is unique only inside a game namespace.
+  TextColumn get uid => text()();
 
   /// Server region code (e.g. 'america', 'europe', 'asia', 'tw_hk_mo')
   TextColumn get server => text().withDefault(const Constant('america'))();
@@ -30,4 +33,9 @@ class AccountsTable extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {gameId, uid},
+  ];
 }

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../../domain/games/game_id.dart';
 import '../app_database.dart';
 import '../tables/accounts_table.dart';
 import '../tables/settings_table.dart';
@@ -18,9 +19,15 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
   Future<AccountEntry?> getAccountById(String id) =>
       (select(accountsTable)..where((t) => t.id.equals(id))).getSingleOrNull();
 
-  Future<AccountEntry?> getAccountByUid(String uid) => (select(
-    accountsTable,
-  )..where((t) => t.uid.equals(uid.trim()))).getSingleOrNull();
+  Future<AccountEntry?> getAccountByUid(
+    String uid, {
+    GameId gameId = GameId.genshinImpact,
+  }) =>
+      (select(accountsTable)..where(
+            (t) =>
+                t.gameId.equals(gameId.storageKey) & t.uid.equals(uid.trim()),
+          ))
+          .getSingleOrNull();
 
   Future<AccountEntry?> getActiveAccount() async {
     final settings = await (select(
