@@ -6,6 +6,7 @@ import '../../../domain/repositories/wish_repository.dart';
 import '../../../data/repositories/drift/drift_wish_repository.dart';
 import '../../../data/database/database_provider.dart';
 import '../../accounts/providers/account_provider.dart';
+import '../../../domain/games/hoyo_game_profile.dart';
 
 final wishRepositoryProvider = Provider<WishRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);
@@ -143,7 +144,11 @@ class WishHistoryNotifier extends Notifier<WishHistoryState> {
 
     return WishHistoryState(
       wishes: const [],
-      filters: const WishFilterState(),
+      filters: WishFilterState(
+        selectedBanner: HoyoGameProfile.forGame(
+          activeAccount?.gameId ?? HoyoGameProfile.genshin.gameId,
+        ).primaryBannerType,
+      ),
       isLoading: true,
     );
   }
@@ -378,7 +383,8 @@ class WishHistoryNotifier extends Notifier<WishHistoryState> {
   ) async {
     assert(
       acquisitionContext == AcquisitionContext.guaranteed ||
-          acquisitionContext == AcquisitionContext.nonGuaranteedFeatured,
+          acquisitionContext == AcquisitionContext.nonGuaranteedFeatured ||
+          acquisitionContext == AcquisitionContext.offBannerLoss,
     );
     await _repository.updateWish(
       wish.copyWith(acquisitionContext: acquisitionContext),

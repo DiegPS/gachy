@@ -4,34 +4,46 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../ui/components/app_badge.dart';
 import '../../../ui/components/app_dialog.dart';
 import '../../../ui/tokens/app_tokens.dart';
+import '../../../domain/games/game_id.dart';
+import '../../../domain/games/hoyo_game_profile.dart';
 
 enum ImportSource { genshinClient, uigfFile, fullArchive }
 
 class ImportSourceDialog extends StatelessWidget {
-  const ImportSourceDialog({super.key});
+  const ImportSourceDialog({super.key, this.gameId = GameId.genshinImpact});
 
-  static Future<ImportSource?> show(BuildContext context) {
+  final GameId gameId;
+
+  static Future<ImportSource?> show(
+    BuildContext context, {
+    GameId gameId = GameId.genshinImpact,
+  }) {
     final l10n = AppLocalizations.of(context);
     return AppDialog.show<ImportSource>(
       context: context,
       title: l10n.importData,
       subtitle: l10n.chooseImportSource,
       maxWidth: 620,
-      content: const ImportSourceDialog(),
+      content: ImportSourceDialog(gameId: gameId),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final game = HoyoGameProfile.forGame(gameId);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _ImportSourceTile(
           icon: Icons.auto_awesome,
-          title: l10n.syncFromGenshin,
-          description: l10n.syncFromGenshinDescription,
+          title: gameId == GameId.genshinImpact
+              ? l10n.syncFromGenshin
+              : l10n.syncFromGame(game.displayName),
+          description: gameId == GameId.genshinImpact
+              ? l10n.syncFromGenshinDescription
+              : l10n.syncFromGameDescription(game.historyName),
           badge: l10n.recommended,
           isPrimary: true,
           onTap: () => Navigator.of(context).pop(ImportSource.genshinClient),

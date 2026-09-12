@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../../../domain/games/hoyo_game_profile.dart';
 import '../../../domain/models/cancellation_token.dart';
 import '../../../domain/models/game_detection_result.dart';
 import '../../../domain/models/import_progress.dart';
@@ -12,7 +13,7 @@ import '../../../domain/services/local_game_bridge.dart';
 import '../../../platform/windows/process/process_detector.dart';
 import '../../database/app_database.dart';
 import '../../repositories/drift/drift_backup_repository.dart';
-import 'genshin_log_parser.dart';
+import '../hoyo/hoyo_log_parser.dart';
 import 'web_cache_locator.dart';
 import 'wish_url_extractor.dart';
 
@@ -22,6 +23,7 @@ class LocalGameBridgeImpl implements LocalGameBridge {
   final AppDatabase database;
   final BackupRepository? backupRepository;
   final GenshinWishImporter? customImporter;
+  final HoyoGameProfile profile;
 
   LocalGameBridgeImpl({
     required this.accountRepository,
@@ -29,12 +31,15 @@ class LocalGameBridgeImpl implements LocalGameBridge {
     required this.database,
     this.backupRepository,
     this.customImporter,
+    this.profile = HoyoGameProfile.genshin,
   });
 
   @override
   Future<GameDetectionResult> checkGameStatus() async {
-    final processStatus = ProcessDetector.checkGameRunning();
-    final installInfo = await GenshinLogParser.locateAndParse();
+    final processStatus = ProcessDetector.checkGameRunning(
+      processNames: profile.processNames,
+    );
+    final installInfo = await HoyoLogParser.locateAndParse(profile);
 
     if (installInfo == null) {
       return GameDetectionResult(
@@ -55,6 +60,8 @@ class LocalGameBridgeImpl implements LocalGameBridge {
     try {
       cachePath = await WebCacheLocator.locateData2File(
         installInfo.gameDataDir,
+        gameName: profile.displayName,
+        historyName: profile.historyName,
       );
       final cacheFile = File(cachePath);
       if (await cacheFile.exists()) {
@@ -65,6 +72,7 @@ class LocalGameBridgeImpl implements LocalGameBridge {
         try {
           final authContext = await WishUrlExtractor.extractFromCacheFile(
             cachePath,
+            profile: profile,
           );
           isWishHistoryAvailable = authContext.authkey.isNotEmpty;
         } catch (_) {
@@ -98,7 +106,10 @@ class LocalGameBridgeImpl implements LocalGameBridge {
     CancellationToken? cancellationToken,
     LocalImportIntent intent = LocalImportIntent.synchronizeSelectedAccount,
   }) async {
-    final preferredAccount = await accountRepository.getActiveAccount();
+    final activeAccount = await accountRepository.getActiveAccount();
+    final preferredAccount = activeAccount?.gameId == profile.gameId
+        ? activeAccount
+        : null;
     final importer =
         customImporter ??
         GenshinWishImporter(
@@ -106,6 +117,7 @@ class LocalGameBridgeImpl implements LocalGameBridge {
           wishRepository: wishRepository,
           database: database,
           backupRepository: backupRepository ?? DriftBackupRepository(database),
+          profile: profile,
         );
 
     return importer.execute(

@@ -2,23 +2,23 @@
 
 Fecha: 2026-09-12
 
-Actualización: el soporte regional de Genshin para China continental
-(`cn_gf01`/`cn_qd01`, UID y UTC+8) y los fallbacks comunes de YuanShen se
-corrigieron después de esta auditoría. Esto mejora el adaptador actual de
-Genshin, pero no cambia el diagnóstico multi-juego del documento.
+Actualización de implementación (2026-09-12): las Fases A-C descritas en esta
+auditoría ya se implementaron para historial, importación local, persistencia,
+pity básico y transferencia UIGF 4.2 de Genshin Impact, Honkai: Star Rail y
+Zenless Zone Zero. El planner, los recursos y los catálogos de objetos siguen
+habilitados únicamente para Genshin; no se aplican silenciosamente a otros
+juegos.
 
 ## Estado implementado de la Fase A
 
-La frontera multi-juego ya está incorporada sin habilitar prematuramente otros
-juegos:
+La frontera multi-juego ya está incorporada y los tres juegos están habilitados:
 
 - `GameId` y `GameAccountKey` hacen que la identidad persistente sea
   `(game_id, uid)` y generan IDs internos con namespace.
-- `GameAdapterRegistry` registra únicamente `GenshinGameAdapter`; Star Rail y
-  Zenless existen sólo como IDs reservados. Intentar seleccionarlos falla de
-  forma explícita hasta que exista su adaptador real.
+- `GameAdapterRegistry` registra `GenshinGameAdapter` y adaptadores HoYoverse
+  configurados independientemente para Star Rail y Zenless.
 - `GameDescriptor` encapsula vocabulario, capacidades, pools, recursos y
-  formatos de intercambio propios de Genshin.
+  formatos de intercambio por juego.
 - `PullRecord` proporciona el contrato neutral de historial sin forzar que los
   demás juegos llamen "wish" a sus tiradas.
 - El flujo de importación obtiene su implementación desde el adaptador activo,
@@ -28,11 +28,12 @@ juegos:
   `(game_id, authkey_fingerprint)`.
 
 No hay migraciones, aliases de esquema ni lectura de bases del producto viejo.
-Tampoco hay detección, endpoints, pools ni reglas inventadas para Star Rail o
-Zenless. Agregar uno de esos juegos requiere registrar un adaptador completo y
-sus pruebas, no modificar el núcleo de identidad.
+La base v1 nace con `game_id`; los IDs de cuenta y tirada están namespaced. HSR
+modela por separado sus seis historiales, incluidos los códigos 21/22 de
+colaboración cuyo pity no se mezcla con 11/12. ZZZ normaliza el `rank_type` de
+API/UIGF (2/3/4) al dominio común (3/4/5) y lo revierte al exportar.
 
-## Veredicto
+## Veredicto original (histórico)
 
 La implementación actual es sólida para Genshin Impact, pero no es todavía una
 arquitectura multi-juego. La extracción local ya está dividida en piezas útiles,

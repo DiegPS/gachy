@@ -109,9 +109,11 @@ class AppBadge extends StatelessWidget {
     if (featuredStatus == FeaturedStatus.featured &&
         acquisitionContext == AcquisitionContext.unknown) {
       return AppBadge(
-        label: l10n.featuredItem,
-        variant: AppBadgeVariant.gold,
-        icon: isDetailedMode ? const Icon(Icons.auto_awesome, size: 12) : null,
+        label: isWeapon
+            ? l10n.confirmSeventyFiveTwentyFiveOutcome
+            : l10n.confirmFiftyFiftyOutcome,
+        variant: AppBadgeVariant.success,
+        icon: const Icon(Icons.help_outline, size: 12),
         tooltip: isWeapon
             ? l10n.featuredUnknownWeaponAcquisitionTooltip
             : l10n.featuredUnknownAcquisitionTooltip,
@@ -126,7 +128,7 @@ class AppBadge extends StatelessWidget {
             label: isWeapon
                 ? l10n.wonSeventyFiveTwentyFive
                 : l10n.wonFiftyFifty,
-            variant: AppBadgeVariant.success,
+            variant: AppBadgeVariant.gold,
           );
         case WishResult.guaranteed:
           return AppBadge(

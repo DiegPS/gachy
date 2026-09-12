@@ -16,6 +16,10 @@ class WishesTable extends Table {
   /// Internal unique ID for the wish record
   TextColumn get id => text()();
 
+  /// Explicit game namespace. Duplicated from the owning account deliberately
+  /// so exports and integrity checks never infer a pull's protocol.
+  TextColumn get gameId => text().withDefault(const Constant('genshin'))();
+
   /// Reference to owning account with cascade delete
   TextColumn get accountId => text().customConstraint(
     'NOT NULL REFERENCES accounts(id) ON DELETE CASCADE',

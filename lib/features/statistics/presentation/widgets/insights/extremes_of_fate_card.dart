@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../domain/models/wish.dart';
+import '../../../../../domain/games/game_id.dart';
 import '../../../../../ui/tokens/app_tokens.dart';
 import '../../../../../ui/components/app_bento_row.dart';
 import '../../../../../ui/components/app_card.dart';
@@ -88,6 +89,7 @@ class ExtremesOfFateCard extends ConsumerWidget {
                   dateFormat: dateFormat,
                   server: account?.server,
                   uid: account?.uid,
+                  gameId: account?.gameId,
                 );
 
                 final resistanceCard = _DuelItemCard(
@@ -100,6 +102,7 @@ class ExtremesOfFateCard extends ConsumerWidget {
                   dateFormat: dateFormat,
                   server: account?.server,
                   uid: account?.uid,
+                  gameId: account?.gameId,
                 );
 
                 if (isWide) {
@@ -136,6 +139,7 @@ class _DuelItemCard extends StatelessWidget {
   final AppDateTimeFormatter dateFormat;
   final String? server;
   final String? uid;
+  final GameId? gameId;
 
   const _DuelItemCard({
     required this.title,
@@ -147,6 +151,7 @@ class _DuelItemCard extends StatelessWidget {
     required this.dateFormat,
     this.server,
     this.uid,
+    this.gameId,
   });
 
   @override
@@ -159,6 +164,7 @@ class _DuelItemCard extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: AppSplashBackdrop(
+        gameId: gameId ?? GameId.genshinImpact,
         key: ValueKey('extreme-artwork-${item.itemName}'),
         itemName: item.itemName,
         itemType: WishItemType.character,

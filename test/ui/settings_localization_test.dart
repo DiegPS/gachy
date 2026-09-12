@@ -53,7 +53,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'Aplicación complementaria no oficial de Genshin Impact. '
+        'Aplicación complementaria no oficial de Genshin Impact, '
+        'Honkai: Star Rail y Zenless Zone Zero. '
         'No está afiliada ni respaldada por HoYoverse.',
       ),
       findsOneWidget,

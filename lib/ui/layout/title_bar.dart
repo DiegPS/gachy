@@ -396,8 +396,9 @@ class _AccountSelectorPillState extends State<_AccountSelectorPill> {
               ),
               const SizedBox(width: AppSpacing.spacing6),
               Text(
-                widget.account?.displayName ??
-                    AppLocalizations.of(context).selectAccount,
+                widget.account == null
+                    ? AppLocalizations.of(context).selectAccount
+                    : '${widget.account!.gameId.displayName} · ${widget.account!.displayName}',
                 style: AppTypography.labelSmall.copyWith(
                   color: context.appColors.textPrimary,
                   fontWeight: FontWeight.w600,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gachy/domain/models/banner_type.dart';
 import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/domain/games/game_id.dart';
 import 'package:gachy/features/wishes/presentation/widgets/five_star_detail_dialog.dart';
 import 'package:gachy/l10n/generated/app_localizations.dart';
 
@@ -145,7 +146,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Featured'), findsOneWidget);
+      expect(find.text('Won the 75/25?'), findsOneWidget);
       expect(find.text('75/25 (reset)'), findsOneWidget);
       expect(find.text('Unknown'), findsNothing);
       expect(find.text('Guaranteed (next 5★ is featured)'), findsNothing);
@@ -164,4 +165,51 @@ void main() {
       expect(find.text('Won 75/25 ✓'), findsOneWidget);
     },
   );
+
+  testWidgets('cross-game unknown five-star asks for a truthful outcome', (
+    tester,
+  ) async {
+    final answers = <AcquisitionContext>[];
+    final time = DateTime.utc(2026, 9, 1);
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: FiveStarDetailDialog(
+                wish: Wish(
+                  gameId: GameId.zenlessZoneZero,
+                  id: 'zzz-first-s-rank',
+                  accountId: 'zzz-account',
+                  time: time,
+                  itemName: 'Test Agent',
+                  itemType: WishItemType.character,
+                  rarity: 5,
+                  gachaType: '2',
+                  bannerType: BannerType.zzzExclusive,
+                  source: WishSource.automatic,
+                  pity: 42,
+                  createdAt: time,
+                ),
+                onAcquisitionContextChanged: (answer) async {
+                  answers.add(answer);
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('acquisition-confirmation-card')), findsOne);
+    expect(find.text('What happened when you obtained Test Agent?'), findsOne);
+    expect(find.byKey(const Key('confirm-acquisition-loss-button')), findsOne);
+
+    await tester.tap(find.byKey(const Key('confirm-acquisition-loss-button')));
+    await tester.pump();
+    expect(answers, [AcquisitionContext.offBannerLoss]);
+    expect(find.text('Lost 50/50 ✓'), findsOne);
+  });
 }

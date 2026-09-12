@@ -77,8 +77,13 @@ class _FiveStarDetailDialogState extends State<FiveStarDetailDialog> {
     super.initState();
     _radianceResolution = wish.radianceResolution;
     _acquisitionContext = wish.acquisitionContext;
+    final isCrossGameEvent =
+        !wish.bannerType.isGenshin &&
+        (wish.bannerType.isLimitedPrimary || wish.bannerType.isEquipmentEvent);
     _isAcquisitionReview =
-        wish.featuredStatus == FeaturedStatus.featured &&
+        (wish.featuredStatus == FeaturedStatus.featured ||
+            (isCrossGameEvent &&
+                wish.featuredStatus == FeaturedStatus.unknown)) &&
         wish.acquisitionContext == AcquisitionContext.unknown;
   }
 
@@ -114,7 +119,7 @@ class _FiveStarDetailDialogState extends State<FiveStarDetailDialog> {
     final dateFormat = AppDateTimeFormatter.of(context);
     final nextGuaranteeLabel = switch (wish.featuredStatus) {
       FeaturedStatus.featured =>
-        wish.bannerType == BannerType.weaponEvent
+        wish.bannerType.isEquipmentEvent
             ? l10n.seventyFiveTwentyFiveReset
             : l10n.fiftyFiftyReset,
       FeaturedStatus.offBanner => l10n.nextFiveStarGuaranteed,
@@ -130,6 +135,7 @@ class _FiveStarDetailDialogState extends State<FiveStarDetailDialog> {
       children: [
         // Top banner showcase card with Splash Art backdrop
         AppSplashBackdrop(
+          gameId: wish.gameId,
           canonicalItemId: canonicalId,
           itemName: wish.itemName,
           itemType: wish.itemType,
@@ -149,6 +155,7 @@ class _FiveStarDetailDialogState extends State<FiveStarDetailDialog> {
             child: Row(
               children: [
                 AppItemAvatar(
+                  gameId: wish.gameId,
                   canonicalItemId: canonicalId,
                   itemName: wish.itemName,
                   rarity: 5,
@@ -219,11 +226,14 @@ class _FiveStarDetailDialogState extends State<FiveStarDetailDialog> {
             acquisitionContext: _acquisitionContext,
             isSaving: _isSavingAcquisition,
             enabled: widget.onAcquisitionContextChanged != null,
+            classifyUnknownItem: wish.featuredStatus == FeaturedStatus.unknown,
             onWon: () => _setAcquisitionContext(
               AcquisitionContext.nonGuaranteedFeatured,
             ),
             onGuaranteed: () =>
                 _setAcquisitionContext(AcquisitionContext.guaranteed),
+            onLost: () =>
+                _setAcquisitionContext(AcquisitionContext.offBannerLoss),
           ),
         ],
         if (_showsRadianceConfirmation) ...[
@@ -292,6 +302,7 @@ class _FiveStarDetailDialogState extends State<FiveStarDetailDialog> {
         BannerType.standard => l10n.standardWish,
         BannerType.chronicled => l10n.chronicledBannerShort,
         BannerType.beginner => l10n.beginnerWish,
+        _ => type.displayName,
       };
 
   String _localizedSource(AppLocalizations l10n, WishSource source) =>
@@ -312,6 +323,8 @@ class _AcquisitionConfirmationCard extends StatelessWidget {
   final bool enabled;
   final VoidCallback onWon;
   final VoidCallback onGuaranteed;
+  final VoidCallback onLost;
+  final bool classifyUnknownItem;
 
   const _AcquisitionConfirmationCard({
     required this.itemName,
@@ -321,14 +334,17 @@ class _AcquisitionConfirmationCard extends StatelessWidget {
     required this.enabled,
     required this.onWon,
     required this.onGuaranteed,
+    required this.onLost,
+    required this.classifyUnknownItem,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final ratio = bannerType == BannerType.weaponEvent ? '75/25' : '50/50';
+    final ratio = bannerType.isEquipmentEvent ? '75/25' : '50/50';
     final won = acquisitionContext == AcquisitionContext.nonGuaranteedFeatured;
     final guaranteed = acquisitionContext == AcquisitionContext.guaranteed;
+    final lost = acquisitionContext == AcquisitionContext.offBannerLoss;
 
     return Semantics(
       container: true,
@@ -337,11 +353,9 @@ class _AcquisitionConfirmationCard extends StatelessWidget {
         key: const Key('acquisition-confirmation-card'),
         padding: const EdgeInsets.all(AppSpacing.spacing12),
         decoration: BoxDecoration(
-          color: context.appColors.goldAccentGlow,
+          color: context.appColors.successBg,
           borderRadius: AppRadius.border8,
-          border: Border.all(
-            color: context.appColors.goldAccent.withOpacity(0.6),
-          ),
+          border: Border.all(color: context.appColors.success.withOpacity(0.5)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -351,12 +365,14 @@ class _AcquisitionConfirmationCard extends StatelessWidget {
                 Icon(
                   Icons.help_outline,
                   size: 18,
-                  color: context.appColors.goldAccentLight,
+                  color: context.appColors.success,
                 ),
                 const SizedBox(width: AppSpacing.spacing8),
                 Expanded(
                   child: Text(
-                    l10n.acquisitionQuestion(itemName),
+                    classifyUnknownItem
+                        ? l10n.crossGameOutcomeQuestion(itemName)
+                        : l10n.acquisitionQuestion(itemName),
                     style: AppTypography.labelLarge.copyWith(
                       color: context.appColors.textPrimary,
                       fontWeight: FontWeight.w700,
@@ -367,7 +383,9 @@ class _AcquisitionConfirmationCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.spacing4),
             Text(
-              l10n.acquisitionEvidenceExplanation,
+              classifyUnknownItem
+                  ? l10n.crossGameOutcomeExplanation
+                  : l10n.acquisitionEvidenceExplanation,
               style: AppTypography.bodySmall.copyWith(
                 color: context.appColors.textSecondary,
               ),
@@ -402,6 +420,19 @@ class _AcquisitionConfirmationCard extends StatelessWidget {
                   isLoading: isSaving && !won,
                   onPressed: enabled && !isSaving ? onGuaranteed : null,
                 ),
+                if (classifyUnknownItem)
+                  AppButton(
+                    key: const Key('confirm-acquisition-loss-button'),
+                    label: lost
+                        ? l10n.acquisitionLostChecked(ratio)
+                        : l10n.acquisitionLost(ratio),
+                    size: AppButtonSize.compact,
+                    variant: lost
+                        ? AppButtonVariant.secondary
+                        : AppButtonVariant.ghost,
+                    isLoading: isSaving && lost,
+                    onPressed: enabled && !isSaving ? onLost : null,
+                  ),
               ],
             ),
           ],

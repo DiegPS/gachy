@@ -143,6 +143,7 @@ class _TimelineItemCardState extends State<_TimelineItemCard> {
       BannerType.standard => l10n.standardWish,
       BannerType.chronicled => l10n.chronicledBannerShort,
       BannerType.beginner => l10n.beginnerWish,
+      _ => widget.wish.bannerType.displayName,
     };
     final outcome =
         widget.wish.featuredStatus == FeaturedStatus.featured &&
@@ -150,11 +151,11 @@ class _TimelineItemCardState extends State<_TimelineItemCard> {
         ? l10n.featuredItem
         : switch (widget.wish.result) {
             WishResult.featured =>
-              widget.wish.bannerType == BannerType.weaponEvent
+              widget.wish.bannerType.isEquipmentEvent
                   ? l10n.wonSeventyFiveTwentyFive
                   : l10n.wonFiftyFifty,
             WishResult.offBanner =>
-              widget.wish.bannerType == BannerType.weaponEvent
+              widget.wish.bannerType.isEquipmentEvent
                   ? l10n.lostSeventyFiveTwentyFive
                   : l10n.lostFiftyFifty,
             WishResult.guaranteed => l10n.guaranteed,
@@ -195,6 +196,7 @@ class _TimelineItemCardState extends State<_TimelineItemCard> {
             ),
             clipBehavior: Clip.antiAlias,
             child: AppSplashBackdrop(
+              gameId: widget.wish.gameId,
               canonicalItemId:
                   widget.wish.resolvedIdentity?.canonicalItemId ??
                   widget.wish.itemId,

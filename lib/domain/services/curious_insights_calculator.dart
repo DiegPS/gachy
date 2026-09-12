@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../models/wish.dart';
-import '../models/banner_type.dart';
 import '../models/curious_insights.dart';
 
 class CuriousInsightsCalculator {
@@ -29,9 +28,7 @@ class CuriousInsightsCalculator {
     final offBannerFiveStars = fiveStars
         .where(
           (w) =>
-              (w.bannerType == BannerType.characterEvent ||
-                  w.gachaType == '301' ||
-                  w.gachaType == '400') &&
+              w.bannerType.isLimitedPrimary &&
               w.itemType == WishItemType.character &&
               (w.acquisitionContext == AcquisitionContext.offBannerLoss ||
                   (w.acquisitionContext == AcquisitionContext.unknown &&
@@ -181,8 +178,7 @@ class CuriousInsightsCalculator {
 
     for (final w in fiveStars) {
       // Early pull threshold: weapon soft pity starts at 63; character & standard at 74
-      final isWeaponBanner =
-          w.bannerType == BannerType.weaponEvent || w.gachaType == '302';
+      final isWeaponBanner = w.bannerType.isEquipmentEvent;
       final isEarly = isWeaponBanner
           ? (w.pity > 0 && w.pity < 63)
           : (w.pity > 0 && w.pity < 74);
@@ -191,10 +187,7 @@ class CuriousInsightsCalculator {
       }
 
       // Check 50/50 streaks on character banner
-      final isCharBanner =
-          w.bannerType == BannerType.characterEvent ||
-          w.gachaType == '301' ||
-          w.gachaType == '400';
+      final isCharBanner = w.bannerType.isLimitedPrimary;
 
       if (isCharBanner) {
         final is5050Win =
@@ -332,12 +325,7 @@ class CuriousInsightsCalculator {
     final welkinEquiv = (totalPrimogems / 3000).round();
 
     final charBannerWishes = sortedWishes
-        .where(
-          (w) =>
-              w.bannerType == BannerType.characterEvent ||
-              w.gachaType == '301' ||
-              w.gachaType == '400',
-        )
+        .where((w) => w.bannerType.isLimitedPrimary)
         .toList();
 
     bool isPromotionalFiveStar(Wish w) {
@@ -408,9 +396,7 @@ class CuriousInsightsCalculator {
     int wins = 0;
     int losses = 0;
     for (final w in fiveStars) {
-      if (w.bannerType == BannerType.characterEvent ||
-          w.gachaType == '301' ||
-          w.gachaType == '400') {
+      if (w.bannerType.isLimitedPrimary) {
         if (w.acquisitionContext == AcquisitionContext.nonGuaranteedFeatured ||
             (w.acquisitionContext == AcquisitionContext.unknown &&
                 w.result == WishResult.featured)) {

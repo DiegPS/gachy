@@ -1,6 +1,7 @@
 import 'uigf_42_info.dart';
 import 'uigf_42_hk4e_account.dart';
 import 'uigf_42_hk4e_ugc_account.dart';
+import 'uigf_42_game_account.dart';
 
 /// Root document DTO for UIGF 4.2.
 /// Uniformed Interchangeable GachaLog Format standard.
@@ -8,12 +9,16 @@ class Uigf42Document {
   final Uigf42Info info;
   final List<Uigf42Hk4eAccount>? hk4e;
   final List<Uigf42Hk4eUgcAccount>? hk4eUgc;
+  final List<Uigf42GameAccount>? hkrpg;
+  final List<Uigf42GameAccount>? nap;
   final Map<String, dynamic> rawExtensions;
 
   const Uigf42Document({
     required this.info,
     this.hk4e,
     this.hk4eUgc,
+    this.hkrpg,
+    this.nap,
     this.rawExtensions = const {},
   });
 
@@ -22,6 +27,9 @@ class Uigf42Document {
 
   /// True if this document contains Genshin Impact Miliastra Wonderland / UGC records.
   bool get hasUgcData => hk4eUgc != null && hk4eUgc!.isNotEmpty;
+
+  bool get hasStarRailData => hkrpg != null && hkrpg!.isNotEmpty;
+  bool get hasZenlessData => nap != null && nap!.isNotEmpty;
 
   factory Uigf42Document.fromJson(Map<String, dynamic> json) {
     final rawInfo = json['info'];
@@ -65,9 +73,21 @@ class Uigf42Document {
       }
     }
 
+    List<Uigf42GameAccount>? parseGameAccounts(String key) {
+      final raw = json[key];
+      if (raw is! List) return null;
+      return raw
+          .whereType<Map>()
+          .map(
+            (item) =>
+                Uigf42GameAccount.fromJson(Map<String, dynamic>.from(item)),
+          )
+          .toList(growable: false);
+    }
+
     final extensions = <String, dynamic>{};
     json.forEach((key, value) {
-      if (key != 'info' && key != 'hk4e' && key != 'hk4e_ugc') {
+      if (!const {'info', 'hk4e', 'hk4e_ugc', 'hkrpg', 'nap'}.contains(key)) {
         extensions[key] = value;
       }
     });
@@ -76,6 +96,8 @@ class Uigf42Document {
       info: info,
       hk4e: hk4eAccounts,
       hk4eUgc: hk4eUgcAccounts,
+      hkrpg: parseGameAccounts('hkrpg'),
+      nap: parseGameAccounts('nap'),
       rawExtensions: extensions,
     );
   }
@@ -85,6 +107,8 @@ class Uigf42Document {
       'info': info.toJson(),
       if (hk4e != null) 'hk4e': hk4e!.map((a) => a.toJson()).toList(),
       if (hk4eUgc != null) 'hk4e_ugc': hk4eUgc!.map((u) => u.toJson()).toList(),
+      if (hkrpg != null) 'hkrpg': hkrpg!.map((a) => a.toJson()).toList(),
+      if (nap != null) 'nap': nap!.map((a) => a.toJson()).toList(),
     };
     rawExtensions.forEach((k, v) {
       if (!map.containsKey(k)) {

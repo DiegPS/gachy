@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../domain/models/pity_status.dart';
+import '../../../../domain/models/banner_type.dart';
 import '../../../../ui/tokens/app_tokens.dart';
 import '../../../../ui/components/app_card.dart';
 import '../../../../ui/components/app_badge.dart';
@@ -58,13 +59,17 @@ class HeroPityCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            l10n.characterEventWish,
+                            pityInfo.bannerType == BannerType.characterEvent
+                                ? l10n.characterEventWish
+                                : pityInfo.bannerType.displayName,
                             style: AppTypography.titleMedium.copyWith(
                               color: context.appColors.textPrimary,
                             ),
                           ),
                           Text(
-                            l10n.sharedCharacterPity,
+                            pityInfo.bannerType.isGenshin
+                                ? l10n.sharedCharacterPity
+                                : l10n.pityForThisPool,
                             style: AppTypography.bodySmall.copyWith(
                               color: context.appColors.textMuted,
                             ),
@@ -109,86 +114,88 @@ class HeroPityCard extends StatelessWidget {
                       ),
                     ),
                   AppBadge.guarantee(context, pityInfo.guaranteeState),
-                  const SizedBox(width: AppSpacing.spacing8),
-                  if (pityInfo.radianceState == RadianceState.unknown)
-                    Tooltip(
-                      message: l10n.radianceUnknownExplanation,
-                      excludeFromSemantics: true,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.spacing8,
-                          vertical: AppSpacing.spacing2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: context.appColors.surfaceCardHover,
-                          borderRadius: AppRadius.border4,
-                          border: Border.all(
-                            color: context.appColors.borderSubtle,
+                  if (pityInfo.bannerType == BannerType.characterEvent) ...[
+                    const SizedBox(width: AppSpacing.spacing8),
+                    if (pityInfo.radianceState == RadianceState.unknown)
+                      Tooltip(
+                        message: l10n.radianceUnknownExplanation,
+                        excludeFromSemantics: true,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.spacing8,
+                            vertical: AppSpacing.spacing2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: context.appColors.surfaceCardHover,
+                            borderRadius: AppRadius.border4,
+                            border: Border.all(
+                              color: context.appColors.borderSubtle,
+                            ),
+                          ),
+                          child: Text(
+                            l10n.radianceUnknown,
+                            style: AppTypography.labelSmall.copyWith(
+                              color: context.appColors.textSecondary,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                        child: Text(
-                          l10n.radianceUnknown,
-                          style: AppTypography.labelSmall.copyWith(
-                            color: context.appColors.textSecondary,
-                            fontWeight: FontWeight.w700,
+                      )
+                    else ...[
+                      Tooltip(
+                        message: l10n.priorLossStreakExplanation(
+                          pityInfo.radianceCount,
+                        ),
+                        excludeFromSemantics: true,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.spacing8,
+                            vertical: AppSpacing.spacing2,
                           ),
-                        ),
-                      ),
-                    )
-                  else ...[
-                    Tooltip(
-                      message: l10n.priorLossStreakExplanation(
-                        pityInfo.radianceCount,
-                      ),
-                      excludeFromSemantics: true,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.spacing8,
-                          vertical: AppSpacing.spacing2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: context.appColors.surfaceCardHover,
-                          borderRadius: AppRadius.border4,
-                          border: Border.all(
-                            color: context.appColors.borderSubtle,
+                          decoration: BoxDecoration(
+                            color: context.appColors.surfaceCardHover,
+                            borderRadius: AppRadius.border4,
+                            border: Border.all(
+                              color: context.appColors.borderSubtle,
+                            ),
                           ),
-                        ),
-                        child: Text(
-                          l10n.lossStreak(pityInfo.radianceCount),
-                          style: AppTypography.labelSmall.copyWith(
-                            color: context.appColors.textSecondary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.spacing6),
-                    Tooltip(
-                      message: l10n.radianceStateExplanation(
-                        pityInfo.radianceState.label,
-                      ),
-                      excludeFromSemantics: true,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.spacing8,
-                          vertical: AppSpacing.spacing2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: context.appColors.rarity4Bg,
-                          borderRadius: AppRadius.border4,
-                          border: Border.all(
-                            color: context.appColors.rarity4Border,
-                          ),
-                        ),
-                        child: Text(
-                          l10n.radianceState(pityInfo.radianceState.label),
-                          style: AppTypography.labelSmall.copyWith(
-                            color: context.appColors.rarity4,
-                            fontWeight: FontWeight.w700,
+                          child: Text(
+                            l10n.lossStreak(pityInfo.radianceCount),
+                            style: AppTypography.labelSmall.copyWith(
+                              color: context.appColors.textSecondary,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                      const SizedBox(width: AppSpacing.spacing6),
+                      Tooltip(
+                        message: l10n.radianceStateExplanation(
+                          pityInfo.radianceState.label,
+                        ),
+                        excludeFromSemantics: true,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.spacing8,
+                            vertical: AppSpacing.spacing2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: context.appColors.rarity4Bg,
+                            borderRadius: AppRadius.border4,
+                            border: Border.all(
+                              color: context.appColors.rarity4Border,
+                            ),
+                          ),
+                          child: Text(
+                            l10n.radianceState(pityInfo.radianceState.label),
+                            style: AppTypography.labelSmall.copyWith(
+                              color: context.appColors.rarity4,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ],
               ),

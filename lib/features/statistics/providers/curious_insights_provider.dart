@@ -5,6 +5,7 @@ import '../../../domain/services/curious_insights_calculator.dart';
 import '../../wishes/providers/wish_history_provider.dart';
 import '../../accounts/providers/account_provider.dart';
 import '../../../data/reference/server_time_helper.dart';
+import '../../../domain/games/game_id.dart';
 
 export '../../../domain/models/curious_insights.dart';
 export '../../../domain/services/curious_insights_calculator.dart';
@@ -26,6 +27,7 @@ final curiousInsightsProvider = Provider<CuriousInsightsData>((ref) {
     serverUtcOffsetHours: ServerTimeHelper.getUtcOffsetHours(
       server: account?.server,
       uid: account?.uid,
+      gameId: account?.gameId ?? GameId.genshinImpact,
     ),
   );
 });

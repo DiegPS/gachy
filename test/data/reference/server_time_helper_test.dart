@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gachy/data/reference/server_time_helper.dart';
 import 'package:gachy/domain/services/genshin_wish_importer.dart';
+import 'package:gachy/domain/games/game_id.dart';
 
 void main() {
   group('Mainland China server resolution', () {
@@ -65,6 +66,55 @@ void main() {
           regionCode: 'cn_qd01',
         ),
         'China (Channel)',
+      );
+    });
+  });
+
+  group('Star Rail and Zenless server resolution', () {
+    test('recognizes game-specific official region codes', () {
+      expect(
+        ServerRegion.resolve(regionCode: 'prod_official_usa'),
+        ServerRegion.america,
+      );
+      expect(
+        ServerRegion.resolve(regionCode: 'prod_official_eur'),
+        ServerRegion.europe,
+      );
+      expect(
+        ServerRegion.resolve(regionCode: 'prod_official_asia'),
+        ServerRegion.asia,
+      );
+      expect(
+        ServerRegion.resolve(regionCode: 'prod_gf_us'),
+        ServerRegion.america,
+      );
+      expect(
+        ServerRegion.resolve(regionCode: 'prod_gf_eu'),
+        ServerRegion.europe,
+      );
+      expect(ServerRegion.resolve(regionCode: 'prod_gf_jp'), ServerRegion.asia);
+      expect(
+        ServerRegion.resolve(regionCode: 'prod_gf_sg'),
+        ServerRegion.twHkMo,
+      );
+    });
+
+    test('uses Zenless UID prefixes only inside the Zenless namespace', () {
+      expect(
+        ServerRegion.resolve(uid: '1000548582', gameId: GameId.zenlessZoneZero),
+        ServerRegion.america,
+      );
+      expect(
+        ServerRegion.resolve(uid: '1500023229', gameId: GameId.zenlessZoneZero),
+        ServerRegion.europe,
+      );
+      expect(
+        ServerRegion.resolve(uid: '1300000001', gameId: GameId.zenlessZoneZero),
+        ServerRegion.asia,
+      );
+      expect(
+        ServerRegion.resolve(uid: '1300000001'),
+        ServerRegion.chinaOfficial,
       );
     });
   });

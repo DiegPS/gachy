@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gachy/domain/models/banner_type.dart';
 import 'package:gachy/domain/models/pity_status.dart';
 import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/domain/games/game_id.dart';
 import 'package:gachy/domain/services/pity_calculator.dart';
 
 void main() {
@@ -536,6 +537,63 @@ void main() {
           bannerType: BannerType.weaponEvent,
         );
         expect(weaponResult.currentPity, 10);
+      },
+    );
+
+    test(
+      'Star Rail collaboration and event Warp pity never bleed together',
+      () {
+        Wish pull({
+          required String id,
+          required BannerType banner,
+          required String gachaType,
+          int rarity = 3,
+          AcquisitionContext acquisition = AcquisitionContext.unknown,
+        }) => Wish(
+          gameId: GameId.honkaiStarRail,
+          id: id,
+          accountId: 'hsr-account',
+          time: DateTime.utc(2026, 1, 1).add(Duration(minutes: int.parse(id))),
+          itemName: rarity == 5 ? 'Five star' : 'Light Cone',
+          itemType: rarity == 5 ? WishItemType.character : WishItemType.weapon,
+          rarity: rarity,
+          gachaType: gachaType,
+          bannerType: banner,
+          source: WishSource.automatic,
+          pity: 0,
+          acquisitionContext: acquisition,
+          createdAt: DateTime.utc(2026, 1, 1),
+        );
+
+        final wishes = [
+          pull(id: '1', banner: BannerType.hsrCharacterEvent, gachaType: '11'),
+          pull(
+            id: '2',
+            banner: BannerType.hsrCollaborationCharacter,
+            gachaType: '21',
+          ),
+          pull(
+            id: '3',
+            banner: BannerType.hsrCharacterEvent,
+            gachaType: '11',
+            rarity: 5,
+            acquisition: AcquisitionContext.offBannerLoss,
+          ),
+        ];
+
+        final event = calculator.calculatePityChain(
+          wishesChronologicalAscending: wishes,
+          bannerType: BannerType.hsrCharacterEvent,
+        );
+        final collaboration = calculator.calculatePityChain(
+          wishesChronologicalAscending: wishes,
+          bannerType: BannerType.hsrCollaborationCharacter,
+        );
+
+        expect(event.wishesWithCalculatedPity.last.pity, 2);
+        expect(event.currentGuarantee, GuaranteeState.guaranteed);
+        expect(collaboration.currentPity, 1);
+        expect(collaboration.wishesWithCalculatedPity, hasLength(1));
       },
     );
   });

@@ -1,6 +1,9 @@
 import '../../../../domain/models/banner_type.dart';
+import '../../../../domain/games/game_id.dart';
+import '../../../../domain/games/hoyo_game_profile.dart';
 import '../../../../domain/models/wish.dart';
 import '../models/uigf_42_hk4e_wish.dart';
+import '../models/uigf_42_game_account.dart';
 import 'uigf_time_mapper.dart';
 
 /// Bidirectional mapping between UIGF 4.2 DTOs and internal domain models.
@@ -44,7 +47,8 @@ class UigfDomainMapper {
     );
 
     return Wish(
-      id: 'uigf_${uigfWish.id}',
+      gameId: GameId.genshinImpact,
+      id: 'uigf_genshin_${accountId}_${uigfWish.id}',
       accountId: accountId,
       externalWishId: uigfWish.id,
       time: utcTime,
@@ -65,6 +69,71 @@ class UigfDomainMapper {
       pity: 0,
       createdAt: DateTime.now().toUtc(),
     );
+  }
+
+  static Wish gamePullToDomain(
+    Uigf42GamePull pull, {
+    required GameId gameId,
+    required String accountId,
+    required int timezoneOffsetHours,
+    String? importSessionId,
+    String? lang,
+  }) {
+    final profile = HoyoGameProfile.forGame(gameId);
+    final rawItemType = pull.itemType ?? '';
+    return Wish(
+      gameId: gameId,
+      id: 'uigf_${gameId.storageKey}_${accountId}_${pull.id}',
+      accountId: accountId,
+      externalWishId: pull.id,
+      time: UigfTimeMapper.parseToUtc(pull.time, timezoneOffsetHours),
+      itemName: pull.name ?? 'Item ${pull.itemId}',
+      itemId: pull.itemId.isEmpty ? null : pull.itemId,
+      itemType: _itemType(rawItemType),
+      rarity: profile.normalizeRarity(int.tryParse(pull.rankType ?? '') ?? 3),
+      gachaType: pull.gachaType,
+      bannerType: profile.bannerTypeFor(pull.gachaType),
+      bannerId: pull.gachaId,
+      bannerName: profile.bannerNameFor(pull.gachaType),
+      source: WishSource.uigf,
+      importSessionId: importSessionId,
+      rawLang: lang,
+      pity: 0,
+      createdAt: DateTime.now().toUtc(),
+    );
+  }
+
+  static Uigf42GamePull gamePullToUigf(
+    Wish wish, {
+    required int timezoneOffsetHours,
+  }) => Uigf42GamePull(
+    gachaId: wish.bannerId,
+    gachaType: wish.gachaType,
+    itemId: wish.resolvedIdentity?.canonicalItemId ?? wish.itemId ?? '',
+    time: UigfTimeMapper.formatFromUtc(wish.time, timezoneOffsetHours),
+    name: wish.itemName,
+    itemType: switch (wish.itemType) {
+      WishItemType.character => 'Character',
+      WishItemType.weapon => 'Weapon',
+      WishItemType.companion => 'Bangboo',
+    },
+    rankType: HoyoGameProfile.forGame(
+      wish.gameId,
+    ).toApiRarity(wish.rarity).toString(),
+    id: wish.externalWishId ?? wish.id.split('_').last,
+  );
+
+  static WishItemType _itemType(String raw) {
+    final value = raw.toLowerCase();
+    if (value.contains('bangboo') || value.contains('邦布')) {
+      return WishItemType.companion;
+    }
+    return value.contains('character') ||
+            value.contains('agent') ||
+            value.contains('角色') ||
+            value.contains('代理人')
+        ? WishItemType.character
+        : WishItemType.weapon;
   }
 
   /// Maps an internal domain [Wish] to a UIGF 4.2 DTO.
@@ -96,7 +165,11 @@ class UigfDomainMapper {
       count: '1',
       time: uigfTime,
       name: wish.itemName,
-      itemType: wish.itemType == WishItemType.weapon ? 'Weapon' : 'Character',
+      itemType: switch (wish.itemType) {
+        WishItemType.character => 'Character',
+        WishItemType.weapon => 'Weapon',
+        WishItemType.companion => 'Bangboo',
+      },
       rankType: wish.rarity.toString(),
       id: wish.externalWishId ?? wish.id.replaceAll('uigf_', ''),
     );

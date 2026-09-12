@@ -6,6 +6,7 @@ import '../../../domain/models/import_result.dart';
 import '../../../domain/models/import_progress.dart';
 import '../../accounts/providers/account_provider.dart';
 import '../../wishes/providers/wish_history_provider.dart';
+import '../../../domain/games/hoyo_game_profile.dart';
 import 'import_execution_gate.dart';
 import 'import_state_provider.dart';
 
@@ -84,9 +85,13 @@ class BackgroundSyncNotifier extends Notifier<BackgroundSyncState> {
 
   Future<void> syncNow() async {
     if (state.isBusy) return;
-    state = const BackgroundSyncState(
+    final activeAccount = ref.read(activeAccountProvider);
+    final profile = HoyoGameProfile.forGame(
+      activeAccount?.gameId ?? HoyoGameProfile.genshin.gameId,
+    );
+    state = BackgroundSyncState(
       status: BackgroundSyncStatus.checkingCache,
-      message: 'Checking the local Genshin cache…',
+      message: 'Checking the local ${profile.displayName} cache…',
     );
 
     try {
@@ -94,18 +99,18 @@ class BackgroundSyncNotifier extends Notifier<BackgroundSyncState> {
       final detection = await bridge.checkGameStatus();
       if (!ref.mounted) return;
       if (!detection.isReadyForImport) {
-        state = const BackgroundSyncState(
+        state = BackgroundSyncState(
           status: BackgroundSyncStatus.unavailable,
           message:
-              'Open Wish History in Genshin once to refresh automatic sync',
+              'Open ${profile.historyName} in ${profile.displayName} once to refresh automatic sync',
           issue: BackgroundSyncIssue.cacheMissing,
         );
         return;
       }
 
-      state = const BackgroundSyncState(
+      state = BackgroundSyncState(
         status: BackgroundSyncStatus.syncing,
-        message: 'Synchronizing latest wishes…',
+        message: 'Synchronizing latest ${profile.historyName.toLowerCase()}…',
       );
       final result = await ref
           .read(importExecutionGateProvider.notifier)
@@ -134,19 +139,24 @@ class BackgroundSyncNotifier extends Notifier<BackgroundSyncState> {
       final pageSummary = result.pagesFetched == 1
           ? '1 page checked'
           : '${result.pagesFetched} pages checked';
-      final bannerSummary = _bannerSummary(result);
+      final bannerSummary = _bannerSummary(result, profile);
+      final recordNoun = profile.gameId == HoyoGameProfile.genshin.gameId
+          ? 'wishes'
+          : 'records';
       final syncMessage = result.synchronizedDifferentAccount
           ? '$account synchronized instead of the selected account · $pageSummary$bannerSummary'
           : result.unresolvedHistoricalGaps > 0
           ? '$account · ${result.unresolvedHistoricalGaps} historical gaps need a backup repair'
           : result.inserted > 0
-          ? '$account · ${result.inserted} new wishes synchronized · $pageSummary$bannerSummary'
+          ? '$account · ${result.inserted} new $recordNoun synchronized · $pageSummary$bannerSummary'
           : result.preservedBeyondRemoteWindow > 0
           ? '$account · Up to date · ${result.preservedBeyondRemoteWindow} older wishes preserved locally · $pageSummary$bannerSummary'
-          : '$account · Wish history is up to date · $pageSummary$bannerSummary';
+          : '$account · ${profile.historyName} is up to date · $pageSummary$bannerSummary';
       final message = result.backupWarning == null
           ? syncMessage
-          : '$syncMessage · Wishes saved; recovery backup pending automatic retry';
+          : profile.gameId == HoyoGameProfile.genshin.gameId
+          ? '$syncMessage · Wishes saved; recovery backup pending automatic retry'
+          : '$syncMessage · Records saved; recovery backup pending automatic retry';
       state = BackgroundSyncState(
         status: BackgroundSyncStatus.success,
         message: message,
@@ -166,25 +176,26 @@ class BackgroundSyncNotifier extends Notifier<BackgroundSyncState> {
       );
     } on AuthkeyExpiredException {
       if (!ref.mounted) return;
-      state = const BackgroundSyncState(
+      state = BackgroundSyncState(
         status: BackgroundSyncStatus.error,
         message:
-            'The Genshin session expired. Open Wish History once, then retry.',
+            'The ${profile.displayName} session expired. Open ${profile.historyName} once, then retry.',
         issue: BackgroundSyncIssue.credentialExpired,
       );
     } on AuthkeyInvalidException {
       if (!ref.mounted) return;
-      state = const BackgroundSyncState(
+      state = BackgroundSyncState(
         status: BackgroundSyncStatus.error,
-        message: 'The cached Genshin session is invalid. Open Wish History once, then retry.',
+        message:
+            'The cached ${profile.displayName} session is invalid. Open ${profile.historyName} once, then retry.',
         issue: BackgroundSyncIssue.credentialInvalid,
       );
     } on WebCacheNotFoundException {
       if (!ref.mounted) return;
-      state = const BackgroundSyncState(
+      state = BackgroundSyncState(
         status: BackgroundSyncStatus.unavailable,
         message:
-            'No Wish History cache was found. Open it once inside Genshin.',
+            'No ${profile.historyName} cache was found. Open it once inside ${profile.displayName}.',
         issue: BackgroundSyncIssue.cacheMissing,
       );
     } on ImportNetworkException {
@@ -217,18 +228,12 @@ class BackgroundSyncNotifier extends Notifier<BackgroundSyncState> {
     }
   }
 
-  String _bannerSummary(ImportResult result) {
-    const names = {
-      '301': 'Character',
-      '302': 'Weapon',
-      '200': 'Standard',
-      '500': 'Chronicled',
-    };
+  String _bannerSummary(ImportResult result, HoyoGameProfile profile) {
     final details = <String>[];
     for (final entry in result.bannerPagesFetched.entries) {
       final inserted = result.bannerInserted[entry.key] ?? 0;
       details.add(
-        '${names[entry.key] ?? entry.key}: +$inserted / ${entry.value}p',
+        '${profile.bannerNameFor(entry.key)}: +$inserted / ${entry.value}p',
       );
     }
     return details.isEmpty ? '' : ' · ${details.join(' · ')}';
@@ -237,7 +242,7 @@ class BackgroundSyncNotifier extends Notifier<BackgroundSyncState> {
   String _friendlyError(Object error) {
     final message = error.toString().replaceFirst('Exception: ', '');
     if (message.toLowerCase().contains('expired')) {
-      return 'Open Wish History in Genshin to refresh the expired session';
+      return 'Open the in-game history to refresh the expired session';
     }
     if (message.toLowerCase().contains('network') ||
         message.toLowerCase().contains('connect')) {

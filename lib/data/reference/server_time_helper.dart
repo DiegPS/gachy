@@ -3,6 +3,8 @@
 /// or evaluated using the host PC's operating system local timezone.
 library;
 
+import '../../domain/games/game_id.dart';
+
 enum ServerRegion {
   america(offsetHours: -5, apiCode: 'os_usa', displayName: 'America'),
   europe(offsetHours: 1, apiCode: 'os_euro', displayName: 'Europe'),
@@ -32,8 +34,12 @@ enum ServerRegion {
   /// Formalized description strictly indicating fixed UTC offset, preventing
   /// any confusion with host operating system civil timezones or daylight saving time.
   String get fixedUtcLabel {
+    return fixedUtcLabelFor('Genshin');
+  }
+
+  String fixedUtcLabelFor(String gameName) {
     final sign = offsetHours >= 0 ? '+' : '';
-    return 'Genshin $displayName server time (fixed UTC$sign$offsetHours)';
+    return '$gameName $displayName server time (fixed UTC$sign$offsetHours)';
   }
 
   /// Resolves the authentic server region according to strict source priority:
@@ -46,6 +52,7 @@ enum ServerRegion {
     String? accountServer,
     String? regionCode,
     String? uid,
+    GameId gameId = GameId.genshinImpact,
   }) {
     // 1. Explicit account server
     final s = accountServer?.toLowerCase().trim() ?? '';
@@ -83,16 +90,37 @@ enum ServerRegion {
     // 2. HoYoverse region code from gacha query params
     final r = regionCode?.toLowerCase().trim() ?? '';
     if (r.isNotEmpty) {
-      if (r == 'os_usa') return ServerRegion.america;
-      if (r == 'os_euro') return ServerRegion.europe;
-      if (r == 'os_asia') return ServerRegion.asia;
-      if (r == 'os_cht') return ServerRegion.twHkMo;
-      if (r == 'cn_gf01') return ServerRegion.chinaOfficial;
-      if (r == 'cn_qd01') return ServerRegion.chinaChannel;
+      if (r == 'os_usa' || r == 'prod_official_usa' || r == 'prod_gf_us') {
+        return ServerRegion.america;
+      }
+      if (r == 'os_euro' ||
+          r == 'prod_official_eur' ||
+          r == 'prod_official_euro' ||
+          r == 'prod_gf_eu') {
+        return ServerRegion.europe;
+      }
+      if (r == 'os_asia' || r == 'prod_official_asia' || r == 'prod_gf_jp') {
+        return ServerRegion.asia;
+      }
+      if (r == 'os_cht' || r == 'prod_official_cht' || r == 'prod_gf_sg') {
+        return ServerRegion.twHkMo;
+      }
+      if (r == 'cn_gf01' || r == 'prod_gf_cn') {
+        return ServerRegion.chinaOfficial;
+      }
+      if (r == 'cn_qd01' || r == 'prod_qd_cn') {
+        return ServerRegion.chinaChannel;
+      }
     }
 
     // 3. Fallback to UID prefix
     final u = uid?.trim() ?? '';
+    if (gameId == GameId.zenlessZoneZero) {
+      if (u.startsWith('10')) return ServerRegion.america;
+      if (u.startsWith('15')) return ServerRegion.europe;
+      if (u.startsWith('13')) return ServerRegion.asia;
+      if (u.startsWith('17')) return ServerRegion.twHkMo;
+    }
     // Modern Asia UIDs may be ten digits and start with 18, so this must be
     // checked before the Mainland China `1...` prefix.
     if (u.startsWith('18')) return ServerRegion.asia;
@@ -116,11 +144,13 @@ class ServerTimeHelper {
     String? server,
     String? uid,
     String? regionCode,
+    GameId gameId = GameId.genshinImpact,
   }) {
     return ServerRegion.resolve(
       accountServer: server,
       uid: uid,
       regionCode: regionCode,
+      gameId: gameId,
     ).offsetHours;
   }
 

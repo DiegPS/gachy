@@ -210,10 +210,7 @@ class _AccountTileState extends State<_AccountTile> {
                     ),
                     const SizedBox(height: AppSpacing.spacing2),
                     Text(
-                      l10n.accountUidAndServer(
-                        widget.account.uid,
-                        localizedServer,
-                      ),
+                      '${widget.account.gameId.displayName} · ${l10n.accountUidAndServer(widget.account.uid, localizedServer)}',
                       style: AppTypography.bodySmall.copyWith(
                         color: context.appColors.textMuted,
                       ),

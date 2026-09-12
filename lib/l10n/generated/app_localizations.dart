@@ -98,6 +98,102 @@ abstract class AppLocalizations {
     Locale('es'),
   ];
 
+  /// No description provided for @chooseGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a game'**
+  String get chooseGame;
+
+  /// No description provided for @chooseGameSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the client whose gacha history you want to connect.'**
+  String get chooseGameSubtitle;
+
+  /// No description provided for @addGameAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add game account'**
+  String get addGameAccount;
+
+  /// No description provided for @addGameAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the selected game\'\'s history and Gachy will identify its UID.'**
+  String get addGameAccountSubtitle;
+
+  /// No description provided for @automaticGachaImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic gacha import'**
+  String get automaticGachaImport;
+
+  /// No description provided for @automaticGachaImportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the selected game\'\'s local history session and synchronize it securely.'**
+  String get automaticGachaImportSubtitle;
+
+  /// No description provided for @gameInstallationDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'{game} installation detected'**
+  String gameInstallationDetected(String game);
+
+  /// No description provided for @searchingGameInstallation.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for {game}'**
+  String searchingGameInstallation(String game);
+
+  /// No description provided for @historyCacheReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{history} cache ready'**
+  String historyCacheReady(String history);
+
+  /// No description provided for @historyCacheNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{history} cache not ready'**
+  String historyCacheNotReady(String history);
+
+  /// No description provided for @prepareGameHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare {history}'**
+  String prepareGameHistory(String history);
+
+  /// No description provided for @prepareGameAccountSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Open {game} with the account you want to add.\n2. Open {history} and wait for it to load.\n3. Return to Gachy and check again.'**
+  String prepareGameAccountSteps(String game, String history);
+
+  /// No description provided for @prepareGameHistorySteps.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Open {game}.\n2. Open {history} and wait for it to load.\n3. Return to Gachy and check again.'**
+  String prepareGameHistorySteps(String game, String history);
+
+  /// No description provided for @pityForThisPool.
+  ///
+  /// In en, this message translates to:
+  /// **'Pity calculated independently for this pool'**
+  String get pityForThisPool;
+
+  /// No description provided for @syncFromGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync from {game}'**
+  String syncFromGame(String game);
+
+  /// No description provided for @syncFromGameDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Read {history} from the local game client.'**
+  String syncFromGameDescription(String history);
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
@@ -881,13 +977,13 @@ abstract class AppLocalizations {
   /// No description provided for @noAccountOnboarding.
   ///
   /// In en, this message translates to:
-  /// **'No account is configured yet. Add your Genshin Impact profile or import existing data to start tracking wishes, pity and your pull planner.'**
+  /// **'No account is configured yet. Add a supported HoYoverse game profile or import existing data to start tracking pulls and pity.'**
   String get noAccountOnboarding;
 
   /// No description provided for @importFromLocalGame.
   ///
   /// In en, this message translates to:
-  /// **'Import from Genshin (Local Game Bridge)'**
+  /// **'Import from a local game client'**
   String get importFromLocalGame;
 
   /// No description provided for @importExistingUigf.
@@ -911,7 +1007,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody.
   ///
   /// In en, this message translates to:
-  /// **'Find your Genshin Wish History, understand pity and guarantees, and keep older records available for planning.'**
+  /// **'Find your Genshin Impact, Honkai: Star Rail, or Zenless Zone Zero history, understand pity and guarantees, and keep older records available locally.'**
   String get onboardingBody;
 
   /// No description provided for @onboardingPrivacy.
@@ -923,13 +1019,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingPrimaryAction.
   ///
   /// In en, this message translates to:
-  /// **'Find my Genshin wish history'**
+  /// **'Find my game history'**
   String get onboardingPrimaryAction;
 
   /// No description provided for @onboardingLocalHint.
   ///
   /// In en, this message translates to:
-  /// **'Open Wish History in Genshin once if Gachy cannot find it.'**
+  /// **'Choose your game, then open its pull history once if Gachy cannot find it.'**
   String get onboardingLocalHint;
 
   /// No description provided for @onboardingOtherWays.
@@ -1454,6 +1550,18 @@ abstract class AppLocalizations {
   /// **'Featured'**
   String get featuredItem;
 
+  /// No description provided for @confirmFiftyFiftyOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Won the 50/50?'**
+  String get confirmFiftyFiftyOutcome;
+
+  /// No description provided for @confirmSeventyFiveTwentyFiveOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Won the 75/25?'**
+  String get confirmSeventyFiveTwentyFiveOutcome;
+
   /// No description provided for @featuredUnknownAcquisitionTooltip.
   ///
   /// In en, this message translates to:
@@ -1765,6 +1873,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Guaranteed ✓'**
   String get acquisitionGuaranteedChecked;
+
+  /// No description provided for @crossGameOutcomeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened when you obtained {name}?'**
+  String crossGameOutcomeQuestion(String name);
+
+  /// No description provided for @crossGameOutcomeExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Gachy does not yet have a verified historical featured-item catalog for this game. Your answer lets it calculate the next guarantee without guessing.'**
+  String get crossGameOutcomeExplanation;
+
+  /// No description provided for @acquisitionLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost {ratio} (standard item)'**
+  String acquisitionLost(String ratio);
+
+  /// No description provided for @acquisitionLostChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost {ratio} ✓'**
+  String acquisitionLostChecked(String ratio);
+
+  /// No description provided for @acquisitionLossSavedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Loss recorded for {name}'**
+  String acquisitionLossSavedFor(String name);
 
   /// No description provided for @acquisitionWinSavedFor.
   ///
@@ -3284,6 +3422,18 @@ abstract class AppLocalizations {
   /// **'Interoperable wish migration using Uniformed Interchangeable GachaLog Format v4.2 • uigf.org'**
   String get uigfTransferDescription;
 
+  /// No description provided for @openUigfStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the UIGF 4.2 specification'**
+  String get openUigfStandard;
+
+  /// No description provided for @couldNotOpenUigfStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the UIGF specification.'**
+  String get couldNotOpenUigfStandard;
+
   /// No description provided for @exportUigf.
   ///
   /// In en, this message translates to:
@@ -3683,7 +3833,7 @@ abstract class AppLocalizations {
   /// No description provided for @genshinDesktopCompanion.
   ///
   /// In en, this message translates to:
-  /// **'Genshin Impact desktop companion'**
+  /// **'HoYoverse gacha history companion'**
   String get genshinDesktopCompanion;
 
   /// No description provided for @desktopPackage.
@@ -3707,7 +3857,7 @@ abstract class AppLocalizations {
   /// No description provided for @licenseLegalese.
   ///
   /// In en, this message translates to:
-  /// **'Unofficial Genshin Impact companion. Not affiliated with or endorsed by HoYoverse.'**
+  /// **'Unofficial companion for Genshin Impact, Honkai: Star Rail, and Zenless Zone Zero. Not affiliated with or endorsed by HoYoverse.'**
   String get licenseLegalese;
 
   /// No description provided for @mitLicense.

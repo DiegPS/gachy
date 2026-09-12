@@ -52,7 +52,9 @@ class ProcessDetector {
     'yuanshen.exe',
   ];
 
-  static GameProcessStatus checkGameRunning() {
+  static GameProcessStatus checkGameRunning({
+    Iterable<String> processNames = targetProcesses,
+  }) {
     if (!Platform.isWindows) {
       return const GameProcessStatus(isRunning: false);
     }
@@ -95,7 +97,7 @@ class ProcessDetector {
         if (processFirst(snapshot, entryPtr) != 0) {
           do {
             final exeName = _extractExeName(entryPtr.ref.szExeFile);
-            for (final target in targetProcesses) {
+            for (final target in processNames) {
               if (exeName.toLowerCase() == target) {
                 final pid = entryPtr.ref.th32ProcessID;
                 return GameProcessStatus(

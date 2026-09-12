@@ -35,25 +35,16 @@ class WishAuthContext {
     int size = 20,
     int page = 1,
   }) {
+    // Keep every parameter issued by the trusted official WebView. HSR and
+    // ZZZ periodically add protocol fields (for example region_short or
+    // plat_type); silently dropping one can make a valid session look expired.
+    // Pagination and credential fields are overwritten below by typed values.
     final params = <String, String>{
-      if (additionalParams.containsKey('win_mode'))
-        'win_mode': additionalParams['win_mode']!,
+      ...additionalParams,
       'authkey_ver': authkeyVer,
       'sign_type': signType,
       'auth_appid': additionalParams['auth_appid'] ?? 'webview_gacha',
-      if (additionalParams.containsKey('init_type'))
-        'init_type': additionalParams['init_type']!,
-      if (additionalParams.containsKey('gacha_id'))
-        'gacha_id': additionalParams['gacha_id']!,
-      if (additionalParams.containsKey('timestamp'))
-        'timestamp': additionalParams['timestamp']!,
       'lang': lang,
-      if (additionalParams.containsKey('device_type'))
-        'device_type': additionalParams['device_type']!,
-      if (additionalParams.containsKey('game_version'))
-        'game_version': additionalParams['game_version']!,
-      if (additionalParams.containsKey('region'))
-        'region': additionalParams['region']!,
       'authkey': authkey,
       'game_biz': gameBiz,
       'gacha_type': gachaType,

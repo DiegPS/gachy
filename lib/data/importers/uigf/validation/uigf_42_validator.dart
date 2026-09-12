@@ -272,6 +272,166 @@ class Uigf42Validator {
       }
     }
 
+    void validateGameSection(
+      String section,
+      Set<String> allowedTypes, {
+      required bool requiresGachaId,
+    }) {
+      final rawAccounts = root[section];
+      if (rawAccounts == null) return;
+      if (rawAccounts is! List) {
+        issues.add(
+          UigfValidationIssue(
+            severity: UigfIssueSeverity.fatal,
+            code: 'INVALID_${section.toUpperCase()}_TYPE',
+            message: 'The "$section" section must be an array of accounts.',
+            path: section,
+          ),
+        );
+        return;
+      }
+      totalAccounts += rawAccounts.length;
+      for (
+        var accountIndex = 0;
+        accountIndex < rawAccounts.length;
+        accountIndex++
+      ) {
+        final accountPath = '$section[$accountIndex]';
+        final rawAccount = rawAccounts[accountIndex];
+        if (rawAccount is! Map) {
+          issues.add(
+            UigfValidationIssue(
+              severity: UigfIssueSeverity.fatal,
+              code: 'INVALID_GAME_ACCOUNT',
+              message: 'Account at $accountPath must be an object.',
+              path: accountPath,
+            ),
+          );
+          continue;
+        }
+        final account = Map<String, dynamic>.from(rawAccount);
+        if ((account['uid']?.toString().trim() ?? '').isEmpty) {
+          issues.add(
+            UigfValidationIssue(
+              severity: UigfIssueSeverity.fatal,
+              code: 'MISSING_UID',
+              message: 'Account at $accountPath is missing required "uid".',
+              path: '$accountPath.uid',
+            ),
+          );
+        }
+        if (account['timezone'] is! int) {
+          issues.add(
+            UigfValidationIssue(
+              severity: UigfIssueSeverity.fatal,
+              code: 'INVALID_TIMEZONE',
+              message: 'Account at $accountPath requires integer "timezone".',
+              path: '$accountPath.timezone',
+            ),
+          );
+        }
+        final records = account['list'];
+        if (records is! List) {
+          issues.add(
+            UigfValidationIssue(
+              severity: UigfIssueSeverity.fatal,
+              code: 'INVALID_PULL_LIST',
+              message: 'Account at $accountPath requires a "list" array.',
+              path: '$accountPath.list',
+            ),
+          );
+          continue;
+        }
+        totalWishes += records.length;
+        for (var recordIndex = 0; recordIndex < records.length; recordIndex++) {
+          final recordPath = '$accountPath.list[$recordIndex]';
+          final rawRecord = records[recordIndex];
+          if (rawRecord is! Map) {
+            issues.add(
+              UigfValidationIssue(
+                severity: UigfIssueSeverity.fatal,
+                code: 'INVALID_PULL_ENTRY',
+                message: 'Pull at $recordPath must be an object.',
+                path: recordPath,
+              ),
+            );
+            continue;
+          }
+          final record = Map<String, dynamic>.from(rawRecord);
+          final id = record['id']?.toString() ?? '';
+          final type = record['gacha_type']?.toString() ?? '';
+          final itemId = record['item_id']?.toString() ?? '';
+          final time = record['time']?.toString() ?? '';
+          if (!_idRegex.hasMatch(id)) {
+            issues.add(
+              UigfValidationIssue(
+                severity: UigfIssueSeverity.fatal,
+                code: 'INVALID_RECORD_ID',
+                message: 'Pull ID must contain 1 to 19 digits.',
+                path: '$recordPath.id',
+              ),
+            );
+          }
+          if (!allowedTypes.contains(type)) {
+            issues.add(
+              UigfValidationIssue(
+                severity: UigfIssueSeverity.fatal,
+                code: 'INVALID_GACHA_TYPE',
+                message: 'Pool type "$type" is invalid for $section.',
+                path: '$recordPath.gacha_type',
+              ),
+            );
+          }
+          if (itemId.isEmpty) {
+            issues.add(
+              UigfValidationIssue(
+                severity: UigfIssueSeverity.fatal,
+                code: 'MISSING_ITEM_ID',
+                message: 'Pull is missing required "item_id".',
+                path: '$recordPath.item_id',
+              ),
+            );
+          }
+          if (validateRealCalendarTime(time) != null) {
+            issues.add(
+              UigfValidationIssue(
+                severity: UigfIssueSeverity.fatal,
+                code: 'INVALID_TIME',
+                message: 'Pull time must be a real YYYY-MM-DD HH:mm:ss value.',
+                path: '$recordPath.time',
+              ),
+            );
+          }
+          if (requiresGachaId &&
+              (record['gacha_id']?.toString().trim() ?? '').isEmpty) {
+            issues.add(
+              UigfValidationIssue(
+                severity: UigfIssueSeverity.fatal,
+                code: 'MISSING_GACHA_ID',
+                message: 'Star Rail pulls require "gacha_id".',
+                path: '$recordPath.gacha_id',
+              ),
+            );
+          }
+        }
+      }
+    }
+
+    validateGameSection('hkrpg', const {
+      '1',
+      '2',
+      '11',
+      '12',
+      '21',
+      '22',
+    }, requiresGachaId: true);
+    validateGameSection('nap', const {
+      '1',
+      '2',
+      '3',
+      '5',
+    }, requiresGachaId: false);
+
     // 3. Validate hk4e_ugc (Miliastra Wonderland)
     final rawHk4eUgc = root['hk4e_ugc'];
     if (rawHk4eUgc != null) {

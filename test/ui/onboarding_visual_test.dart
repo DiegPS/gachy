@@ -68,7 +68,7 @@ void main() {
       find.text('Convierte tu historial en decisiones claras.'),
       findsOneWidget,
     );
-    expect(find.text('Encontrar mi historial de Genshin'), findsOneWidget);
+    expect(find.text('Encontrar el historial de mi juego'), findsOneWidget);
     expect(find.byKey(const Key('onboarding-brand-visual')), findsOneWidget);
     expect(find.byType(Image), findsNothing);
     expect(tester.takeException(), isNull);

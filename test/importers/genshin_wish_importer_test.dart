@@ -224,7 +224,9 @@ void main() {
 
         // 3. A locally missing wish invalidates the manifest and forces a
         // complete remote repair instead of trusting the fast checkpoint.
-        await wishRepo.deleteWish('wish_1999999999999999999');
+        await wishRepo.deleteWish(
+          'pull_genshin_${activeAccount.internalId}_1999999999999999999',
+        );
         final repaired = await importer.execute(
           injectedAuthContext: authContext,
           bannerCodes: ['301', '302', '200'],

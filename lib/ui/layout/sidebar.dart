@@ -48,6 +48,7 @@ class DesktopSidebar extends StatelessWidget {
   final VoidCallback onToggleCollapse;
   final Account? activeAccount;
   final VoidCallback? onSwitchAccount;
+  final bool showPlanner;
 
   const DesktopSidebar({
     super.key,
@@ -57,6 +58,7 @@ class DesktopSidebar extends StatelessWidget {
     required this.onToggleCollapse,
     this.activeAccount,
     this.onSwitchAccount,
+    this.showPlanner = true,
   });
 
   @override
@@ -197,7 +199,7 @@ class DesktopSidebar extends StatelessWidget {
                 for (final dest in [
                   SidebarDestination.overview,
                   SidebarDestination.wishes,
-                  SidebarDestination.planner,
+                  if (showPlanner) SidebarDestination.planner,
                   SidebarDestination.statistics,
                   SidebarDestination.backup,
                 ])

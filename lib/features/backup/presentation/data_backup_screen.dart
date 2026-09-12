@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../ui/tokens/app_tokens.dart';
 import '../../../ui/components/app_section_header.dart';
@@ -17,6 +18,24 @@ import '../../../l10n/generated/app_localizations.dart';
 
 class DataBackupScreen extends ConsumerWidget {
   const DataBackupScreen({super.key});
+
+  static final _uigfStandardUri = Uri.parse(
+    'https://uigf.org/en/standards/uigf.html',
+  );
+
+  Future<void> _openUigfStandard(BuildContext context) async {
+    final opened = await launchUrl(
+      _uigfStandardUri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && context.mounted) {
+      AppToast.show(
+        context,
+        message: AppLocalizations.of(context).couldNotOpenUigfStandard,
+        type: AppToastType.error,
+      );
+    }
+  }
 
   void _showCreateSnapshotDialog(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -204,6 +223,7 @@ class DataBackupScreen extends ConsumerWidget {
           UigfTransferSection(
             onImportUigf: () => showUigfImportFlow(context, ref),
             onExportUigf: () => _exportUigf(context, ref),
+            onOpenUigfStandard: () => _openUigfStandard(context),
             onExportAppBackup: () => _exportFullArchive(context, ref),
             onImportAppBackup: () => showFullArchiveRestoreFlow(context, ref),
           ),

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/metadata/visual_metadata_service.dart';
 import '../../domain/models/wish.dart';
+import '../../domain/games/game_id.dart';
 import '../theme/color_palette.dart';
 import '../tokens/app_typography.dart';
 
@@ -28,6 +29,7 @@ class AppItemAvatar extends ConsumerStatefulWidget {
   final WishItemType itemType;
   final AppItemAvatarSize size;
   final bool showBorder;
+  final GameId gameId;
 
   const AppItemAvatar({
     super.key,
@@ -37,6 +39,7 @@ class AppItemAvatar extends ConsumerStatefulWidget {
     this.itemType = WishItemType.character,
     this.size = AppItemAvatarSize.small,
     this.showBorder = true,
+    this.gameId = GameId.genshinImpact,
   });
 
   @override
@@ -45,6 +48,7 @@ class AppItemAvatar extends ConsumerStatefulWidget {
 
 class _AppItemAvatarState extends ConsumerState<AppItemAvatar> {
   File? _imageFile;
+  int _loadRevision = 0;
 
   @override
   void initState() {
@@ -56,13 +60,16 @@ class _AppItemAvatarState extends ConsumerState<AppItemAvatar> {
   void didUpdateWidget(covariant AppItemAvatar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.canonicalItemId != widget.canonicalItemId ||
-        oldWidget.itemName != widget.itemName) {
+        oldWidget.itemName != widget.itemName ||
+        oldWidget.gameId != widget.gameId) {
       _imageFile = null;
       _loadImage();
     }
   }
 
   Future<void> _loadImage() async {
+    final revision = ++_loadRevision;
+    if (widget.gameId != GameId.genshinImpact) return;
     final service = ref.read(visualMetadataServiceProvider);
 
     try {
@@ -72,7 +79,7 @@ class _AppItemAvatarState extends ConsumerState<AppItemAvatar> {
         itemType: widget.itemType,
         rarity: widget.rarity,
       );
-      if (mounted) {
+      if (mounted && revision == _loadRevision) {
         setState(() {
           _imageFile = file;
         });

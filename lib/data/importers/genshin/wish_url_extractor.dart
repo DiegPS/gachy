@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../../../platform/windows/filesystem/shared_file_reader.dart';
+import '../../../domain/games/hoyo_game_profile.dart';
 import '../../../domain/models/wish_auth_context.dart';
 
 class WishUrlNotFoundException implements Exception {
@@ -33,9 +34,12 @@ class WishUrlExtractor {
   };
 
   /// Extracts the active ephemeral WishAuthContext from the `data_2` file at [data2Path].
-  static Future<WishAuthContext> extractFromCacheFile(String data2Path) async {
+  static Future<WishAuthContext> extractFromCacheFile(
+    String data2Path, {
+    HoyoGameProfile profile = HoyoGameProfile.genshin,
+  }) async {
     final bytes = await SharedFileReader.readFile(data2Path);
-    return extractFromBytes(bytes);
+    return extractFromBytes(bytes, profile: profile);
   }
 
   /// Returns distinct official auth contexts in reverse physical occurrence
@@ -43,22 +47,29 @@ class WishUrlExtractor {
   /// the URL timestamp proves credential validity; callers must validate them
   /// against the official endpoint without persisting the authkeys.
   static Future<List<WishAuthContext>> extractCandidatesFromCacheFile(
-    String data2Path,
-  ) async {
+    String data2Path, {
+    HoyoGameProfile profile = HoyoGameProfile.genshin,
+  }) async {
     final bytes = await SharedFileReader.readFile(data2Path);
-    return extractCandidatesFromBytes(bytes);
+    return extractCandidatesFromBytes(bytes, profile: profile);
   }
 
   /// Extracts WishAuthContext from raw cache bytes
-  static WishAuthContext extractFromBytes(Uint8List bytes) {
-    return extractCandidatesFromBytes(bytes).first;
+  static WishAuthContext extractFromBytes(
+    Uint8List bytes, {
+    HoyoGameProfile profile = HoyoGameProfile.genshin,
+  }) {
+    return extractCandidatesFromBytes(bytes, profile: profile).first;
   }
 
-  static List<WishAuthContext> extractCandidatesFromBytes(Uint8List bytes) {
+  static List<WishAuthContext> extractCandidatesFromBytes(
+    Uint8List bytes, {
+    HoyoGameProfile profile = HoyoGameProfile.genshin,
+  }) {
     // Latin-1 maps 0x00-0xFF 1-to-1 without UTF-8 decode failures on binary data
     final text = latin1.decode(bytes, allowInvalid: true);
 
-    final matches = _findGachaUrls(text);
+    final matches = _findGachaUrls(text, profile);
     if (matches.isEmpty) {
       throw const WishUrlNotFoundException();
     }
@@ -68,12 +79,12 @@ class WishUrlExtractor {
     for (final uri in matches.reversed) {
       final authkey = uri.queryParameters['authkey'];
       if (authkey == null || !seenAuthkeys.add(authkey)) continue;
-      candidates.add(_toAuthContext(uri));
+      candidates.add(_toAuthContext(uri, profile));
     }
     return candidates;
   }
 
-  static List<Uri> _findGachaUrls(String text) {
+  static List<Uri> _findGachaUrls(String text, HoyoGameProfile profile) {
     final candidateUrls = <Uri>[];
     // Strictly match https scheme
     final urlRegex = RegExp(r'https://[^\s\x00-\x1F"<>]+');
@@ -86,7 +97,7 @@ class WishUrlExtractor {
         final cleanUrl = _cleanUrlString(raw);
         final uri = Uri.parse(cleanUrl);
 
-        if (!_isValidGachaUri(uri)) {
+        if (!_isValidGachaUri(uri, profile)) {
           continue;
         }
 
@@ -99,7 +110,7 @@ class WishUrlExtractor {
     return candidateUrls;
   }
 
-  static bool _isValidGachaUri(Uri uri) {
+  static bool _isValidGachaUri(Uri uri, HoyoGameProfile profile) {
     // 1. Strict HTTPS scheme
     if (uri.scheme != 'https') return false;
 
@@ -109,9 +120,9 @@ class WishUrlExtractor {
     // 3. Trusted domain whitelist / suffix validation
     final host = uri.host.toLowerCase();
     final isTrustedHost =
-        _trustedExactHosts.contains(host) ||
-        host.endsWith('.hoyoverse.com') ||
-        host.endsWith('.mihoyo.com');
+        profile.allowedApiHosts.contains(host) ||
+        (profile.gameId == HoyoGameProfile.genshin.gameId &&
+            _trustedExactHosts.contains(host));
     if (!isTrustedHost) return false;
 
     // 4. Must contain non-empty authkey
@@ -121,8 +132,11 @@ class WishUrlExtractor {
     // 5. Validated path:
     // Either a direct API endpoint or a known official gacha webview page
     final path = uri.path.toLowerCase();
-    final isDirectApi = path.contains('/gacha_info/api/getgachalog');
+    final isDirectApi = profile.allowedApiMethods.any(
+      (method) => path.endsWith('/$method') || path.contains('/$method?'),
+    );
     final isKnownWebview =
+        profile.gameId == HoyoGameProfile.genshin.gameId &&
         (path.contains('/e20190909gacha') ||
             uri.queryParameters['auth_appid'] == 'webview_gacha') &&
         path.endsWith('/index.html');
@@ -150,16 +164,29 @@ class WishUrlExtractor {
     return clean;
   }
 
-  static WishAuthContext _toAuthContext(Uri uri) {
+  static WishAuthContext _toAuthContext(Uri uri, HoyoGameProfile profile) {
     final params = Map<String, String>.from(uri.queryParameters);
     final authkey = params['authkey'] ?? '';
-    final gameBiz = params['game_biz'] ?? 'hk4e_global';
+    final gameBiz = params['game_biz'] ?? profile.defaultGameBiz;
     final isChina =
         gameBiz.toLowerCase().contains('cn') ||
         uri.host.toLowerCase().contains('mihoyo.com');
 
-    // Always resolve to trusted official API endpoints, never synthesize arbitrary paths
-    final endpoint = isChina ? _chinaEndpoint : _globalEndpoint;
+    // Direct API URLs keep the exact official endpoint discovered in cache,
+    // including Star Rail's getLdGachaLog variant. Genshin webview URLs are
+    // normalized to its known API endpoint.
+    final lowerPath = uri.path.toLowerCase();
+    final isDirectApi = profile.allowedApiMethods.any(
+      (method) => lowerPath.endsWith('/$method'),
+    );
+    final endpoint = isDirectApi
+        ? Uri(
+            scheme: uri.scheme,
+            host: uri.host,
+            port: uri.hasPort ? uri.port : null,
+            path: uri.path,
+          ).toString()
+        : (isChina ? _chinaEndpoint : _globalEndpoint);
 
     return WishAuthContext(
       apiBaseUrl: endpoint,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../domain/models/wish.dart';
 import '../../../../domain/models/banner_type.dart';
+import '../../../../domain/games/hoyo_game_profile.dart';
 import '../../../../data/reference/server_time_helper.dart';
 import '../../../../core/formatting/app_date_time_formatter.dart';
 import '../../../../ui/tokens/app_tokens.dart';
@@ -43,12 +44,17 @@ class _ManualWishDialogState extends ConsumerState<ManualWishDialog> {
     return ServerRegion.resolve(
       accountServer: account?.server,
       uid: account?.uid,
+      gameId: account?.gameId ?? HoyoGameProfile.genshin.gameId,
     );
   }
 
   @override
   void initState() {
     super.initState();
+    final account = ref.read(activeAccountProvider);
+    _bannerType = HoyoGameProfile.forGame(
+      account?.gameId ?? HoyoGameProfile.genshin.gameId,
+    ).primaryBannerType;
     _selectedDate = ServerTimeHelper.utcToServerTime(
       DateTime.now().toUtc(),
       region: _serverRegion,
@@ -66,12 +72,12 @@ class _ManualWishDialogState extends ConsumerState<ManualWishDialog> {
     if (_rarity == 3 && _itemType == WishItemType.character) {
       return l10n.invalidThreeStarCharacter;
     }
-    if (_bannerType == BannerType.characterEvent &&
+    if (_bannerType.isLimitedPrimary &&
         _rarity == 5 &&
         _itemType == WishItemType.weapon) {
       return l10n.invalidWeaponOnCharacterBanner;
     }
-    if (_bannerType == BannerType.weaponEvent &&
+    if (_bannerType.isEquipmentEvent &&
         _rarity == 5 &&
         _itemType == WishItemType.character) {
       return l10n.invalidCharacterOnWeaponBanner;
@@ -114,7 +120,8 @@ class _ManualWishDialogState extends ConsumerState<ManualWishDialog> {
     final accountId = activeAcc.internalId;
 
     final wish = Wish(
-      id: 'manual_${DateTime.now().millisecondsSinceEpoch}',
+      gameId: activeAcc.gameId,
+      id: 'manual_${activeAcc.gameId.storageKey}_${activeAcc.internalId}_${DateTime.now().microsecondsSinceEpoch}',
       accountId: accountId,
       time: ServerTimeHelper.serverTimeToUtc(
         _selectedDate,
@@ -131,7 +138,7 @@ class _ManualWishDialogState extends ConsumerState<ManualWishDialog> {
       bannerName: null,
       source: WishSource.manual,
       pity: 1, // Will be dynamically recalculated across banner chain
-      result: _rarity == 5 ? WishResult.featured : WishResult.notApplicable,
+      result: _rarity == 5 ? WishResult.unknown : WishResult.notApplicable,
       createdAt: DateTime.now().toUtc(),
     );
 
@@ -143,6 +150,10 @@ class _ManualWishDialogState extends ConsumerState<ManualWishDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final hasActiveAccount = ref.watch(activeAccountProvider) != null;
+    final activeAccount = ref.watch(activeAccountProvider);
+    final profile = HoyoGameProfile.forGame(
+      activeAccount?.gameId ?? HoyoGameProfile.genshin.gameId,
+    );
     final validationError = hasActiveAccount
         ? _getValidationError()
         : l10n.noAccountOnboarding;
@@ -191,7 +202,12 @@ class _ManualWishDialogState extends ConsumerState<ManualWishDialog> {
                   ),
                   const SizedBox(height: AppSpacing.spacing2),
                   Text(
-                    _serverRegion.fixedUtcLabel,
+                    _serverRegion.fixedUtcLabelFor(
+                      HoyoGameProfile.forGame(
+                        ref.read(activeAccountProvider)?.gameId ??
+                            HoyoGameProfile.genshin.gameId,
+                      ).displayName,
+                    ),
                     style: AppTypography.labelSmall.copyWith(
                       color: context.appColors.textMuted,
                     ),
@@ -231,7 +247,7 @@ class _ManualWishDialogState extends ConsumerState<ManualWishDialog> {
               value: _bannerType,
               dropdownColor: context.appColors.surfaceOverlay,
               isExpanded: true,
-              items: BannerType.values.map((b) {
+              items: profile.visibleBannerTypes.map((b) {
                 return DropdownMenuItem(
                   value: b,
                   child: Text(_localizedBannerName(l10n, b)),
@@ -437,5 +453,6 @@ class _ManualWishDialogState extends ConsumerState<ManualWishDialog> {
         BannerType.standard => l10n.standardWish,
         BannerType.chronicled => l10n.chronicledBannerShort,
         BannerType.beginner => l10n.beginnerWish,
+        _ => type.displayName,
       };
 }

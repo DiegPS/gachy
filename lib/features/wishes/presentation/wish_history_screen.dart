@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/models/banner_type.dart';
+import '../../../domain/games/hoyo_game_profile.dart';
 import '../../../domain/models/wish.dart';
 import '../../../data/reference/server_time_helper.dart';
 import '../../../core/formatting/app_date_time_formatter.dart';
@@ -117,23 +118,27 @@ class _WishHistoryScreenState extends ConsumerState<WishHistoryScreen> {
           message:
               acquisitionContext == AcquisitionContext.nonGuaranteedFeatured
               ? l10n.acquisitionWinSavedFor(wish.itemName)
+              : acquisitionContext == AcquisitionContext.offBannerLoss
+              ? l10n.acquisitionLossSavedFor(wish.itemName)
               : l10n.acquisitionGuaranteeSavedFor(wish.itemName),
           type: AppToastType.info,
         );
       },
-      onRadianceResolutionChanged: (resolution) async {
-        await ref
-            .read(wishHistoryProvider.notifier)
-            .setRadianceResolution(wish, resolution);
-        if (!mounted) return;
-        AppToast.show(
-          context,
-          message: resolution == RadianceResolution.confirmed
-              ? l10n.radianceConfirmedFor(wish.itemName)
-              : l10n.normalFiftyFiftyConfirmedFor(wish.itemName),
-          type: AppToastType.info,
-        );
-      },
+      onRadianceResolutionChanged: wish.bannerType.isGenshin
+          ? (resolution) async {
+              await ref
+                  .read(wishHistoryProvider.notifier)
+                  .setRadianceResolution(wish, resolution);
+              if (!mounted) return;
+              AppToast.show(
+                context,
+                message: resolution == RadianceResolution.confirmed
+                    ? l10n.radianceConfirmedFor(wish.itemName)
+                    : l10n.normalFiftyFiftyConfirmedFor(wish.itemName),
+                type: AppToastType.info,
+              );
+            }
+          : null,
     );
   }
 
@@ -143,6 +148,9 @@ class _WishHistoryScreenState extends ConsumerState<WishHistoryScreen> {
     final state = ref.watch(wishHistoryProvider);
     final notifier = ref.read(wishHistoryProvider.notifier);
     final activeAccount = ref.watch(activeAccountProvider);
+    final gameProfile = HoyoGameProfile.forGame(
+      activeAccount?.gameId ?? HoyoGameProfile.genshin.gameId,
+    );
 
     return CallbackShortcuts(
       bindings: {
@@ -157,7 +165,9 @@ class _WishHistoryScreenState extends ConsumerState<WishHistoryScreen> {
           children: [
             // Section Header
             AppSectionHeader(
-              title: l10n.wishHistory,
+              title: gameProfile.gameId == HoyoGameProfile.genshin.gameId
+                  ? l10n.wishHistory
+                  : gameProfile.historyName,
               subtitle: l10n.wishHistorySubtitle,
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -179,7 +189,10 @@ class _WishHistoryScreenState extends ConsumerState<WishHistoryScreen> {
                   if (widget.onSyncFromGenshin != null) ...[
                     const SizedBox(width: AppSpacing.spacing8),
                     AppButton(
-                      label: l10n.syncFromGenshin,
+                      label:
+                          gameProfile.gameId == HoyoGameProfile.genshin.gameId
+                          ? l10n.syncFromGenshin
+                          : l10n.syncFromGame(gameProfile.displayName),
                       icon: const Icon(Icons.download),
                       variant: AppButtonVariant.primary,
                       onPressed: widget.onSyncFromGenshin,
@@ -195,21 +208,18 @@ class _WishHistoryScreenState extends ConsumerState<WishHistoryScreen> {
                 AppSegmentedControl<BannerType?>(
                   selectedValue: state.filters.selectedBanner,
                   items: [
-                    SegmentItem(
-                      value: BannerType.characterEvent,
-                      label: l10n.characterEvent,
-                      icon: const Icon(Icons.person),
-                    ),
-                    SegmentItem(
-                      value: BannerType.weaponEvent,
-                      label: l10n.weaponEvent,
-                      icon: const Icon(Icons.shield),
-                    ),
-                    SegmentItem(
-                      value: BannerType.standard,
-                      label: l10n.standardWish,
-                      icon: const Icon(Icons.stars),
-                    ),
+                    for (final banner in gameProfile.visibleBannerTypes)
+                      SegmentItem(
+                        value: banner,
+                        label: _localizedBannerName(l10n, banner),
+                        icon: Icon(
+                          banner == gameProfile.primaryBannerType
+                              ? Icons.person
+                              : banner == gameProfile.secondaryBannerType
+                              ? Icons.shield
+                              : Icons.stars,
+                        ),
+                      ),
                     SegmentItem(
                       value: null,
                       label: l10n.allWishes,
@@ -449,6 +459,7 @@ class _WishHistoryScreenState extends ConsumerState<WishHistoryScreen> {
           child: Row(
             children: [
               AppItemAvatar(
+                gameId: wish.gameId,
                 canonicalItemId:
                     wish.resolvedIdentity?.canonicalItemId ?? wish.itemId,
                 itemName: wish.itemName,
@@ -591,5 +602,6 @@ class _WishHistoryScreenState extends ConsumerState<WishHistoryScreen> {
         BannerType.standard => l10n.standardWish,
         BannerType.chronicled => l10n.chronicledBannerShort,
         BannerType.beginner => l10n.beginnerWish,
+        _ => type.displayName,
       };
 }

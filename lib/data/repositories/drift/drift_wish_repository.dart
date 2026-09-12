@@ -1,3 +1,4 @@
+import '../../../domain/games/game_id.dart';
 import '../../../domain/models/banner_type.dart';
 import '../../../domain/models/import_result.dart';
 import '../../../domain/models/wish.dart';
@@ -57,6 +58,9 @@ class DriftWishRepository implements WishRepository {
     final region = ServerRegion.resolve(
       accountServer: account?.server,
       uid: account?.uid,
+      gameId: account == null
+          ? GameId.genshinImpact
+          : GameId.fromStorage(account.gameId),
     );
 
     final allEntries = await _db.wishDao.getAllWishesAscending(accountId);
@@ -118,7 +122,15 @@ class DriftWishRepository implements WishRepository {
 
     final calculatedById = await _getCalculatedMap(accountId);
     final calculated = requested
-        .map((entry) => calculatedById[entry.id] ?? entry.toDomain())
+        .map((entry) {
+          final wish = calculatedById[entry.id];
+          if (wish == null) {
+            throw StateError(
+              'Wish ${entry.id} was omitted from the canonical pity projection',
+            );
+          }
+          return wish;
+        })
         .toList(growable: false);
     return _withRadianceReviewState(accountId, calculated);
   }
@@ -190,10 +202,9 @@ class DriftWishRepository implements WishRepository {
 
   @override
   Stream<List<Wish>> watchWishes(String accountId) {
-    return _db.wishDao.watchWishes(accountId).asyncMap((entries) async {
-      final map = await _getCalculatedMap(accountId);
-      return entries.map((e) => map[e.id] ?? e.toDomain()).toList();
-    });
+    return _db.wishDao
+        .watchWishes(accountId)
+        .asyncMap((entries) => _withCalculatedState(accountId, entries));
   }
 
   @override
@@ -220,8 +231,7 @@ class DriftWishRepository implements WishRepository {
       accountId: accountId,
       limit: limit,
     );
-    final map = await _getCalculatedMap(accountId);
-    return entries.map((e) => map[e.id] ?? e.toDomain()).toList();
+    return _withCalculatedState(accountId, entries);
   }
 
   Future<void> recalculateAllPity(String accountId) async {
@@ -238,6 +248,9 @@ class DriftWishRepository implements WishRepository {
     final region = ServerRegion.resolve(
       accountServer: account?.server,
       uid: account?.uid,
+      gameId: account == null
+          ? GameId.genshinImpact
+          : GameId.fromStorage(account.gameId),
     );
 
     final allEntries = await _db.wishDao.getAllWishesAscending(accountId);
@@ -275,6 +288,7 @@ class DriftWishRepository implements WishRepository {
   @override
   Future<void> insertWish(Wish wish) async {
     await _db.transaction(() async {
+      await _validateGameOwnership([wish]);
       await _db.wishDao.insertWish(wish.toCompanion());
       await _recalculatePityForBanner(wish.accountId, wish.bannerType);
     });
@@ -292,6 +306,7 @@ class DriftWishRepository implements WishRepository {
     final conflictList = <WishConflict>[];
 
     await _db.transaction(() async {
+      await _validateGameOwnership(wishes);
       // Group by account to ensure strict multi-account isolation during bulk insert
       final accountIds = wishes.map((w) => w.accountId).toSet();
       final existingMap = <(String, String), Wish>{};
@@ -376,9 +391,34 @@ class DriftWishRepository implements WishRepository {
   @override
   Future<void> updateWish(Wish wish) async {
     await _db.transaction(() async {
+      await _validateGameOwnership([wish]);
       await _db.wishDao.updateWish(wish.toCompanion());
       await _recalculatePityForBanner(wish.accountId, wish.bannerType);
     });
+  }
+
+  Future<void> _validateGameOwnership(Iterable<Wish> wishes) async {
+    final expectedByAccount = <String, GameId>{};
+    for (final wish in wishes) {
+      final prior = expectedByAccount[wish.accountId];
+      if (prior != null && prior != wish.gameId) {
+        throw StateError(
+          'One account cannot receive pull records from multiple games.',
+        );
+      }
+      expectedByAccount[wish.accountId] = wish.gameId;
+    }
+    for (final entry in expectedByAccount.entries) {
+      final account = await _db.accountDao.getAccountById(entry.key);
+      if (account == null) {
+        throw StateError('Cannot save pulls for a missing account.');
+      }
+      if (GameId.fromStorage(account.gameId) != entry.value) {
+        throw StateError(
+          'Pull game ${entry.value.storageKey} does not match account ${entry.key}.',
+        );
+      }
+    }
   }
 
   @override

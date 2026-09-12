@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../domain/models/wish.dart';
+import '../../../../../domain/games/game_id.dart';
 import '../../../../../ui/tokens/app_tokens.dart';
 import '../../../../../ui/components/app_bento_row.dart';
 import '../../../../../ui/components/app_card.dart';
@@ -8,28 +10,34 @@ import '../../../../../ui/components/app_badge.dart';
 import '../../../../../ui/components/app_splash_backdrop.dart';
 import '../../../providers/curious_insights_provider.dart';
 import '../../../../../l10n/generated/app_localizations.dart';
+import '../../../../accounts/providers/account_provider.dart';
 
-class NemesisAndFavoritesRow extends StatelessWidget {
+class NemesisAndFavoritesRow extends ConsumerWidget {
   final CuriousInsightsData data;
 
   const NemesisAndFavoritesRow({super.key, required this.data});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final gameId =
+        ref.watch(activeAccountProvider)?.gameId ?? GameId.genshinImpact;
     return LayoutBuilder(
       builder: (context, constraints) {
         final isVeryWide = constraints.maxWidth >= 1400;
         final isMedium = constraints.maxWidth >= 700;
 
-        final nemesisCard = _NemesisCard(nemesis: data.nemesis);
+        final nemesisCard = _NemesisCard(nemesis: data.nemesis, gameId: gameId);
         final repeatedCharCard = _RepeatedCharCard(
           item: data.mostRepeatedFourStar,
+          gameId: gameId,
         );
         final favoriteWeaponCard = _FavoriteFourStarWeaponCard(
           item: data.favoriteFourStarWeapon,
+          gameId: gameId,
         );
         final kingOfThreeCard = _KingOfThreeStarCard(
           item: data.kingOfThreeStarWeapons,
+          gameId: gameId,
         );
 
         if (isVeryWide) {
@@ -86,13 +94,15 @@ class NemesisAndFavoritesRow extends StatelessWidget {
 
 class _NemesisCard extends StatelessWidget {
   final NemesisInfo? nemesis;
+  final GameId gameId;
 
-  const _NemesisCard({required this.nemesis});
+  const _NemesisCard({required this.nemesis, required this.gameId});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return _InsightArtworkCard(
+      gameId: gameId,
       itemName: nemesis?.itemName,
       itemType: WishItemType.character,
       rarity: 5,
@@ -187,13 +197,15 @@ class _NemesisCard extends StatelessWidget {
 
 class _RepeatedCharCard extends StatelessWidget {
   final MostRepeatedItem? item;
+  final GameId gameId;
 
-  const _RepeatedCharCard({required this.item});
+  const _RepeatedCharCard({required this.item, required this.gameId});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return _InsightArtworkCard(
+      gameId: gameId,
       itemName: item?.itemName,
       itemType: WishItemType.character,
       rarity: 4,
@@ -292,13 +304,15 @@ class _RepeatedCharCard extends StatelessWidget {
 
 class _KingOfThreeStarCard extends StatelessWidget {
   final MostRepeatedItem? item;
+  final GameId gameId;
 
-  const _KingOfThreeStarCard({required this.item});
+  const _KingOfThreeStarCard({required this.item, required this.gameId});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return _InsightArtworkCard(
+      gameId: gameId,
       itemName: item?.itemName,
       itemType: WishItemType.weapon,
       rarity: 3,
@@ -392,13 +406,15 @@ class _KingOfThreeStarCard extends StatelessWidget {
 
 class _FavoriteFourStarWeaponCard extends StatelessWidget {
   final MostRepeatedItem? item;
+  final GameId gameId;
 
-  const _FavoriteFourStarWeaponCard({required this.item});
+  const _FavoriteFourStarWeaponCard({required this.item, required this.gameId});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return _InsightArtworkCard(
+      gameId: gameId,
       itemName: item?.itemName,
       itemType: WishItemType.weapon,
       rarity: 4,
@@ -501,6 +517,7 @@ class _InsightArtworkCard extends StatelessWidget {
   final int rarity;
   final Color borderColor;
   final Widget child;
+  final GameId gameId;
 
   const _InsightArtworkCard({
     required this.itemName,
@@ -508,6 +525,7 @@ class _InsightArtworkCard extends StatelessWidget {
     required this.rarity,
     required this.borderColor,
     required this.child,
+    required this.gameId,
   });
 
   @override
@@ -522,6 +540,7 @@ class _InsightArtworkCard extends StatelessWidget {
               child: child,
             )
           : AppSplashBackdrop(
+              gameId: gameId,
               key: ValueKey('insight-artwork-$resolvedName'),
               itemName: resolvedName,
               itemType: itemType,

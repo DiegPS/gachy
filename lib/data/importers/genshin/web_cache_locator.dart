@@ -21,11 +21,15 @@ class WebCacheLocator {
 
   /// Locates the active `data_2` cache file inside [gameDataDir]/webCaches.
   /// Iterates subdirectories ordered newest by last modified date.
-  static Future<String> locateData2File(String gameDataDir) async {
+  static Future<String> locateData2File(
+    String gameDataDir, {
+    String gameName = 'Genshin Impact',
+    String historyName = 'Wish History',
+  }) async {
     final webCachesDir = Directory(p.join(gameDataDir, 'webCaches'));
     if (!await webCachesDir.exists()) {
       throw WebCacheNotFoundException(
-        'The webCaches folder does not exist.\nPlease open Genshin Impact, open the Wish menu, open Wish History, then try again.',
+        'The webCaches folder does not exist.\nPlease open $gameName, open $historyName, then try again.',
         webCachesDir.path,
       );
     }
@@ -85,7 +89,7 @@ class WebCacheLocator {
     }
 
     throw WebCacheNotFoundException(
-      'Could not locate data_2 in any webCaches subfolder.\nPlease open Genshin Impact, open the Wish menu, open Wish History, then try again.',
+      'Could not locate data_2 in any webCaches subfolder.\nPlease open $gameName, open $historyName, then try again.',
       webCachesDir.path,
     );
   }

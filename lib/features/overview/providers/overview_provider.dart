@@ -2,12 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/models/pity_status.dart';
 import '../../../domain/models/resource_summary.dart';
+import '../../../domain/models/resource_state.dart';
+import '../../../domain/games/game_id.dart';
 import '../../../domain/models/wish.dart';
 import '../../../domain/services/planner_engine.dart';
 import '../../resources/providers/resource_provider.dart';
 import '../../planner/providers/planner_provider.dart';
 import '../../wishes/providers/wish_history_provider.dart';
 import '../../wishes/providers/pity_provider.dart';
+import '../../accounts/providers/account_provider.dart';
 export '../../wishes/providers/pity_provider.dart';
 export '../../wishes/providers/weapon_fate_provider.dart';
 export '../../wishes/providers/current_banner_provider.dart';
@@ -62,8 +65,12 @@ final overviewProvider = Provider<OverviewState>((ref) {
   final charPity = ref.watch(characterPityProvider);
   final weaponPity = ref.watch(weaponPityProvider);
   final standardPity = ref.watch(standardPityProvider);
-  final resources = ref.watch(resourceSummaryProvider);
-  final nextTargetPlan = ref.watch(nextTargetPlanProvider);
+  final isGenshin =
+      ref.watch(activeAccountProvider)?.gameId == GameId.genshinImpact;
+  final resources = isGenshin
+      ? ref.watch(resourceSummaryProvider)
+      : ResourceSummary.fromResources(const ResourceState());
+  final nextTargetPlan = isGenshin ? ref.watch(nextTargetPlanProvider) : null;
   final recentFiveStars = ref.watch(recentFiveStarsProvider);
   final allWishesAsync = ref.watch(allWishesForAccountProvider);
   final allWishes = allWishesAsync.value ?? const <Wish>[];

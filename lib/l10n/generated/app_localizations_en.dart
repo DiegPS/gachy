@@ -10,6 +10,75 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get chooseGame => 'Choose a game';
+
+  @override
+  String get chooseGameSubtitle =>
+      'Select the client whose gacha history you want to connect.';
+
+  @override
+  String get addGameAccount => 'Add game account';
+
+  @override
+  String get addGameAccountSubtitle =>
+      'Open the selected game\'s history and Gachy will identify its UID.';
+
+  @override
+  String get automaticGachaImport => 'Automatic gacha import';
+
+  @override
+  String get automaticGachaImportSubtitle =>
+      'Read the selected game\'s local history session and synchronize it securely.';
+
+  @override
+  String gameInstallationDetected(String game) {
+    return '$game installation detected';
+  }
+
+  @override
+  String searchingGameInstallation(String game) {
+    return 'Searching for $game';
+  }
+
+  @override
+  String historyCacheReady(String history) {
+    return '$history cache ready';
+  }
+
+  @override
+  String historyCacheNotReady(String history) {
+    return '$history cache not ready';
+  }
+
+  @override
+  String prepareGameHistory(String history) {
+    return 'Prepare $history';
+  }
+
+  @override
+  String prepareGameAccountSteps(String game, String history) {
+    return '1. Open $game with the account you want to add.\n2. Open $history and wait for it to load.\n3. Return to Gachy and check again.';
+  }
+
+  @override
+  String prepareGameHistorySteps(String game, String history) {
+    return '1. Open $game.\n2. Open $history and wait for it to load.\n3. Return to Gachy and check again.';
+  }
+
+  @override
+  String get pityForThisPool => 'Pity calculated independently for this pool';
+
+  @override
+  String syncFromGame(String game) {
+    return 'Sync from $game';
+  }
+
+  @override
+  String syncFromGameDescription(String history) {
+    return 'Read $history from the local game client.';
+  }
+
+  @override
   String get appTitle => 'Gachy';
 
   @override
@@ -455,10 +524,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noAccountOnboarding =>
-      'No account is configured yet. Add your Genshin Impact profile or import existing data to start tracking wishes, pity and your pull planner.';
+      'No account is configured yet. Add a supported HoYoverse game profile or import existing data to start tracking pulls and pity.';
 
   @override
-  String get importFromLocalGame => 'Import from Genshin (Local Game Bridge)';
+  String get importFromLocalGame => 'Import from a local game client';
 
   @override
   String get importExistingUigf => 'Import a UIGF file';
@@ -471,18 +540,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBody =>
-      'Find your Genshin Wish History, understand pity and guarantees, and keep older records available for planning.';
+      'Find your Genshin Impact, Honkai: Star Rail, or Zenless Zone Zero history, understand pity and guarantees, and keep older records available locally.';
 
   @override
   String get onboardingPrivacy =>
       'Stored locally on this device — never uploaded by Gachy';
 
   @override
-  String get onboardingPrimaryAction => 'Find my Genshin wish history';
+  String get onboardingPrimaryAction => 'Find my game history';
 
   @override
   String get onboardingLocalHint =>
-      'Open Wish History in Genshin once if Gachy cannot find it.';
+      'Choose your game, then open its pull history once if Gachy cannot find it.';
 
   @override
   String get onboardingOtherWays => 'Other ways to begin';
@@ -802,6 +871,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featuredItem => 'Featured';
 
   @override
+  String get confirmFiftyFiftyOutcome => 'Won the 50/50?';
+
+  @override
+  String get confirmSeventyFiveTwentyFiveOutcome => 'Won the 75/25?';
+
+  @override
   String get featuredUnknownAcquisitionTooltip =>
       'Featured item. The imported history does not contain enough earlier wishes to determine whether it was guaranteed or a 50/50 win.';
 
@@ -981,6 +1056,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get acquisitionGuaranteedChecked => 'Guaranteed ✓';
+
+  @override
+  String crossGameOutcomeQuestion(String name) {
+    return 'What happened when you obtained $name?';
+  }
+
+  @override
+  String get crossGameOutcomeExplanation =>
+      'Gachy does not yet have a verified historical featured-item catalog for this game. Your answer lets it calculate the next guarantee without guessing.';
+
+  @override
+  String acquisitionLost(String ratio) {
+    return 'Lost $ratio (standard item)';
+  }
+
+  @override
+  String acquisitionLostChecked(String ratio) {
+    return 'Lost $ratio ✓';
+  }
+
+  @override
+  String acquisitionLossSavedFor(String name) {
+    return 'Loss recorded for $name';
+  }
 
   @override
   String acquisitionWinSavedFor(String name) {
@@ -1922,6 +2021,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Interoperable wish migration using Uniformed Interchangeable GachaLog Format v4.2 • uigf.org';
 
   @override
+  String get openUigfStandard => 'Open the UIGF 4.2 specification';
+
+  @override
+  String get couldNotOpenUigfStandard =>
+      'Could not open the UIGF specification.';
+
+  @override
   String get exportUigf => 'Export UIGF 4.2';
 
   @override
@@ -2162,7 +2268,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get genshinDesktopCompanion => 'Genshin Impact desktop companion';
+  String get genshinDesktopCompanion => 'HoYoverse gacha history companion';
 
   @override
   String get desktopPackage => 'Windows desktop / MSIX';
@@ -2176,7 +2282,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licenseLegalese =>
-      'Unofficial Genshin Impact companion. Not affiliated with or endorsed by HoYoverse.';
+      'Unofficial companion for Genshin Impact, Honkai: Star Rail, and Zenless Zone Zero. Not affiliated with or endorsed by HoYoverse.';
 
   @override
   String get mitLicense => 'MIT License';

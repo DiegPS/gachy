@@ -31,6 +31,28 @@ class DbEnumCodec {
         return 'chronicled';
       case BannerType.beginner:
         return 'beginner';
+      case BannerType.hsrCharacterEvent:
+        return 'hsr_character_event';
+      case BannerType.hsrLightConeEvent:
+        return 'hsr_light_cone_event';
+      case BannerType.hsrCollaborationCharacter:
+        return 'hsr_collaboration_character';
+      case BannerType.hsrCollaborationLightCone:
+        return 'hsr_collaboration_light_cone';
+      case BannerType.hsrStandard:
+        return 'hsr_standard';
+      case BannerType.hsrDeparture:
+        return 'hsr_departure';
+      case BannerType.zzzExclusive:
+        return 'zzz_exclusive';
+      case BannerType.zzzWEngine:
+        return 'zzz_w_engine';
+      case BannerType.zzzStable:
+        return 'zzz_stable';
+      case BannerType.zzzBangboo:
+        return 'zzz_bangboo';
+      case BannerType.unknown:
+        return 'unknown';
     }
   }
 
@@ -46,8 +68,30 @@ class DbEnumCodec {
         return BannerType.chronicled;
       case 'beginner':
         return BannerType.beginner;
+      case 'hsr_character_event':
+        return BannerType.hsrCharacterEvent;
+      case 'hsr_light_cone_event':
+        return BannerType.hsrLightConeEvent;
+      case 'hsr_collaboration_character':
+        return BannerType.hsrCollaborationCharacter;
+      case 'hsr_collaboration_light_cone':
+        return BannerType.hsrCollaborationLightCone;
+      case 'hsr_standard':
+        return BannerType.hsrStandard;
+      case 'hsr_departure':
+        return BannerType.hsrDeparture;
+      case 'zzz_exclusive':
+        return BannerType.zzzExclusive;
+      case 'zzz_w_engine':
+        return BannerType.zzzWEngine;
+      case 'zzz_stable':
+        return BannerType.zzzStable;
+      case 'zzz_bangboo':
+        return BannerType.zzzBangboo;
+      case 'unknown':
+        return BannerType.unknown;
       default:
-        return BannerType.characterEvent;
+        return BannerType.unknown;
     }
   }
 
@@ -57,11 +101,17 @@ class DbEnumCodec {
         return 'character';
       case WishItemType.weapon:
         return 'weapon';
+      case WishItemType.companion:
+        return 'companion';
     }
   }
 
   static WishItemType itemTypeFromString(String raw) {
-    return raw == 'weapon' ? WishItemType.weapon : WishItemType.character;
+    return switch (raw) {
+      'weapon' => WishItemType.weapon,
+      'companion' => WishItemType.companion,
+      _ => WishItemType.character,
+    };
   }
 
   static String wishSourceToString(WishSource source) {
@@ -341,6 +391,7 @@ extension AccountDomainMapper on Account {
 
 extension WishMapper on WishEntry {
   Wish toDomain() => Wish(
+    gameId: DbEnumCodec.gameIdFromString(gameId),
     id: id,
     accountId: accountId,
     externalWishId: externalWishId,
@@ -351,6 +402,7 @@ extension WishMapper on WishEntry {
     rarity: rarity,
     gachaType: gachaType,
     bannerType: DbEnumCodec.bannerTypeFromString(bannerType),
+    bannerId: bannerId,
     bannerName: bannerName,
     source: DbEnumCodec.wishSourceFromString(source),
     importSessionId: importSessionId,
@@ -369,6 +421,7 @@ extension WishMapper on WishEntry {
 extension WishDomainMapper on Wish {
   WishesTableCompanion toCompanion() => WishesTableCompanion(
     id: Value(id),
+    gameId: Value(DbEnumCodec.gameIdToString(gameId)),
     accountId: Value(accountId),
     externalWishId: Value(externalWishId),
     time: Value(time.isUtc ? time : time.toUtc()),
@@ -378,6 +431,7 @@ extension WishDomainMapper on Wish {
     rarity: Value(rarity),
     gachaType: Value(gachaType),
     bannerType: Value(DbEnumCodec.bannerTypeToString(bannerType)),
+    bannerId: Value(bannerId),
     bannerName: Value(bannerName),
     source: Value(DbEnumCodec.wishSourceToString(source)),
     importSessionId: Value(importSessionId),

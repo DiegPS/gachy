@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/metadata/visual_metadata_service.dart';
 import '../../domain/models/wish.dart';
+import '../../domain/games/game_id.dart';
 import '../tokens/app_tokens.dart';
 
 /// An atmospheric backdrop component that asynchronously renders character or weapon
@@ -22,6 +23,7 @@ class AppSplashBackdrop extends ConsumerStatefulWidget {
   final double imageOpacity;
   final Widget? child;
   final BorderRadius? borderRadius;
+  final GameId gameId;
 
   const AppSplashBackdrop({
     super.key,
@@ -37,6 +39,7 @@ class AppSplashBackdrop extends ConsumerStatefulWidget {
     this.imageOpacity = 0.75,
     this.child,
     this.borderRadius,
+    this.gameId = GameId.genshinImpact,
   });
 
   @override
@@ -60,7 +63,8 @@ class _AppSplashBackdropState extends ConsumerState<AppSplashBackdrop> {
     if (oldWidget.canonicalItemId != widget.canonicalItemId ||
         oldWidget.itemName != widget.itemName ||
         oldWidget.secondaryCanonicalItemId != widget.secondaryCanonicalItemId ||
-        oldWidget.secondaryItemName != widget.secondaryItemName) {
+        oldWidget.secondaryItemName != widget.secondaryItemName ||
+        oldWidget.gameId != widget.gameId) {
       _imageFile = null;
       _secondaryImageFile = null;
       _loadSplash();
@@ -69,6 +73,7 @@ class _AppSplashBackdropState extends ConsumerState<AppSplashBackdrop> {
 
   Future<void> _loadSplash() async {
     final revision = ++_loadRevision;
+    if (widget.gameId != GameId.genshinImpact) return;
     final service = ref.read(visualMetadataServiceProvider);
 
     try {

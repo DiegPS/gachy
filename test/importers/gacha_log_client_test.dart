@@ -69,7 +69,7 @@ void main() {
         importSessionId: 'sess_1',
       );
 
-      expect(domainWish.id, 'wish_1709300000000000001');
+      expect(domainWish.id, 'pull_genshin_acc_test_1709300000000000001');
       expect(domainWish.itemName, 'Columbina');
       expect(domainWish.rarity, 5);
       expect(domainWish.itemType, WishItemType.character);

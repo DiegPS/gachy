@@ -1,5 +1,7 @@
 import '../../../domain/models/banner_type.dart';
 import '../../../domain/models/wish.dart';
+import '../../../domain/games/game_id.dart';
+import '../../../domain/games/hoyo_game_profile.dart';
 import '../../reference/server_time_helper.dart';
 
 class GachaResponseMapper {
@@ -11,6 +13,7 @@ class GachaResponseMapper {
     required String importSessionId,
     ServerRegion region = ServerRegion.america,
     String? rawLang,
+    HoyoGameProfile profile = HoyoGameProfile.genshin,
   }) {
     final rawId = raw['id'].toString();
     final rawGachaType = raw['gacha_type'].toString();
@@ -26,17 +29,19 @@ class GachaResponseMapper {
     );
 
     return Wish(
-      id: 'wish_$rawId',
+      gameId: profile.gameId,
+      id: 'pull_${profile.gameId.storageKey}_${accountInternalId}_$rawId',
       accountId: accountInternalId,
       externalWishId: rawId,
       time: parsedTimeUtc,
       itemName: rawName,
       itemId: (rawItemId != null && rawItemId.isNotEmpty) ? rawItemId : null,
       itemType: mapItemType(rawItemType),
-      rarity: int.tryParse(rawRankType) ?? 3,
+      rarity: profile.normalizeRarity(int.tryParse(rawRankType) ?? 3),
       gachaType: rawGachaType,
-      bannerType: mapBannerType(rawGachaType),
-      bannerName: bannerDisplayName(rawGachaType),
+      bannerType: mapBannerType(rawGachaType, profile: profile),
+      bannerId: raw['gacha_id']?.toString(),
+      bannerName: bannerDisplayName(rawGachaType, profile: profile),
       source: WishSource.automatic,
       importSessionId: importSessionId,
       rawLang: rawLang ?? (raw['lang'] as String?),
@@ -56,10 +61,19 @@ class GachaResponseMapper {
         lower.contains('キャラクター')) {
       return WishItemType.character;
     }
+    if (lower.contains('bangboo') || lower.contains('邦布')) {
+      return WishItemType.companion;
+    }
     return WishItemType.weapon;
   }
 
-  static BannerType mapBannerType(String gachaType) {
+  static BannerType mapBannerType(
+    String gachaType, {
+    HoyoGameProfile profile = HoyoGameProfile.genshin,
+  }) {
+    if (profile.gameId != GameId.genshinImpact) {
+      return profile.bannerTypeFor(gachaType);
+    }
     switch (gachaType) {
       case '301':
       case '400':
@@ -73,11 +87,17 @@ class GachaResponseMapper {
       case '100':
         return BannerType.beginner;
       default:
-        return BannerType.characterEvent;
+        return BannerType.unknown;
     }
   }
 
-  static String bannerDisplayName(String gachaType) {
+  static String bannerDisplayName(
+    String gachaType, {
+    HoyoGameProfile profile = HoyoGameProfile.genshin,
+  }) {
+    if (profile.gameId != GameId.genshinImpact) {
+      return profile.bannerNameFor(gachaType);
+    }
     switch (gachaType) {
       case '301':
         return 'Character Event Wish';

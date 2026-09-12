@@ -32,6 +32,7 @@ class MockLocalGameBridge implements LocalGameBridge {
 
   Completer<ImportResult>? importCompleter;
   LocalImportIntent? lastIntent;
+  void Function(ImportProgress)? progressListener;
 
   @override
   Future<GameDetectionResult> checkGameStatus() async {
@@ -46,6 +47,7 @@ class MockLocalGameBridge implements LocalGameBridge {
     LocalImportIntent intent = LocalImportIntent.synchronizeSelectedAccount,
   }) async {
     lastIntent = intent;
+    progressListener = onProgress;
     onProgress?.call(
       const ImportProgress(
         stage: 'downloading',
@@ -62,6 +64,48 @@ class MockLocalGameBridge implements LocalGameBridge {
 }
 
 void main() {
+  testWidgets(
+    'progress messages reserve two lines without resizing the panel',
+    (tester) async {
+      final mockBridge = MockLocalGameBridge()
+        ..importCompleter = Completer<ImportResult>();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [localGameBridgeProvider.overrideWithValue(mockBridge)],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: ImportDialog(onImportSuccess: () {})),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Import wishes'));
+      await tester.pump();
+
+      final panel = find.byKey(const Key('import-progress-panel'));
+      expect(panel, findsOneWidget);
+      final shortMessageHeight = tester.getSize(panel).height;
+
+      mockBridge.progressListener?.call(
+        const ImportProgress(
+          stage: 'downloading',
+          message: 'Downloading Character Event Warp collaboration history from page 12…',
+          progressFraction: 0.65,
+          itemsFetched: 20,
+        ),
+      );
+      await tester.pump();
+
+      expect(tester.getSize(panel).height, shortMessageHeight);
+      expect(tester.takeException(), isNull);
+
+      mockBridge.importCompleter!.complete(mockBridge.mockResult);
+      await tester.pumpAndSettle();
+    },
+  );
+
   testWidgets(
     'ImportDialog displays detection status and triggers import successfully',
     (tester) async {

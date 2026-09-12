@@ -9,10 +9,14 @@ export 'wish_outcome.dart';
 
 enum WishItemType {
   character,
-  weapon;
+  weapon,
+  companion;
 
-  String get displayName =>
-      this == WishItemType.character ? 'Character' : 'Weapon';
+  String get displayName => switch (this) {
+    WishItemType.character => 'Character',
+    WishItemType.weapon => 'Weapon',
+    WishItemType.companion => 'Bangboo',
+  };
 }
 
 enum WishResult {
@@ -63,7 +67,7 @@ enum WishSource {
 
 class Wish implements PullRecord {
   @override
-  GameId get gameId => GameId.genshinImpact;
+  final GameId gameId;
 
   @override
   String get recordId => id;
@@ -93,6 +97,7 @@ class Wish implements PullRecord {
   final int rarity; // 3, 4, 5
   final String gachaType;
   final BannerType bannerType;
+  final String? bannerId;
   final String? bannerName;
   final WishSource source;
   final String? importSessionId;
@@ -117,6 +122,7 @@ class Wish implements PullRecord {
   final WishResult? _legacyResult;
 
   const Wish({
+    this.gameId = GameId.genshinImpact,
     required this.id,
     required this.accountId,
     this.externalWishId,
@@ -128,6 +134,7 @@ class Wish implements PullRecord {
     required this.rarity,
     required this.gachaType,
     required this.bannerType,
+    this.bannerId,
     this.bannerName,
     required this.source,
     this.importSessionId,
@@ -189,6 +196,7 @@ class Wish implements PullRecord {
   bool get isThreeStar => rarity == 3;
 
   Wish copyWith({
+    GameId? gameId,
     String? id,
     String? accountId,
     String? externalWishId,
@@ -199,6 +207,7 @@ class Wish implements PullRecord {
     int? rarity,
     String? gachaType,
     BannerType? bannerType,
+    String? bannerId,
     String? bannerName,
     WishSource? source,
     String? importSessionId,
@@ -217,6 +226,7 @@ class Wish implements PullRecord {
     DateTime? createdAt,
   }) {
     return Wish(
+      gameId: gameId ?? this.gameId,
       id: id ?? this.id,
       accountId: accountId ?? this.accountId,
       externalWishId: externalWishId ?? this.externalWishId,
@@ -228,6 +238,7 @@ class Wish implements PullRecord {
       rarity: rarity ?? this.rarity,
       gachaType: gachaType ?? this.gachaType,
       bannerType: bannerType ?? this.bannerType,
+      bannerId: bannerId ?? this.bannerId,
       bannerName: bannerName ?? this.bannerName,
       source: source ?? this.source,
       importSessionId: importSessionId ?? this.importSessionId,
@@ -254,6 +265,7 @@ class Wish implements PullRecord {
   }
 
   Map<String, dynamic> toJson() => {
+    'gameId': gameId.storageKey,
     'id': id,
     'accountId': accountId,
     'externalWishId': externalWishId,
@@ -268,6 +280,7 @@ class Wish implements PullRecord {
     'rarity': rarity,
     'gachaType': gachaType,
     'bannerType': bannerType.name,
+    'bannerId': bannerId,
     'bannerName': bannerName,
     'source': source.name,
     'importSessionId': importSessionId,

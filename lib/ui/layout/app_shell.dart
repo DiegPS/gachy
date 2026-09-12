@@ -22,11 +22,14 @@ import '../../features/accounts/presentation/account_switcher_dialog.dart';
 import '../../features/accounts/providers/account_provider.dart';
 import '../../features/import/presentation/import_dialog.dart';
 import '../../features/import/presentation/import_source_dialog.dart';
+import '../../features/games/presentation/game_selection_dialog.dart';
+import '../../features/games/providers/game_provider.dart';
 import '../../features/import/presentation/file_import_flows.dart';
 import '../../features/import/providers/import_state_provider.dart';
 import '../../features/import/providers/background_sync_provider.dart';
 import '../../features/import/providers/import_execution_gate.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../domain/games/game_id.dart';
 
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
@@ -53,7 +56,9 @@ class _AppShellState extends ConsumerState<AppShell> {
       OverviewScreen(
         onOpenWishes: () => _selectDestination(SidebarDestination.wishes),
         onOpenPlanner: () => _selectDestination(SidebarDestination.planner),
-        onSyncFromGenshin: _openAutomaticImportDialog,
+        // There is no active account on first run, so let the user choose the
+        // game before attempting to discover its local history.
+        onSyncFromGenshin: _openAddAccountDialog,
         onImportUigf: () => showUigfImportFlow(context, ref),
         onAddAccount: _openAddAccountDialog,
       ),
@@ -83,6 +88,8 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   List<CommandAction> _commands() {
     final l10n = AppLocalizations.of(context);
+    final isGenshin =
+        ref.read(activeAccountProvider)?.gameId == GameId.genshinImpact;
     return [
       CommandAction(
         title: l10n.importWishes,
@@ -101,12 +108,13 @@ class _AppShellState extends ConsumerState<AppShell> {
         activator: const SingleActivator(LogicalKeyboardKey.keyA, alt: true),
         onSelect: _showAccountSwitcher,
       ),
-      CommandAction(
-        title: l10n.openPlanner,
-        category: l10n.navigation,
-        icon: Icons.event_note_outlined,
-        onSelect: () => _selectDestination(SidebarDestination.planner),
-      ),
+      if (isGenshin)
+        CommandAction(
+          title: l10n.openPlanner,
+          category: l10n.navigation,
+          icon: Icons.event_note_outlined,
+          onSelect: () => _selectDestination(SidebarDestination.planner),
+        ),
       CommandAction(
         title: l10n.openHistory,
         category: l10n.navigation,
@@ -169,6 +177,10 @@ class _AppShellState extends ConsumerState<AppShell> {
   }
 
   void _selectDestination(SidebarDestination destination) {
+    if (destination == SidebarDestination.planner &&
+        ref.read(activeAccountProvider)?.gameId != GameId.genshinImpact) {
+      return;
+    }
     if (_currentDestination == destination) return;
     setState(() {
       _visitedDestinations.add(destination);
@@ -178,7 +190,12 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   Future<void> _openImportMenu() async {
     if (_showGlobalImportAlreadyRunning()) return;
-    final source = await ImportSourceDialog.show(context);
+    final source = await ImportSourceDialog.show(
+      context,
+      gameId:
+          ref.read(activeAccountProvider)?.gameId ??
+          ref.read(activeGameIdProvider),
+    );
     if (!mounted || source == null) return;
     switch (source) {
       case ImportSource.genshinClient:
@@ -198,6 +215,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     final l10n = AppLocalizations.of(context);
     ImportDialog.show(
       context,
+      gameId:
+          ref.read(activeAccountProvider)?.gameId ??
+          ref.read(activeGameIdProvider),
       onImportSuccess: () {
         ref.read(wishHistoryProvider.notifier).loadWishes();
         final result = ref.read(importStateProvider).result;
@@ -223,12 +243,16 @@ class _AppShellState extends ConsumerState<AppShell> {
     AccountSwitcherDialog.show(context, onAddAccount: _openAddAccountDialog);
   }
 
-  void _openAddAccountDialog() {
+  Future<void> _openAddAccountDialog() async {
     if (_showGlobalImportAlreadyRunning()) return;
+    final gameId = await GameSelectionDialog.show(context);
+    if (!mounted || gameId == null) return;
+    ref.read(activeGameIdProvider.notifier).select(gameId);
     final l10n = AppLocalizations.of(context);
     ImportDialog.show(
       context,
       mode: ImportDialogMode.addAccount,
+      gameId: gameId,
       onImportSuccess: () {
         ref.invalidate(activeAccountBootstrapProvider);
         ref.read(wishHistoryProvider.notifier).loadWishes();
@@ -263,6 +287,16 @@ class _AppShellState extends ConsumerState<AppShell> {
     final settings = ref.watch(settingsProvider);
     final settingsNotifier = ref.read(settingsProvider.notifier);
     final importExecution = ref.watch(importExecutionGateProvider);
+    final activeAccount = ref.watch(activeAccountProvider);
+    final isGenshin = activeAccount?.gameId == GameId.genshinImpact;
+    ref.listen(activeAccountProvider, (_, next) {
+      if (next?.gameId != GameId.genshinImpact &&
+          _currentDestination == SidebarDestination.planner) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _selectDestination(SidebarDestination.overview);
+        });
+      }
+    });
 
     return CallbackShortcuts(
       bindings: {
@@ -301,8 +335,9 @@ class _AppShellState extends ConsumerState<AppShell> {
                       onDestinationSelected: _selectDestination,
                       isCollapsed: settings.collapseSidebar,
                       onToggleCollapse: () => settingsNotifier.toggleSidebar(),
-                      activeAccount: ref.watch(activeAccountProvider),
+                      activeAccount: activeAccount,
                       onSwitchAccount: _showAccountSwitcher,
+                      showPlanner: isGenshin,
                     ),
 
                     // Responsive Content Area

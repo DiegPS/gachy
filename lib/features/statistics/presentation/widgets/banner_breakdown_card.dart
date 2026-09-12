@@ -120,5 +120,6 @@ class BannerBreakdownCard extends StatelessWidget {
         BannerType.standard => l10n.standardWish,
         BannerType.chronicled => l10n.chronicledBannerShort,
         BannerType.beginner => l10n.beginnerWish,
+        _ => type.displayName,
       };
 }

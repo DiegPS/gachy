@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/reference/banner_catalog.dart';
 import '../../../domain/models/weapon_fate_state.dart';
 import '../../../domain/models/wish.dart';
+import '../../../domain/games/game_id.dart';
 import '../../../ui/tokens/app_tokens.dart';
 import '../../../ui/components/app_bento_row.dart';
 import '../../../ui/components/app_section_header.dart';
@@ -231,15 +232,19 @@ class OverviewScreen extends ConsumerWidget {
 
     final state = ref.watch(overviewProvider);
     final stats = ref.watch(statisticsProvider);
-    final currentCharacterBanners =
-        ref.watch(currentCharacterBannersProvider).value ?? const [];
+    final isGenshin = activeAccount.gameId == GameId.genshinImpact;
+    final currentCharacterBanners = isGenshin
+        ? ref.watch(currentCharacterBannersProvider).value ?? const []
+        : const <BannerEntry>[];
     final primaryCharacterBanner = currentCharacterBanners.isEmpty
         ? null
         : currentCharacterBanners.first;
     final secondaryCharacterBanner = currentCharacterBanners.length > 1
         ? currentCharacterBanners[1]
         : null;
-    final currentWeaponBanner = ref.watch(currentWeaponBannerProvider).value;
+    final currentWeaponBanner = isGenshin
+        ? ref.watch(currentWeaponBannerProvider).value
+        : null;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.spacing24),
@@ -260,12 +265,13 @@ class OverviewScreen extends ConsumerWidget {
                   onPressed: onOpenWishes,
                 ),
                 const SizedBox(width: AppSpacing.spacing8),
-                AppButton(
-                  label: l10n.openPlanner,
-                  icon: const Icon(Icons.calendar_today_outlined),
-                  variant: AppButtonVariant.primary,
-                  onPressed: onOpenPlanner,
-                ),
+                if (isGenshin)
+                  AppButton(
+                    label: l10n.openPlanner,
+                    icon: const Icon(Icons.calendar_today_outlined),
+                    variant: AppButtonVariant.primary,
+                    onPressed: onOpenPlanner,
+                  ),
               ],
             ),
           ),
@@ -281,15 +287,17 @@ class OverviewScreen extends ConsumerWidget {
                 secondaryCanonicalItemId:
                     secondaryCharacterBanner?.featuredItemId,
               );
-              final savings = SavingsSummaryCard(
-                resources: state.resources,
-                hasPlannerTarget: state.nextTargetPlan != null,
-                onOpenPlanner: onOpenPlanner,
-                onEdit: () => ResourceEditorDialog.show(
-                  context,
-                  state.resources.rawResources,
-                ),
-              );
+              final savings = isGenshin
+                  ? SavingsSummaryCard(
+                      resources: state.resources,
+                      hasPlannerTarget: state.nextTargetPlan != null,
+                      onOpenPlanner: onOpenPlanner,
+                      onEdit: () => ResourceEditorDialog.show(
+                        context,
+                        state.resources.rawResources,
+                      ),
+                    )
+                  : null;
               Widget paired(
                 Widget left,
                 Widget right, {
@@ -305,7 +313,9 @@ class OverviewScreen extends ConsumerWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (constraints.maxWidth >= 960)
+                  if (savings == null)
+                    hero
+                  else if (constraints.maxWidth >= 960)
                     paired(hero, savings)
                   else ...[
                     hero,
@@ -341,23 +351,29 @@ class OverviewScreen extends ConsumerWidget {
                         acquisitionContext ==
                             AcquisitionContext.nonGuaranteedFeatured
                         ? l10n.acquisitionWinSavedFor(wish.itemName)
+                        : acquisitionContext == AcquisitionContext.offBannerLoss
+                        ? l10n.acquisitionLossSavedFor(wish.itemName)
                         : l10n.acquisitionGuaranteeSavedFor(wish.itemName),
                     type: AppToastType.info,
                   );
                 },
-                onRadianceResolutionChanged: (resolution) async {
-                  await ref
-                      .read(wishHistoryProvider.notifier)
-                      .setRadianceResolution(wish, resolution);
-                  if (!context.mounted) return;
-                  AppToast.show(
-                    context,
-                    message: resolution == RadianceResolution.confirmed
-                        ? l10n.radianceConfirmedFor(wish.itemName)
-                        : l10n.normalFiftyFiftyConfirmedFor(wish.itemName),
-                    type: AppToastType.info,
-                  );
-                },
+                onRadianceResolutionChanged: wish.bannerType.isGenshin
+                    ? (resolution) async {
+                        await ref
+                            .read(wishHistoryProvider.notifier)
+                            .setRadianceResolution(wish, resolution);
+                        if (!context.mounted) return;
+                        AppToast.show(
+                          context,
+                          message: resolution == RadianceResolution.confirmed
+                              ? l10n.radianceConfirmedFor(wish.itemName)
+                              : l10n.normalFiftyFiftyConfirmedFor(
+                                  wish.itemName,
+                                ),
+                          type: AppToastType.info,
+                        );
+                      }
+                    : null,
               );
             },
           ),
@@ -369,10 +385,12 @@ class OverviewScreen extends ConsumerWidget {
             standardPity: state.standardPity,
             weaponBanner: currentWeaponBanner,
             onOpenWishes: onOpenWishes,
-            onConfigureFatePoints: () => _showFatePointDialog(context, ref),
+            onConfigureFatePoints: isGenshin
+                ? () => _showFatePointDialog(context, ref)
+                : null,
           ),
 
-          if (state.nextTargetPlan != null) ...[
+          if (isGenshin && state.nextTargetPlan != null) ...[
             const SizedBox(height: AppSpacing.spacing16),
             NextTargetCard(
               planResult: state.nextTargetPlan,

@@ -7,10 +7,11 @@ import 'package:crypto/crypto.dart';
 import '../../data/database/app_database.dart';
 import '../../data/importers/genshin/gacha_log_client.dart';
 import '../../data/importers/genshin/gacha_response_mapper.dart';
-import '../../data/importers/genshin/genshin_log_parser.dart';
 import '../../data/importers/genshin/log_sanitizer.dart';
 import '../../data/importers/genshin/web_cache_locator.dart';
 import '../../data/importers/genshin/wish_url_extractor.dart';
+import '../../data/importers/hoyo/hoyo_log_parser.dart';
+import '../games/hoyo_game_profile.dart';
 import '../games/game_id.dart';
 import '../models/account.dart';
 import '../models/cancellation_token.dart';
@@ -32,6 +33,7 @@ class GenshinWishImporter {
   final AppDatabase database;
   final GachaLogClient gachaClient;
   final BackupRepository? backupRepository;
+  final HoyoGameProfile profile;
 
   static const List<String> defaultBanners = ['301', '302', '200', '500'];
 
@@ -41,17 +43,26 @@ class GenshinWishImporter {
     required this.database,
     GachaLogClient? gachaClient,
     this.backupRepository,
+    this.profile = HoyoGameProfile.genshin,
   }) : gachaClient = gachaClient ?? GachaLogClient();
 
-  static String inferServerFromUid(String uid, {String? regionCode}) {
-    return ServerRegion.resolve(regionCode: regionCode, uid: uid).displayName;
+  static String inferServerFromUid(
+    String uid, {
+    String? regionCode,
+    GameId gameId = GameId.genshinImpact,
+  }) {
+    return ServerRegion.resolve(
+      regionCode: regionCode,
+      uid: uid,
+      gameId: gameId,
+    ).displayName;
   }
 
   /// Executes the full wish import workflow
   Future<ImportResult> execute({
     void Function(ImportProgress)? onProgress,
     bool fullRescan = false,
-    List<String> bannerCodes = defaultBanners,
+    List<String>? bannerCodes,
     String? overrideData2Path,
     WishAuthContext? injectedAuthContext,
     CancellationToken? cancellationToken,
@@ -72,6 +83,7 @@ class GenshinWishImporter {
     final conflictDetails = <WishConflict>[];
     var postImportBackupVerified = false;
     String? backupWarning;
+    final effectiveBannerCodes = bannerCodes ?? profile.bannerCodes;
 
     try {
       cancellationToken?.throwIfCancelled();
@@ -83,35 +95,41 @@ class GenshinWishImporter {
         String? data2Path = overrideData2Path;
         if (data2Path == null) {
           onProgress?.call(
-            const ImportProgress(
+            ImportProgress(
               stage: 'detecting',
-              message: 'Searching for local Genshin Impact game data...',
+              message:
+                  'Searching for local ${profile.displayName} game data...',
             ),
           );
 
-          final installInfo = await GenshinLogParser.locateAndParse();
+          final installInfo = await HoyoLogParser.locateAndParse(profile);
           if (installInfo == null) {
-            throw const WebCacheNotFoundException(
-              'Could not find Genshin Impact installation.\nPlease ensure Genshin Impact is installed.',
+            throw WebCacheNotFoundException(
+              'Could not find ${profile.displayName} installation.\nPlease ensure the game is installed and its ${profile.historyName} has been opened.',
             );
           }
 
           data2Path = await WebCacheLocator.locateData2File(
             installInfo.gameDataDir,
+            gameName: profile.displayName,
+            historyName: profile.historyName,
           );
         }
 
         cancellationToken?.throwIfCancelled();
 
         onProgress?.call(
-          const ImportProgress(
+          ImportProgress(
             stage: 'reading_cache',
-            message: 'Reading Wish History cache (data_2)...',
+            message: 'Reading ${profile.historyName} cache (data_2)...',
           ),
         );
 
         cachedAuthCandidates =
-            await WishUrlExtractor.extractCandidatesFromCacheFile(data2Path);
+            await WishUrlExtractor.extractCandidatesFromCacheFile(
+              data2Path,
+              profile: profile,
+            );
         authContext = cachedAuthCandidates.first;
       }
 
@@ -127,7 +145,7 @@ class GenshinWishImporter {
       // 2. Discover in-game UID via a quick preliminary call
       String? discoveredUid;
       final normalizedPreferredUid = preferredAccountUid?.trim();
-      final preliminaryBanners = ['301', '200', '302', '500'];
+      final preliminaryBanners = effectiveBannerCodes;
       final preliminaryPages = <String, List<Map<String, dynamic>>>{};
       var candidates = cachedAuthCandidates ?? [authContext];
       var preferredFingerprints = <String>{};
@@ -243,7 +261,7 @@ class GenshinWishImporter {
       final validatedAuthContext = authContext!;
       if (discoveredUid != null && discoveredUid.isNotEmpty) {
         await database.wishAuthBindingDao.remember(
-          gameId: GameId.genshinImpact,
+          gameId: profile.gameId,
           fingerprint: _authkeyFingerprint(validatedAuthContext),
           uid: discoveredUid,
           validatedAt: DateTime.now().toUtc(),
@@ -257,10 +275,11 @@ class GenshinWishImporter {
         final resolvedServer = inferServerFromUid(
           discoveredUid,
           regionCode: validatedAuthContext.additionalParams['region'],
+          gameId: profile.gameId,
         );
         final existing = await accountRepository.getAccountByUid(
           discoveredUid,
-          gameId: GameId.genshinImpact,
+          gameId: profile.gameId,
         );
         if (existing != null) {
           if (existing.server != resolvedServer) {
@@ -279,9 +298,9 @@ class GenshinWishImporter {
           final activeBeforeCreation = await accountRepository
               .getActiveAccount();
           targetAccount = Account(
-            gameId: GameId.genshinImpact,
+            gameId: profile.gameId,
             internalId: GameAccountKey(
-              gameId: GameId.genshinImpact,
+              gameId: profile.gameId,
               uid: discoveredUid,
             ).internalId,
             uid: discoveredUid,
@@ -298,7 +317,7 @@ class GenshinWishImporter {
       } else {
         // Fallback to currently active account if no wishes returned or UID unavailable
         final active = await accountRepository.getActiveAccount();
-        if (active != null) {
+        if (active != null && active.gameId == profile.gameId) {
           targetAccount = active;
         } else {
           throw const AccountIdentityUnavailableException();
@@ -341,13 +360,17 @@ class GenshinWishImporter {
         accountServer: targetAccount.server,
         regionCode: validatedAuthContext.additionalParams['region'],
         uid: discoveredUid ?? targetAccount.uid,
+        gameId: profile.gameId,
       );
 
-      for (int bIndex = 0; bIndex < bannerCodes.length; bIndex++) {
+      for (int bIndex = 0; bIndex < effectiveBannerCodes.length; bIndex++) {
         cancellationToken?.throwIfCancelled();
-        final bCode = bannerCodes[bIndex];
+        final bCode = effectiveBannerCodes[bIndex];
         final pagesBeforeBanner = totalPagesFetched;
-        final bannerName = GachaResponseMapper.bannerDisplayName(bCode);
+        final bannerName = GachaResponseMapper.bannerDisplayName(
+          bCode,
+          profile: profile,
+        );
         var checkpoint = await database.wishSyncDao.getCheckpoint(
           accountId: targetAccount.internalId,
           gachaType: bCode,
@@ -461,8 +484,8 @@ class GenshinWishImporter {
               pagesFetched: totalPagesFetched + page,
               itemsFetched: collectedWishes.length,
               progressFraction:
-                  (bIndex / bannerCodes.length) +
-                  ((page / 20.0).clamp(0.0, 0.9) / bannerCodes.length),
+                  (bIndex / effectiveBannerCodes.length) +
+                  ((page / 20.0).clamp(0.0, 0.9) / effectiveBannerCodes.length),
               message: 'Downloading $bannerName (Page $page)...',
             ),
           );
@@ -519,6 +542,7 @@ class GenshinWishImporter {
               importSessionId: sessionId!,
               region: serverRegion,
               rawLang: validatedAuthContext.lang,
+              profile: profile,
             );
           }).toList();
 
@@ -583,7 +607,7 @@ class GenshinWishImporter {
             currentBannerName: bannerName,
             pagesFetched: totalPagesFetched,
             itemsFetched: collectedWishes.length,
-            progressFraction: (bIndex + 0.95) / bannerCodes.length,
+            progressFraction: (bIndex + 0.95) / effectiveBannerCodes.length,
             message: 'Validating and saving $bannerName...',
           ),
         );
@@ -672,7 +696,7 @@ class GenshinWishImporter {
             : 'Full remote window scanned (${syncPlan.reason})';
 
         // Polite rate limit delay across banner boundaries
-        if (bIndex < bannerCodes.length - 1 &&
+        if (bIndex < effectiveBannerCodes.length - 1 &&
             gachaClient.requestDelay > Duration.zero) {
           await Future.delayed(gachaClient.requestDelay);
         }

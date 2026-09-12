@@ -7,7 +7,9 @@ import '../../../../ui/components/app_button.dart';
 import '../../../../ui/components/app_progress_bar.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../domain/models/import_progress.dart';
+import '../../../../domain/games/game_id.dart';
 import '../../../../domain/services/local_game_bridge.dart';
+import '../../../../domain/games/hoyo_game_profile.dart';
 import '../providers/import_state_provider.dart';
 
 enum ImportDialogMode { synchronize, addAccount }
@@ -16,12 +18,14 @@ class ImportDialog extends ConsumerStatefulWidget {
   final VoidCallback onImportSuccess;
   final VoidCallback? onNavigateToHistory;
   final ImportDialogMode mode;
+  final GameId gameId;
 
   const ImportDialog({
     super.key,
     required this.onImportSuccess,
     this.onNavigateToHistory,
     this.mode = ImportDialogMode.synchronize,
+    this.gameId = GameId.genshinImpact,
   });
 
   static Future<void> show(
@@ -29,22 +33,32 @@ class ImportDialog extends ConsumerStatefulWidget {
     required VoidCallback onImportSuccess,
     VoidCallback? onNavigateToHistory,
     ImportDialogMode mode = ImportDialogMode.synchronize,
+    GameId gameId = GameId.genshinImpact,
   }) {
     final l10n = AppLocalizations.of(context);
     return AppDialog.show(
       context: context,
-      title: mode == ImportDialogMode.addAccount
-          ? l10n.addAccountFromGenshin
-          : l10n.automaticWishImport,
+      title: gameId == GameId.genshinImpact
+          ? mode == ImportDialogMode.addAccount
+                ? l10n.addAccountFromGenshin
+                : l10n.automaticWishImport
+          : mode == ImportDialogMode.addAccount
+          ? l10n.addGameAccount
+          : l10n.automaticGachaImport,
       subtitle: mode == ImportDialogMode.addAccount
-          ? l10n.addAccountFromGenshinSubtitle
-          : l10n.automaticWishImportSubtitle,
+          ? gameId == GameId.genshinImpact
+                ? l10n.addAccountFromGenshinSubtitle
+                : l10n.addGameAccountSubtitle
+          : gameId == GameId.genshinImpact
+          ? l10n.automaticWishImportSubtitle
+          : l10n.automaticGachaImportSubtitle,
       barrierDismissible: false,
       showCloseButton: false,
       content: ImportDialog(
         onImportSuccess: onImportSuccess,
         onNavigateToHistory: onNavigateToHistory,
         mode: mode,
+        gameId: gameId,
       ),
     );
   }
@@ -97,6 +111,8 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
     final isRunning = det?.isGameRunning ?? false;
     final isCacheReady = det?.isWishHistoryAvailable ?? false;
     final isAddingAccount = widget.mode == ImportDialogMode.addAccount;
+    final game = HoyoGameProfile.forGame(widget.gameId);
+    final isGenshin = game.gameId == HoyoGameProfile.genshin.gameId;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -139,14 +155,18 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
               const SizedBox(height: AppSpacing.spacing12),
               _DetectionStatusRow(
                 label: isInstalled
-                    ? l10n.genshinInstallationDetected
-                    : l10n.searchingGenshinInstallation,
+                    ? isGenshin
+                          ? l10n.genshinInstallationDetected
+                          : l10n.gameInstallationDetected(game.displayName)
+                    : isGenshin
+                    ? l10n.searchingGenshinInstallation
+                    : l10n.searchingGameInstallation(game.displayName),
                 isDetected: isInstalled,
               ),
               const SizedBox(height: AppSpacing.spacing8),
               _DetectionStatusRow(
                 label: isRunning
-                    ? l10n.gameRunning(det?.processName ?? 'GenshinImpact.exe')
+                    ? l10n.gameRunning(det?.processName ?? game.displayName)
                     : l10n.gameNotRunningCacheWorks,
                 isDetected: isRunning,
                 neutralIfFalse: true,
@@ -154,8 +174,12 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
               const SizedBox(height: AppSpacing.spacing8),
               _DetectionStatusRow(
                 label: isCacheReady
-                    ? l10n.wishCacheReady
-                    : l10n.wishCacheNotReady,
+                    ? isGenshin
+                          ? l10n.wishCacheReady
+                          : l10n.historyCacheReady(game.historyName)
+                    : isGenshin
+                    ? l10n.wishCacheNotReady
+                    : l10n.historyCacheNotReady(game.historyName),
                 isDetected: isCacheReady,
               ),
             ],
@@ -189,7 +213,9 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
                     Text(
                       isAddingAccount
                           ? l10n.prepareNewAccount
-                          : l10n.prepareWishHistory,
+                          : isGenshin
+                          ? l10n.prepareWishHistory
+                          : l10n.prepareGameHistory(game.historyName),
                       style: AppTypography.labelSmall.copyWith(
                         color: context.appColors.warning,
                         fontWeight: FontWeight.w700,
@@ -200,8 +226,18 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
                 const SizedBox(height: AppSpacing.spacing8),
                 Text(
                   isAddingAccount
-                      ? l10n.prepareNewAccountSteps
-                      : l10n.prepareWishHistorySteps,
+                      ? isGenshin
+                            ? l10n.prepareNewAccountSteps
+                            : l10n.prepareGameAccountSteps(
+                                game.displayName,
+                                game.historyName,
+                              )
+                      : isGenshin
+                      ? l10n.prepareWishHistorySteps
+                      : l10n.prepareGameHistorySteps(
+                          game.displayName,
+                          game.historyName,
+                        ),
                   style: AppTypography.bodySmall.copyWith(
                     color: context.appColors.textSecondary,
                     height: 1.4,
@@ -304,6 +340,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
+          key: const Key('import-progress-panel'),
           padding: const EdgeInsets.all(AppSpacing.spacing16),
           decoration: BoxDecoration(
             color: context.appColors.surfaceCard,
@@ -371,7 +408,14 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
               ),
               const SizedBox(height: AppSpacing.spacing16),
               Text(
-                message,
+                // The trailing line break reserves two typographic lines
+                // without coupling the dialog to a hard-coded pixel height.
+                // Short and wrapped progress messages therefore occupy the
+                // same space while the importer moves between stages.
+                '$message\n',
+                key: const Key('import-progress-message'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: AppTypography.bodySmall.copyWith(
                   color: context.appColors.goldAccentLight,
                 ),

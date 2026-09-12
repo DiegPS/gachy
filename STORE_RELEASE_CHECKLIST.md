@@ -4,10 +4,11 @@
 
 - [x] `flutter analyze` reports no diagnostics.
 - [x] `flutter test` passes all non-environment-dependent tests.
-- [ ] Restore GitHub Actions after the repository is renamed to `gachy`.
+- [ ] Add a GitHub Actions Windows workflow; the new repository currently has no workflow.
 - [ ] Confirm GitHub Actions retains each verified Windows x64 release bundle for 14 days.
 - [ ] Local-machine acceptance passes against two real UIDs without mutating the production database.
-- [x] Live-network acceptance resolves current banners/artwork and performs an isolated incremental HoYoverse import.
+- [x] Genshin live-network acceptance resolves current banners/artwork and performs an isolated incremental import.
+- [ ] Repeat local-cache and live-network acceptance with real Honkai: Star Rail and Zenless Zone Zero accounts.
 - [x] The release/MSIX payload contains no demo account markers or persisted authkey values.
 - [x] `flutter build windows --release` succeeds.
 - [x] `dart run msix:create --store` produces the final-identity Partner Center MSIX.
@@ -16,13 +17,13 @@
 Latest Partner Center package evidence (2026-09-12):
 
 - Package: `build/windows/x64/runner/Release/gachy.msix`
-- Size: 21,477,649 bytes
-- SHA-256: `29D69679C08B80778519BE005A253F94771DB1F7F8C66AC0F37A0F1769D3550B`
+- Size: 20,482,641 bytes
+- SHA-256: `0A1B9AE7AAF905B57BAD035FE35A8CB8B03D1B59F926FFFEB96AEFAD08C71B04`
 - Identity: `DiegPS.Gachy`
 - Publisher: `CN=6BE6AE18-C648-4E5F-8FDA-7901A0B883EF`
 - Publisher display name: `DiegPS`
 - Signature status: unsigned, as required before Partner Center applies Store signing.
-- Payload inspection: 122 files; no legacy-brand filenames, database files, logs, authkeys, secrets, or demo markers found.
+- Payload inspection: 123 files; no legacy-brand filenames, database files, logs, authkeys, secrets, or demo markers found.
 - WACK is installed, but it requires administrator elevation and an active user
   session. Run `powershell -ExecutionPolicy Bypass -File tool/run_wack.ps1`
   from an elevated terminal against the final-identity package.
@@ -45,17 +46,18 @@ identical in every Store package; Microsoft assigns them to the reserved product
 ## Listing and policy
 
 - [x] Prepare publication-ready English and Spanish listing copy in `STORE_LISTING.md`.
-- [ ] Rename or create the GitHub repository at `DiegPS/gachy`, then publish `PRIVACY.md` and support there.
+- [x] Create the public GitHub repository at `DiegPS/gachy` and publish `PRIVACY.md`.
+- [ ] Enable public issue creation (or provide a support email/page); the current GitHub Issues page says issue creation is restricted.
 - [x] Generate final sanitized screenshots for English and Spanish listings.
 - [ ] Upload the prepared screenshots to both Partner Center listings.
 - [ ] Complete category, age rating, markets, pricing, and certification notes.
 - [x] Include the unofficial HoYoverse disclaimer and third-party notices.
 
-Prepared public publication fields (pending the GitHub repository rename):
+Prepared public publication fields:
 
 - Privacy policy: `https://github.com/DiegPS/gachy/blob/main/PRIVACY.md`
 - Support: `https://github.com/DiegPS/gachy/issues`
-- Both endpoints must return HTTP 200 before the Store submission is sent.
+- The privacy endpoint is public. Verify the chosen support channel accepts requests before submission.
 - Twelve sanitized 1920 × 1080 screenshots are ready under
   `store_assets/screenshots/en-US` and `store_assets/screenshots/es-MX`.
 
@@ -84,3 +86,6 @@ Pre-rebrand functional evidence (2026-09-10; repeat before final Gachy submissio
 - [ ] Do not declare the app as accessible in the Store listing while Windows UI Automation is intentionally disabled in `flutter_window.cpp`.
 - [ ] Confirm a clean Gachy 1.0 installation creates canonical schema 1 directly,
       with no pre-release migration or legacy-brand data path.
+- [ ] Capture at least one truthful HSR/ZZZ or game-selection screenshot if the
+      Store description advertises all three games; the existing twelve images
+      show the Genshin experience only.

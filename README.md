@@ -1,11 +1,16 @@
 # Gachy
 
-Gachy is an unofficial, local-first Genshin Impact companion for Windows. It preserves wish history in SQLite, calculates pity and guarantees, provides statistics, and plans future pulls without uploading the user's database or authentication material to a Gachy server.
+Gachy is an unofficial, local-first HoYoverse gacha-history companion for
+Windows. It imports and isolates Genshin Impact Wishes, Honkai: Star Rail Warps,
+and Zenless Zone Zero Signal Searches in SQLite, calculates pity per game and
+pool, and provides history and statistics without uploading the user's database
+or authentication material to a Gachy server. Planning and resource tracking
+remain Genshin-specific for now.
 
 ## Privacy and data flow
 
 - The SQLite database and backups remain on the user's computer.
-- Automatic import reads the URL previously cached by Genshin's Wish History WebView and sends its temporary `authkey` only to the matching HoYoverse endpoint.
+- Automatic import reads the URL cached by the selected game's in-client history WebView and sends its temporary `authkey` only to that game's exact allowlisted HoYoverse endpoint.
 - Authentication material is held only for the duration of an import and is sanitized from errors and logs.
 - Reference metadata and artwork can be downloaded from the sources listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - There is no analytics, advertising SDK, account registration, or Gachy cloud service.
@@ -53,4 +58,6 @@ acceptance requirements.
 
 The release checklist is maintained in [STORE_RELEASE_CHECKLIST.md](STORE_RELEASE_CHECKLIST.md), with prepared Partner Center fields in [STORE_SUBMISSION_METADATA.md](STORE_SUBMISSION_METADATA.md). Licensing and third-party attribution are in [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). See [SUPPORT.md](SUPPORT.md), [SECURITY.md](SECURITY.md), and [PRIVACY.md](PRIVACY.md) before sharing diagnostics or account data.
 
-Genshin Impact and related artwork are trademarks or copyrighted works of HoYoverse. This project is unofficial and is not affiliated with or endorsed by HoYoverse.
+Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, and related artwork are
+trademarks or copyrighted works of HoYoverse. This project is unofficial and is
+not affiliated with or endorsed by HoYoverse.

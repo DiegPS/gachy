@@ -133,9 +133,7 @@ class StatisticsCalculator {
     int wins = 0;
     int losses = 0;
     for (final w in fiveStars) {
-      if (w.bannerType == BannerType.characterEvent ||
-          w.gachaType == '301' ||
-          w.gachaType == '400') {
+      if (w.bannerType.isLimitedPrimary) {
         if (w.acquisitionContext == AcquisitionContext.nonGuaranteedFeatured) {
           wins++;
         } else if (w.acquisitionContext == AcquisitionContext.offBannerLoss) {
@@ -186,11 +184,9 @@ class StatisticsCalculator {
 
     // Banner Breakdown
     final List<BannerStatistic> bannerStats = [];
-    for (final bType in [
-      BannerType.characterEvent,
-      BannerType.weaponEvent,
-      BannerType.standard,
-    ]) {
+    final bannerTypes = <BannerType>{for (final wish in wishes) wish.bannerType}
+        .toList();
+    for (final bType in bannerTypes) {
       final bWishes = wishes.where((w) => w.bannerType == bType).toList();
       final bFiveStars = bWishes.where((w) => w.rarity == 5).toList();
       final bFourStars = bWishes.where((w) => w.rarity == 4).toList();

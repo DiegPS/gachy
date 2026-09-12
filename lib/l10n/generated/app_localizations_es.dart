@@ -10,6 +10,76 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get chooseGame => 'Elige un juego';
+
+  @override
+  String get chooseGameSubtitle =>
+      'Selecciona el cliente cuyo historial de gacha quieres conectar.';
+
+  @override
+  String get addGameAccount => 'Añadir cuenta de juego';
+
+  @override
+  String get addGameAccountSubtitle =>
+      'Abre el historial del juego seleccionado y Gachy identificará su UID.';
+
+  @override
+  String get automaticGachaImport => 'Importación automática de gacha';
+
+  @override
+  String get automaticGachaImportSubtitle =>
+      'Lee la sesión local del juego seleccionado y la sincroniza de forma segura.';
+
+  @override
+  String gameInstallationDetected(String game) {
+    return 'Instalación de $game detectada';
+  }
+
+  @override
+  String searchingGameInstallation(String game) {
+    return 'Buscando $game';
+  }
+
+  @override
+  String historyCacheReady(String history) {
+    return 'Caché de $history lista';
+  }
+
+  @override
+  String historyCacheNotReady(String history) {
+    return 'Caché de $history no disponible';
+  }
+
+  @override
+  String prepareGameHistory(String history) {
+    return 'Preparar $history';
+  }
+
+  @override
+  String prepareGameAccountSteps(String game, String history) {
+    return '1. Abre $game con la cuenta que quieres añadir.\n2. Abre $history y espera a que cargue.\n3. Regresa a Gachy y vuelve a comprobar.';
+  }
+
+  @override
+  String prepareGameHistorySteps(String game, String history) {
+    return '1. Abre $game.\n2. Abre $history y espera a que cargue.\n3. Regresa a Gachy y vuelve a comprobar.';
+  }
+
+  @override
+  String get pityForThisPool =>
+      'Pity calculado de forma independiente para este pool';
+
+  @override
+  String syncFromGame(String game) {
+    return 'Sincronizar desde $game';
+  }
+
+  @override
+  String syncFromGameDescription(String history) {
+    return 'Lee $history desde el cliente local del juego.';
+  }
+
+  @override
   String get appTitle => 'Gachy';
 
   @override
@@ -456,10 +526,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get noAccountOnboarding =>
-      'Todavía no hay una cuenta configurada. Añade tu perfil de Genshin Impact o importa tus datos para comenzar a registrar deseos, pity y planes.';
+      'Todavía no hay una cuenta configurada. Añade un perfil de un juego de HoYoverse compatible o importa tus datos para comenzar a registrar tiradas y pity.';
 
   @override
-  String get importFromLocalGame => 'Importar desde Genshin (conexión local)';
+  String get importFromLocalGame => 'Importar desde un cliente de juego local';
 
   @override
   String get importExistingUigf => 'Importar un archivo UIGF';
@@ -472,18 +542,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingBody =>
-      'Encuentra tu historial de deseos de Genshin, entiende el pity y las garantías, y conserva los registros antiguos para planificar.';
+      'Encuentra tu historial de Genshin Impact, Honkai: Star Rail o Zenless Zone Zero, entiende el pity y las garantías, y conserva los registros antiguos localmente.';
 
   @override
   String get onboardingPrivacy =>
       'Guardado localmente en este dispositivo — Gachy nunca lo sube';
 
   @override
-  String get onboardingPrimaryAction => 'Encontrar mi historial de Genshin';
+  String get onboardingPrimaryAction => 'Encontrar el historial de mi juego';
 
   @override
   String get onboardingLocalHint =>
-      'Abre una vez el historial en Genshin si Gachy no logra encontrarlo.';
+      'Elige tu juego y abre una vez su historial de tiradas si Gachy no logra encontrarlo.';
 
   @override
   String get onboardingOtherWays => 'Otras formas de comenzar';
@@ -805,6 +875,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get featuredItem => 'Promocional';
 
   @override
+  String get confirmFiftyFiftyOutcome => '¿Ganó el 50/50?';
+
+  @override
+  String get confirmSeventyFiveTwentyFiveOutcome => '¿Ganó el 75/25?';
+
+  @override
   String get featuredUnknownAcquisitionTooltip =>
       'Objeto promocional. El historial importado no contiene suficientes deseos anteriores para determinar si estaba garantizado o si fue un 50/50 ganado.';
 
@@ -987,6 +1063,30 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get acquisitionGuaranteedChecked => 'Garantizado ✓';
+
+  @override
+  String crossGameOutcomeQuestion(String name) {
+    return '¿Qué ocurrió cuando obtuviste a $name?';
+  }
+
+  @override
+  String get crossGameOutcomeExplanation =>
+      'Gachy todavía no tiene un catálogo histórico verificado de objetos promocionales para este juego. Tu respuesta permite calcular la siguiente garantía sin inventar datos.';
+
+  @override
+  String acquisitionLost(String ratio) {
+    return 'Perdió el $ratio (objeto permanente)';
+  }
+
+  @override
+  String acquisitionLostChecked(String ratio) {
+    return 'Perdió el $ratio ✓';
+  }
+
+  @override
+  String acquisitionLossSavedFor(String name) {
+    return 'Derrota registrada para $name';
+  }
 
   @override
   String acquisitionWinSavedFor(String name) {
@@ -1933,6 +2033,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Migración interoperable mediante Uniformed Interchangeable GachaLog Format v4.2 • uigf.org';
 
   @override
+  String get openUigfStandard => 'Abrir la especificación UIGF 4.2';
+
+  @override
+  String get couldNotOpenUigfStandard =>
+      'No se pudo abrir la especificación UIGF.';
+
+  @override
   String get exportUigf => 'Exportar UIGF 4.2';
 
   @override
@@ -2181,7 +2288,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get genshinDesktopCompanion =>
-      'Aplicación complementaria de Genshin Impact para escritorio';
+      'Aplicación complementaria de historiales gacha de HoYoverse';
 
   @override
   String get desktopPackage => 'Escritorio de Windows / MSIX';
@@ -2195,7 +2302,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get licenseLegalese =>
-      'Aplicación complementaria no oficial de Genshin Impact. No está afiliada ni respaldada por HoYoverse.';
+      'Aplicación complementaria no oficial de Genshin Impact, Honkai: Star Rail y Zenless Zone Zero. No está afiliada ni respaldada por HoYoverse.';
 
   @override
   String get mitLicense => 'Licencia MIT';

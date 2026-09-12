@@ -1,4 +1,5 @@
 import '../../data/reference/banner_catalog.dart';
+import '../games/game_id.dart';
 import '../models/wish.dart';
 import '../models/banner_type.dart';
 import '../models/pity_status.dart';
@@ -68,13 +69,15 @@ class PityCalculator {
       if (wish.rarity == 5) {
         hasEncounteredFiveStarCount++;
 
-        var outcome = BannerCatalog.resolveOutcome(
-          wish: wish,
-          priorGuarantee: currentGuarantee,
-          region: region,
-          server: server,
-          uid: uid,
-        );
+        var outcome = wish.gameId == GameId.genshinImpact
+            ? BannerCatalog.resolveOutcome(
+                wish: wish,
+                priorGuarantee: currentGuarantee,
+                region: region,
+                server: server,
+                uid: uid,
+              )
+            : _safeCrossGameOutcome(wish);
 
         // A catalog can prove that an item was featured while the first
         // visible pull still lacks the guarantee state that preceded it. In
@@ -101,6 +104,7 @@ class PityCalculator {
             wish.radianceResolution == RadianceResolution.confirmed ||
             wish.radianceResolution == RadianceResolution.notTriggered;
         final isRadianceEligible =
+            wish.gameId == GameId.genshinImpact &&
             outcome.acquisitionContext ==
                 AcquisitionContext.nonGuaranteedFeatured &&
             wish.time.isAfter(BannerCatalog.capturingRadianceLaunchDate);
@@ -175,6 +179,44 @@ class PityCalculator {
       isHistoryComplete: isComplete,
       currentGuarantee: currentGuarantee,
       wishesWithCalculatedPity: RadianceReviewPolicy.apply(updatedWishes),
+    );
+  }
+
+  WishOutcome _safeCrossGameOutcome(Wish wish) {
+    final isStandard = switch (wish.bannerType) {
+      BannerType.hsrStandard ||
+      BannerType.hsrDeparture ||
+      BannerType.zzzStable ||
+      BannerType.zzzBangboo => true,
+      _ => false,
+    };
+    final explicitContext = wish.acquisitionContext;
+    final hasExplicitAnswer =
+        explicitContext == AcquisitionContext.offBannerLoss ||
+        explicitContext == AcquisitionContext.guaranteed ||
+        explicitContext == AcquisitionContext.nonGuaranteedFeatured;
+    final featuredStatus = switch (explicitContext) {
+      AcquisitionContext.offBannerLoss => FeaturedStatus.offBanner,
+      AcquisitionContext.guaranteed ||
+      AcquisitionContext.nonGuaranteedFeatured => FeaturedStatus.featured,
+      _ => FeaturedStatus.unknown,
+    };
+    return WishOutcome(
+      featuredStatus: isStandard
+          ? FeaturedStatus.notApplicable
+          : featuredStatus,
+      acquisitionContext: isStandard
+          ? AcquisitionContext.notApplicable
+          : hasExplicitAnswer
+          ? explicitContext
+          : AcquisitionContext.unknown,
+      radianceResolution: RadianceResolution.notApplicable,
+      catalogVersion: 0,
+      diagnostic: isStandard
+          ? 'The pool has no featured win/loss state.'
+          : hasExplicitAnswer
+          ? 'The outcome was classified from an explicit user answer.'
+          : 'Featured metadata is not available for this game and pool.',
     );
   }
 }

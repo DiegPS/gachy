@@ -11,14 +11,15 @@ Gachy
 
 ### Short description
 
-A private, local-first Genshin Impact wish tracker, pity analyzer, and pull planner for Windows.
+A private, local-first gacha history and pity tracker for three HoYoverse games on Windows.
 
 ### Description
 
-Gachy turns your local Genshin Impact Wish History into a clear, visual picture
-of your account. Track pity and guarantees across banner types, explore your
-pull history and statistics, and plan future characters and weapons using the
-resources you actually have.
+Gachy turns your local Genshin Impact Wish History, Honkai: Star Rail Warp
+History, and Zenless Zone Zero Signal Search History into a clear visual
+picture of each account. Track pity and guarantees by game and banner type,
+then explore your pull history and statistics. Genshin profiles also include a
+resource and pull planner.
 
 Your history is stored in a local SQLite database on your computer. Gachy has no
 account service, analytics SDK, advertising, or proprietary cloud database. A
@@ -28,28 +29,29 @@ or clipboard.
 
 Key features:
 
-- Direct and incremental Wish History synchronization for multiple UIDs.
-- Character, weapon, standard, and chronicled wish history with cursor pagination.
-- Pity, guarantee, 50/50, and user-confirmed Capturing Radiance analysis.
+- Direct and incremental synchronization for Genshin Impact, Honkai: Star Rail, and Zenless Zone Zero.
+- Strictly isolated game profiles, UIDs, histories, banners, and pity chains.
+- Character, equipment, standard, beginner, collaboration, and Bangboo pools as supported by each game.
+- Pity and guarantee analysis, including user-confirmed outcomes when history alone is inconclusive.
 - Current banner artwork and historical banner reconciliation.
 - Visual statistics, recent five-star timeline, and planning scenarios.
-- UIGF 4.2 import/export and verified full SQLite recovery snapshots.
+- UIGF 4.2 import/export for `hk4e`, `hkrpg`, and `nap`, plus verified full SQLite recovery snapshots.
 - System, dark, and light themes in English and Spanish.
 - Local image and reference-data caches with resilient source failover.
 
 Gachy is an unofficial companion and is not affiliated with or endorsed by
-HoYoverse. Genshin Impact names, characters, weapons, icons, and artwork belong
-to HoYoverse or their respective rights holders.
+HoYoverse. Genshin Impact, Honkai: Star Rail, and Zenless Zone Zero names and
+related materials belong to HoYoverse or their respective rights holders.
 
 ### Search terms
 
-Genshin Impact, wish history, pity tracker, wish tracker, pull planner, UIGF, gacha statistics
+Genshin Impact, Honkai Star Rail, Zenless Zone Zero, wish history, warp tracker, signal search, pity tracker, UIGF
 
 ### Version 1.0.0 notes
 
-Initial release with multi-account incremental synchronization, Wish History,
-Overview, Statistics, Planner, UIGF 4.2 transfer, verified backups, bilingual UI,
-and System/Dark/Light themes.
+Initial release with three-game history support, isolated multi-account
+incremental synchronization, Overview, Statistics, Genshin planning, UIGF 4.2
+transfer, verified backups, bilingual UI, and System/Dark/Light themes.
 
 ## Español (México)
 
@@ -59,14 +61,15 @@ Gachy
 
 ### Descripción breve
 
-Un historial de deseos, analizador de pity y planificador local y privado para Genshin Impact en Windows.
+Un historial gacha y analizador de pity local y privado para tres juegos de HoYoverse en Windows.
 
 ### Descripción
 
-Gachy convierte tu Historial de deseos local de Genshin Impact en una vista
-clara y visual de tu cuenta. Consulta el pity y las garantías de cada tipo de
-banner, explora tu historial y estadísticas, y planifica futuros personajes y
-armas con los recursos que realmente tienes.
+Gachy convierte el Historial de deseos de Genshin Impact, el Historial de saltos
+de Honkai: Star Rail y el Historial de búsqueda de señales de Zenless Zone Zero
+en una vista clara de cada cuenta. Consulta el pity y las garantías según el
+juego y el tipo de banner, y explora tu historial y estadísticas. Los perfiles
+de Genshin también incluyen un planificador de recursos y tiradas.
 
 Tu historial se guarda en una base SQLite local en tu computadora. Gachy no
 tiene servicio de cuentas, SDK de analítica, publicidad ni una base de datos
@@ -76,28 +79,31 @@ en la base de datos, respaldos, registros, interfaz o portapapeles.
 
 Funciones principales:
 
-- Sincronización directa e incremental del Historial de deseos para varios UID.
-- Historial de banners de personaje, arma, permanente y crónica con paginación por cursor.
-- Análisis de pity, garantía, 50/50 y Resplandor Capturante confirmado por el usuario.
+- Sincronización directa e incremental para Genshin Impact, Honkai: Star Rail y Zenless Zone Zero.
+- Perfiles, UID, historiales, banners y cadenas de pity estrictamente aislados por juego.
+- Pools de personaje, equipamiento, permanente, principiante, colaboración y Bangboo según cada juego.
+- Análisis de pity y garantía, con confirmación del usuario cuando el historial no permite concluir el resultado.
 - Imágenes de banners actuales y conciliación de banners históricos.
 - Estadísticas visuales, cronología de cinco estrellas y escenarios de planificación.
-- Importación y exportación UIGF 4.2 y puntos de recuperación SQLite verificados.
+- Importación y exportación UIGF 4.2 para `hk4e`, `hkrpg` y `nap`, y puntos de recuperación SQLite verificados.
 - Temas del sistema, oscuro y claro en español e inglés.
 - Caché local de imágenes y referencias con fuentes alternativas automáticas.
 
 Gachy es una aplicación complementaria no oficial y no está afiliada ni
-respaldada por HoYoverse. Los nombres, personajes, armas, iconos e imágenes de
-Genshin Impact pertenecen a HoYoverse o a sus respectivos titulares.
+respaldada por HoYoverse. Los nombres y materiales relacionados con Genshin
+Impact, Honkai: Star Rail y Zenless Zone Zero pertenecen a HoYoverse o a sus
+respectivos titulares.
 
 ### Términos de búsqueda
 
-Genshin Impact, historial de deseos, pity, contador de pity, planificador, UIGF, estadísticas gacha
+Genshin Impact, Honkai Star Rail, Zenless Zone Zero, historial, saltos, señales, pity, UIGF, estadísticas gacha
 
 ### Novedades de la versión 1.0.0
 
-Primera versión con sincronización incremental multicuenta, Historial de deseos,
-Resumen, Estadísticas, Planificador, transferencia UIGF 4.2, respaldos
-verificados, interfaz bilingüe y temas del sistema, oscuro y claro.
+Primera versión con soporte de historial para tres juegos, sincronización
+incremental multicuenta aislada, Resumen, Estadísticas, planificación de
+Genshin, transferencia UIGF 4.2, respaldos verificados, interfaz bilingüe y
+temas del sistema, oscuro y claro.
 
 ## Required publication fields
 

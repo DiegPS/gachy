@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../../domain/models/account.dart';
 import '../../../../domain/games/game_id.dart';
+import '../../../../domain/games/hoyo_game_profile.dart';
 import '../../../../domain/models/backup_record.dart';
 import '../../../../domain/models/import_result.dart';
 import '../../../../domain/models/wish.dart';
@@ -17,6 +18,7 @@ import '../mappers/uigf_time_mapper.dart';
 import '../models/uigf_42_document.dart';
 import '../models/uigf_42_hk4e_account.dart';
 import '../models/uigf_42_hk4e_ugc_account.dart';
+import '../models/uigf_42_game_account.dart';
 import '../validation/uigf_validation_result.dart';
 import 'uigf_42_exporter.dart';
 import 'uigf_42_importer.dart';
@@ -137,6 +139,58 @@ class UigfTransferService {
       ugc += account.list.length;
     }
 
+    Future<void> previewGame(
+      GameId gameId,
+      List<Uigf42GameAccount> accounts,
+    ) async {
+      final profile = HoyoGameProfile.forGame(gameId);
+      for (final account in accounts) {
+        final uid = account.uid.trim();
+        uids.add('${gameId.storageKey}:$uid');
+        total += account.list.length;
+        final existing = await accountRepository.getAccountByUid(
+          uid,
+          gameId: gameId,
+        );
+        if (existing == null) {
+          incoming += account.list.length;
+          continue;
+        }
+        final existingById = {
+          for (final pull in await wishRepository.getByExternalIds(
+            existing.internalId,
+            account.list.map((pull) => pull.id),
+          ))
+            pull.externalWishId: pull,
+        };
+        for (final pull in account.list) {
+          final current = existingById[pull.id];
+          if (current == null) {
+            incoming++;
+          } else if (current.itemId == pull.itemId &&
+              current.gachaType == pull.gachaType &&
+              (pull.rankType == null ||
+                  current.rarity ==
+                      profile.normalizeRarity(
+                        int.tryParse(pull.rankType!) ?? -1,
+                      ))) {
+            duplicates++;
+          } else {
+            conflicts++;
+          }
+        }
+      }
+    }
+
+    await previewGame(
+      GameId.honkaiStarRail,
+      document.hkrpg ?? const <Uigf42GameAccount>[],
+    );
+    await previewGame(
+      GameId.zenlessZoneZero,
+      document.nap ?? const <Uigf42GameAccount>[],
+    );
+
     return UigfImportPreview(
       document: document,
       accountUids: uids.toList(growable: false),
@@ -154,10 +208,14 @@ class UigfTransferService {
     List<String>? selectedUids,
     String? importSessionId,
   }) async {
-    if (!document.hasGenshinData && !document.hasUgcData) {
+    if (!document.hasGenshinData &&
+        !document.hasUgcData &&
+        !document.hasStarRailData &&
+        !document.hasZenlessData) {
       return const UigfImportExecutionResult(
         isSuccess: false,
-        errorMessage: 'The selected UIGF file does not contain any Genshin Impact or Miliastra data.',
+        errorMessage:
+            'The selected UIGF file does not contain supported game data.',
       );
     }
 
@@ -173,7 +231,9 @@ class UigfTransferService {
     final allConflicts = <WishConflict>[];
 
     final existingAccounts = await accountRepository.getAllAccounts();
-    final accountMapByUid = {for (final a in existingAccounts) a.uid: a};
+    final accountMapByUid = {
+      for (final a in existingAccounts) '${a.gameId.storageKey}:${a.uid}': a,
+    };
 
     final processedUids = <String>{};
     Account? markerAccount;
@@ -205,10 +265,15 @@ class UigfTransferService {
 
           // Find or create account profile
           Account account;
-          if (accountMapByUid.containsKey(uid)) {
-            account = accountMapByUid[uid]!;
+          final accountKey = '${GameId.genshinImpact.storageKey}:$uid';
+          if (accountMapByUid.containsKey(accountKey)) {
+            account = accountMapByUid[accountKey]!;
           } else {
-            final region = ServerRegion.resolve(uid: uid);
+            final region = _regionForUigfAccount(
+              gameId: GameId.genshinImpact,
+              uid: uid,
+              timezone: uigfAcc.timezone,
+            );
             final newAccount = Account(
               gameId: GameId.genshinImpact,
               internalId: GameAccountKey(
@@ -223,7 +288,7 @@ class UigfTransferService {
             );
             await accountRepository.createAccount(newAccount);
             account = newAccount;
-            accountMapByUid[uid] = account;
+            accountMapByUid[accountKey] = account;
           }
 
           processedUids.add(uid);
@@ -258,8 +323,13 @@ class UigfTransferService {
           }
 
           // Ensure account profile exists even if hk4e is absent (UGC-only document)
-          if (!accountMapByUid.containsKey(uid)) {
-            final region = ServerRegion.resolve(uid: uid);
+          final accountKey = '${GameId.genshinImpact.storageKey}:$uid';
+          if (!accountMapByUid.containsKey(accountKey)) {
+            final region = _regionForUigfAccount(
+              gameId: GameId.genshinImpact,
+              uid: uid,
+              timezone: ugcAcc.timezone,
+            );
             final newAccount = Account(
               gameId: GameId.genshinImpact,
               internalId: GameAccountKey(
@@ -273,11 +343,11 @@ class UigfTransferService {
               lastUsedAt: DateTime.now().toUtc(),
             );
             await accountRepository.createAccount(newAccount);
-            accountMapByUid[uid] = newAccount;
+            accountMapByUid[accountKey] = newAccount;
           }
 
           processedUids.add(uid);
-          await ensureOwnedImportSession(accountMapByUid[uid]!);
+          await ensureOwnedImportSession(accountMapByUid[accountKey]!);
 
           for (final rec in ugcAcc.list) {
             final utcTime = UigfTimeMapper.parseToUtc(
@@ -311,6 +381,68 @@ class UigfTransferService {
           );
         }
       }
+
+      Future<void> importGameAccounts(
+        GameId gameId,
+        List<Uigf42GameAccount> gameAccounts,
+      ) async {
+        for (final incomingAccount in gameAccounts) {
+          final uid = incomingAccount.uid.trim();
+          if (selectedUids != null &&
+              !selectedUids.contains(uid) &&
+              !selectedUids.contains('${gameId.storageKey}:$uid')) {
+            continue;
+          }
+          final key = '${gameId.storageKey}:$uid';
+          var account = accountMapByUid[key];
+          if (account == null) {
+            final region = _regionForUigfAccount(
+              gameId: gameId,
+              uid: uid,
+              timezone: incomingAccount.timezone,
+            );
+            account = Account(
+              gameId: gameId,
+              internalId: GameAccountKey(gameId: gameId, uid: uid).internalId,
+              uid: uid,
+              server: region.displayName,
+              label: 'UID $uid (${region.displayName})',
+              createdAt: DateTime.now().toUtc(),
+              lastUsedAt: DateTime.now().toUtc(),
+            );
+            await accountRepository.createAccount(account);
+            accountMapByUid[key] = account;
+          }
+          processedUids.add(key);
+          await ensureOwnedImportSession(account);
+          final wishes = incomingAccount.list
+              .map(
+                (pull) => UigfDomainMapper.gamePullToDomain(
+                  pull,
+                  gameId: gameId,
+                  accountId: account!.internalId,
+                  timezoneOffsetHours: incomingAccount.timezone,
+                  importSessionId: effectiveImportSessionId,
+                  lang: incomingAccount.lang,
+                ),
+              )
+              .toList(growable: false);
+          final result = await wishRepository.insertMany(wishes);
+          totalWishesInserted += result.inserted;
+          totalDuplicates += result.duplicates;
+          totalConflicts += result.conflicts;
+          allConflicts.addAll(result.conflictDetails);
+        }
+      }
+
+      await importGameAccounts(
+        GameId.honkaiStarRail,
+        document.hkrpg ?? const <Uigf42GameAccount>[],
+      );
+      await importGameAccounts(
+        GameId.zenlessZoneZero,
+        document.nap ?? const <Uigf42GameAccount>[],
+      );
 
       if (markerSessionCreated) {
         await database.importSessionDao.updateSession(
@@ -362,6 +494,22 @@ class UigfTransferService {
     );
   }
 
+  ServerRegion _regionForUigfAccount({
+    required GameId gameId,
+    required String uid,
+    required int timezone,
+  }) {
+    if (timezone == ServerRegion.america.offsetHours) {
+      return ServerRegion.america;
+    }
+    if (timezone == ServerRegion.europe.offsetHours) {
+      return ServerRegion.europe;
+    }
+    final inferred = ServerRegion.resolve(uid: uid, gameId: gameId);
+    if (timezone == 8 && inferred.offsetHours == 8) return inferred;
+    return inferred;
+  }
+
   /// Exports database data for given accounts into a UIGF 4.2 JSON payload.
   Future<UigfExportSummary> exportAccountsToUigf({
     required List<String> accountIds,
@@ -385,7 +533,8 @@ class UigfTransferService {
         limit: 100000, // retrieve all
       );
 
-      final enrichedWishes = referenceDataService != null
+      final enrichedWishes =
+          referenceDataService != null && account.gameId == GameId.genshinImpact
           ? await referenceDataService!.enrichWishesWithCanonicalIdentity(
               wishes,
             )

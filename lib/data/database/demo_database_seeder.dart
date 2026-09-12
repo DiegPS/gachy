@@ -43,6 +43,7 @@ extension DemoDatabaseSeeder on AppDatabase {
                 BannerType.standard => 'standard',
                 BannerType.chronicled => 'chronicled',
                 BannerType.beginner => 'beginner',
+                _ => wish.bannerType.name,
               }),
               bannerName: Value(wish.bannerName),
               source: Value(wish.source.name),

@@ -10,6 +10,7 @@ class UigfTransferSection extends StatelessWidget {
   final VoidCallback onImportUigf;
   final VoidCallback onImportAppBackup;
   final VoidCallback onExportUigf;
+  final VoidCallback onOpenUigfStandard;
   final VoidCallback onExportAppBackup;
 
   const UigfTransferSection({
@@ -17,6 +18,7 @@ class UigfTransferSection extends StatelessWidget {
     required this.onImportUigf,
     required this.onImportAppBackup,
     required this.onExportUigf,
+    required this.onOpenUigfStandard,
     required this.onExportAppBackup,
   });
 
@@ -58,6 +60,12 @@ class UigfTransferSection extends StatelessWidget {
                       style: AppTypography.bodySmall.copyWith(
                         color: context.appColors.textMuted,
                       ),
+                    ),
+                    const SizedBox(height: AppSpacing.spacing6),
+                    TextButton.icon(
+                      onPressed: onOpenUigfStandard,
+                      icon: const Icon(Icons.open_in_new, size: 16),
+                      label: Text(l10n.openUigfStandard),
                     ),
                   ],
                 ),

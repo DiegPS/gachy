@@ -115,10 +115,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Find my Genshin wish history'));
+    await tester.tap(find.text('Find my game history'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Automatic Wish History import'), findsOneWidget);
+    expect(find.text('Choose a game'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('select-game-genshin')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add a Genshin account'), findsOneWidget);
     expect(find.text('Wish History cache is ready'), findsOneWidget);
     expect(bridge.detectionCalls, 1);
     expect(bridge.importCalls, 0);

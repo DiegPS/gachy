@@ -33,7 +33,7 @@ class AppBannerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final banner = pityInfo.bannerType;
-    final isWeapon = banner == BannerType.weaponEvent;
+    final isWeapon = banner.isEquipmentEvent;
     final l10n = AppLocalizations.of(context);
     final bannerLabel = switch (banner) {
       BannerType.characterEvent => l10n.characterEventWish,
@@ -41,6 +41,7 @@ class AppBannerCard extends StatelessWidget {
       BannerType.standard => l10n.standardBannerShort,
       BannerType.chronicled => l10n.chronicledBannerShort,
       BannerType.beginner => l10n.beginnerBannerShort,
+      _ => banner.displayName,
     };
 
     final content = Padding(
@@ -70,9 +71,9 @@ class AppBannerCard extends StatelessWidget {
                   ),
                 ],
               ),
-              if (banner == BannerType.characterEvent)
+              if (banner.isLimitedPrimary)
                 AppBadge.guarantee(context, pityInfo.guaranteeState)
-              else if (isWeapon)
+              else if (banner == BannerType.weaponEvent)
                 if (pityInfo.isFatePointConfigured)
                   AppBadge(
                     label: l10n.fatePointsValue(
@@ -89,6 +90,8 @@ class AppBannerCard extends StatelessWidget {
                     icon: Icon(Icons.help_outline, size: 12),
                     tooltip: l10n.epitomizedPathUnknownTooltip,
                   )
+              else if (isWeapon)
+                AppBadge.guarantee(context, pityInfo.guaranteeState)
               else
                 AppBadge(
                   label: l10n.permanent,
@@ -163,7 +166,7 @@ class AppBannerCard extends StatelessWidget {
               ),
             ],
           ),
-          if (isWeapon) ...[
+          if (banner == BannerType.weaponEvent) ...[
             const SizedBox(height: AppSpacing.spacing8),
             Container(
               padding: const EdgeInsets.symmetric(

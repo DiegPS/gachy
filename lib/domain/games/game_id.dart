@@ -7,6 +7,12 @@ enum GameId {
 
   final String storageKey;
 
+  String get displayName => switch (this) {
+    GameId.genshinImpact => 'Genshin Impact',
+    GameId.honkaiStarRail => 'Honkai: Star Rail',
+    GameId.zenlessZoneZero => 'Zenless Zone Zero',
+  };
+
   static GameId fromStorage(String value) {
     return GameId.values.firstWhere(
       (game) => game.storageKey == value.trim().toLowerCase(),

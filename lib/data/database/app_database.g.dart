@@ -549,6 +549,16 @@ class $WishesTableTable extends WishesTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _gameIdMeta = const VerificationMeta('gameId');
+  @override
+  late final GeneratedColumn<String> gameId = GeneratedColumn<String>(
+    'game_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('genshin'),
+  );
   static const VerificationMeta _accountIdMeta = const VerificationMeta(
     'accountId',
   );
@@ -766,6 +776,7 @@ class $WishesTableTable extends WishesTable
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    gameId,
     accountId,
     externalWishId,
     time,
@@ -803,6 +814,12 @@ class $WishesTableTable extends WishesTable
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('game_id')) {
+      context.handle(
+        _gameIdMeta,
+        gameId.isAcceptableOrUnknown(data['game_id']!, _gameIdMeta),
+      );
     }
     if (data.containsKey('account_id')) {
       context.handle(
@@ -974,6 +991,10 @@ class $WishesTableTable extends WishesTable
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      gameId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}game_id'],
+      )!,
       accountId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}account_id'],
@@ -1067,6 +1088,10 @@ class WishEntry extends DataClass implements Insertable<WishEntry> {
   /// Internal unique ID for the wish record
   final String id;
 
+  /// Explicit game namespace. Duplicated from the owning account deliberately
+  /// so exports and integrity checks never infer a pull's protocol.
+  final String gameId;
+
   /// Reference to owning account with cascade delete
   final String accountId;
 
@@ -1125,6 +1150,7 @@ class WishEntry extends DataClass implements Insertable<WishEntry> {
   final DateTime createdAt;
   const WishEntry({
     required this.id,
+    required this.gameId,
     required this.accountId,
     this.externalWishId,
     required this.time,
@@ -1150,6 +1176,7 @@ class WishEntry extends DataClass implements Insertable<WishEntry> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['game_id'] = Variable<String>(gameId);
     map['account_id'] = Variable<String>(accountId);
     if (!nullToAbsent || externalWishId != null) {
       map['external_wish_id'] = Variable<String>(externalWishId);
@@ -1194,6 +1221,7 @@ class WishEntry extends DataClass implements Insertable<WishEntry> {
   WishesTableCompanion toCompanion(bool nullToAbsent) {
     return WishesTableCompanion(
       id: Value(id),
+      gameId: Value(gameId),
       accountId: Value(accountId),
       externalWishId: externalWishId == null && nullToAbsent
           ? const Value.absent()
@@ -1241,6 +1269,7 @@ class WishEntry extends DataClass implements Insertable<WishEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return WishEntry(
       id: serializer.fromJson<String>(json['id']),
+      gameId: serializer.fromJson<String>(json['gameId']),
       accountId: serializer.fromJson<String>(json['accountId']),
       externalWishId: serializer.fromJson<String?>(json['externalWishId']),
       time: serializer.fromJson<DateTime>(json['time']),
@@ -1274,6 +1303,7 @@ class WishEntry extends DataClass implements Insertable<WishEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'gameId': serializer.toJson<String>(gameId),
       'accountId': serializer.toJson<String>(accountId),
       'externalWishId': serializer.toJson<String?>(externalWishId),
       'time': serializer.toJson<DateTime>(time),
@@ -1301,6 +1331,7 @@ class WishEntry extends DataClass implements Insertable<WishEntry> {
 
   WishEntry copyWith({
     String? id,
+    String? gameId,
     String? accountId,
     Value<String?> externalWishId = const Value.absent(),
     DateTime? time,
@@ -1323,6 +1354,7 @@ class WishEntry extends DataClass implements Insertable<WishEntry> {
     DateTime? createdAt,
   }) => WishEntry(
     id: id ?? this.id,
+    gameId: gameId ?? this.gameId,
     accountId: accountId ?? this.accountId,
     externalWishId: externalWishId.present
         ? externalWishId.value
@@ -1355,6 +1387,7 @@ class WishEntry extends DataClass implements Insertable<WishEntry> {
   WishEntry copyWithCompanion(WishesTableCompanion data) {
     return WishEntry(
       id: data.id.present ? data.id.value : this.id,
+      gameId: data.gameId.present ? data.gameId.value : this.gameId,
       accountId: data.accountId.present ? data.accountId.value : this.accountId,
       externalWishId: data.externalWishId.present
           ? data.externalWishId.value
@@ -1396,6 +1429,7 @@ class WishEntry extends DataClass implements Insertable<WishEntry> {
   String toString() {
     return (StringBuffer('WishEntry(')
           ..write('id: $id, ')
+          ..write('gameId: $gameId, ')
           ..write('accountId: $accountId, ')
           ..write('externalWishId: $externalWishId, ')
           ..write('time: $time, ')
@@ -1423,6 +1457,7 @@ class WishEntry extends DataClass implements Insertable<WishEntry> {
   @override
   int get hashCode => Object.hashAll([
     id,
+    gameId,
     accountId,
     externalWishId,
     time,
@@ -1449,6 +1484,7 @@ class WishEntry extends DataClass implements Insertable<WishEntry> {
       identical(this, other) ||
       (other is WishEntry &&
           other.id == this.id &&
+          other.gameId == this.gameId &&
           other.accountId == this.accountId &&
           other.externalWishId == this.externalWishId &&
           other.time == this.time &&
@@ -1474,6 +1510,7 @@ class WishEntry extends DataClass implements Insertable<WishEntry> {
 
 class WishesTableCompanion extends UpdateCompanion<WishEntry> {
   final Value<String> id;
+  final Value<String> gameId;
   final Value<String> accountId;
   final Value<String?> externalWishId;
   final Value<DateTime> time;
@@ -1497,6 +1534,7 @@ class WishesTableCompanion extends UpdateCompanion<WishEntry> {
   final Value<int> rowid;
   const WishesTableCompanion({
     this.id = const Value.absent(),
+    this.gameId = const Value.absent(),
     this.accountId = const Value.absent(),
     this.externalWishId = const Value.absent(),
     this.time = const Value.absent(),
@@ -1521,6 +1559,7 @@ class WishesTableCompanion extends UpdateCompanion<WishEntry> {
   });
   WishesTableCompanion.insert({
     required String id,
+    this.gameId = const Value.absent(),
     required String accountId,
     this.externalWishId = const Value.absent(),
     required DateTime time,
@@ -1554,6 +1593,7 @@ class WishesTableCompanion extends UpdateCompanion<WishEntry> {
        createdAt = Value(createdAt);
   static Insertable<WishEntry> custom({
     Expression<String>? id,
+    Expression<String>? gameId,
     Expression<String>? accountId,
     Expression<String>? externalWishId,
     Expression<DateTime>? time,
@@ -1578,6 +1618,7 @@ class WishesTableCompanion extends UpdateCompanion<WishEntry> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (gameId != null) 'game_id': gameId,
       if (accountId != null) 'account_id': accountId,
       if (externalWishId != null) 'external_wish_id': externalWishId,
       if (time != null) 'time': time,
@@ -1606,6 +1647,7 @@ class WishesTableCompanion extends UpdateCompanion<WishEntry> {
 
   WishesTableCompanion copyWith({
     Value<String>? id,
+    Value<String>? gameId,
     Value<String>? accountId,
     Value<String?>? externalWishId,
     Value<DateTime>? time,
@@ -1630,6 +1672,7 @@ class WishesTableCompanion extends UpdateCompanion<WishEntry> {
   }) {
     return WishesTableCompanion(
       id: id ?? this.id,
+      gameId: gameId ?? this.gameId,
       accountId: accountId ?? this.accountId,
       externalWishId: externalWishId ?? this.externalWishId,
       time: time ?? this.time,
@@ -1660,6 +1703,9 @@ class WishesTableCompanion extends UpdateCompanion<WishEntry> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (gameId.present) {
+      map['game_id'] = Variable<String>(gameId.value);
     }
     if (accountId.present) {
       map['account_id'] = Variable<String>(accountId.value);
@@ -1735,6 +1781,7 @@ class WishesTableCompanion extends UpdateCompanion<WishEntry> {
   String toString() {
     return (StringBuffer('WishesTableCompanion(')
           ..write('id: $id, ')
+          ..write('gameId: $gameId, ')
           ..write('accountId: $accountId, ')
           ..write('externalWishId: $externalWishId, ')
           ..write('time: $time, ')
@@ -9583,6 +9630,7 @@ typedef $$AccountsTableTableProcessedTableManager =
 typedef $$WishesTableTableCreateCompanionBuilder =
     WishesTableCompanion Function({
       required String id,
+      Value<String> gameId,
       required String accountId,
       Value<String?> externalWishId,
       required DateTime time,
@@ -9608,6 +9656,7 @@ typedef $$WishesTableTableCreateCompanionBuilder =
 typedef $$WishesTableTableUpdateCompanionBuilder =
     WishesTableCompanion Function({
       Value<String> id,
+      Value<String> gameId,
       Value<String> accountId,
       Value<String?> externalWishId,
       Value<DateTime> time,
@@ -9642,6 +9691,11 @@ class $$WishesTableTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get gameId => $composableBuilder(
+    column: $table.gameId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9760,6 +9814,11 @@ class $$WishesTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get gameId => $composableBuilder(
+    column: $table.gameId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get accountId => $composableBuilder(
     column: $table.accountId,
     builder: (column) => ColumnOrderings(column),
@@ -9873,6 +9932,9 @@ class $$WishesTableTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
+  GeneratedColumn<String> get gameId =>
+      $composableBuilder(column: $table.gameId, builder: (column) => column);
+
   GeneratedColumn<String> get accountId =>
       $composableBuilder(column: $table.accountId, builder: (column) => column);
 
@@ -9980,6 +10042,7 @@ class $$WishesTableTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> gameId = const Value.absent(),
                 Value<String> accountId = const Value.absent(),
                 Value<String?> externalWishId = const Value.absent(),
                 Value<DateTime> time = const Value.absent(),
@@ -10003,6 +10066,7 @@ class $$WishesTableTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => WishesTableCompanion(
                 id: id,
+                gameId: gameId,
                 accountId: accountId,
                 externalWishId: externalWishId,
                 time: time,
@@ -10028,6 +10092,7 @@ class $$WishesTableTableTableManager
           createCompanionCallback:
               ({
                 required String id,
+                Value<String> gameId = const Value.absent(),
                 required String accountId,
                 Value<String?> externalWishId = const Value.absent(),
                 required DateTime time,
@@ -10051,6 +10116,7 @@ class $$WishesTableTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => WishesTableCompanion.insert(
                 id: id,
+                gameId: gameId,
                 accountId: accountId,
                 externalWishId: externalWishId,
                 time: time,
@@ -13286,19 +13352,17 @@ class $$WishSyncCheckpointsTableTableTableManager
                     >
                   >(state) {
                     if (accountId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.accountId,
-                                referencedTable:
-                                    $$WishSyncCheckpointsTableTableReferences
-                                        ._accountIdTable(db),
-                                referencedColumn:
-                                    $$WishSyncCheckpointsTableTableReferences
-                                        ._accountIdTable(db)
-                                        .id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.accountId,
+                        referencedTable:
+                            $$WishSyncCheckpointsTableTableReferences
+                                ._accountIdTable(db),
+                        referencedColumn:
+                            $$WishSyncCheckpointsTableTableReferences
+                                ._accountIdTable(db)
+                                .id,
+                      ) as T;
                     }
 
                     return state;
@@ -13655,19 +13719,15 @@ class $$WishSyncManifestTableTableTableManager
                     >
                   >(state) {
                     if (accountId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.accountId,
-                                referencedTable:
-                                    $$WishSyncManifestTableTableReferences
-                                        ._accountIdTable(db),
-                                referencedColumn:
-                                    $$WishSyncManifestTableTableReferences
-                                        ._accountIdTable(db)
-                                        .id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.accountId,
+                        referencedTable: $$WishSyncManifestTableTableReferences
+                            ._accountIdTable(db),
+                        referencedColumn: $$WishSyncManifestTableTableReferences
+                            ._accountIdTable(db)
+                            .id,
+                      ) as T;
                     }
 
                     return state;

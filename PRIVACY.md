@@ -1,22 +1,34 @@
 # Gachy Privacy Policy
 
-Effective date: September 9, 2026
+Effective date: September 12, 2026
 
 Gachy is an unofficial, local-first desktop application. It does not operate a user-account service, advertising platform, analytics service, or cloud database.
 
 ## Data stored on the device
 
-Gachy stores Genshin Impact account identifiers, wish records, planner targets, resource balances, settings, synchronization evidence, and backups in the user's local Windows application-data directory. The user can export, restore, or delete this information from the application.
+Gachy stores account identifiers and gacha records for Genshin Impact, Honkai:
+Star Rail, and Zenless Zone Zero, together with settings, synchronization
+evidence, and backups, in the user's local Windows application-data directory.
+Genshin profiles may additionally contain planner targets and resource
+balances. The user can export, restore, or delete this information from the
+application.
 
-## Automatic Wish History synchronization
+## Automatic game-history synchronization
 
-At application launch and when the user manually requests synchronization, Gachy reads the local cache created by Genshin Impact's Wish History WebView. A temporary HoYoverse `authkey` may be extracted in memory and transmitted only to the corresponding HoYoverse Wish History endpoint over HTTPS to retrieve the account's wish records. Gachy does not persist that key in its database, backups, logs, interface, or clipboard. If the cached session is still valid, synchronization can work while the game is closed; otherwise the application asks the user to open Wish History in Genshin once to refresh it.
+At application launch and when the user manually requests synchronization,
+Gachy reads the local cache created by the selected game's history WebView. A
+temporary HoYoverse `authkey` may be extracted in memory and transmitted only
+to the matching, allowlisted HoYoverse HTTPS endpoint to retrieve that game's
+records. Gachy does not persist that key in its database, backups, logs,
+interface, or clipboard. If the cached session is still valid, synchronization
+can work while the game is closed; otherwise Gachy asks the user to open Wish
+History, Warp History, or Signal Search History in the selected game once.
 
 ## External network requests
 
 The application may contact:
 
-- HoYoverse Wish History endpoints, when importing wishes.
+- The matching HoYoverse gacha-history endpoint for the selected game, when importing records.
 - UIGF CurrentBannerWatcher on GitHub, for current banner reference data.
 - Enka.Network, Project Amber/Yatta, and Nanoka-compatible asset endpoints, for character and weapon metadata or artwork.
 
@@ -43,4 +55,6 @@ support requests, and privacy requests can be submitted through the public
 The current public version of this policy is available at
 https://github.com/DiegPS/gachy/blob/main/PRIVACY.md.
 
-Genshin Impact is a product of HoYoverse. Gachy is unofficial and is not affiliated with or endorsed by HoYoverse.
+Genshin Impact, Honkai: Star Rail, and Zenless Zone Zero are products of
+HoYoverse. Gachy is unofficial and is not affiliated with or endorsed by
+HoYoverse.

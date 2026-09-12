@@ -169,6 +169,18 @@ class AppDatabase extends _$AppDatabase {
         'SQLite foreign-key verification found ${violations.length} violation(s).',
       );
     }
+    final crossGamePulls = await customSelect('''
+      SELECT COUNT(*) AS count
+      FROM wishes AS w
+      INNER JOIN accounts AS a ON a.id = w.account_id
+      WHERE w.game_id <> a.game_id
+    ''').getSingle();
+    final mismatchCount = crossGamePulls.read<int>('count');
+    if (mismatchCount > 0) {
+      throw StateError(
+        'SQLite contains $mismatchCount pull record(s) assigned to the wrong game.',
+      );
+    }
   }
 
   /// Flushes WAL frames into the main database file.

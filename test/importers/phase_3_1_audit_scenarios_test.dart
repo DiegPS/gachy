@@ -580,8 +580,13 @@ void main() {
       final active = await accountRepo.getActiveAccount();
       expect(await wishRepo.getWishCount(accountId: active!.internalId), 3);
 
-      // User deletes the middle wish (Rust, id: wish_5002)
-      await wishRepo.deleteWish('wish_5002');
+      // User deletes the middle wish. Internal IDs are game/account namespaced;
+      // the original HoYoverse ID remains the stable external identifier.
+      final imported = await wishRepo.getWishes(accountId: active.internalId);
+      final rust = imported.singleWhere(
+        (wish) => wish.externalWishId == '5002',
+      );
+      await wishRepo.deleteWish(rust.id);
       expect(await wishRepo.getWishCount(accountId: active.internalId), 2);
 
       // Re-run import

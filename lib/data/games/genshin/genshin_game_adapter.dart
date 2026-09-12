@@ -1,6 +1,6 @@
 import '../../../domain/games/game_descriptor.dart';
 import '../../../domain/games/game_id.dart';
-import '../../../domain/models/banner_type.dart';
+import '../../../domain/games/hoyo_game_profile.dart';
 import '../../../domain/services/game_adapter.dart';
 import '../../../domain/services/local_game_bridge.dart';
 
@@ -30,7 +30,7 @@ class GenshinGameAdapter implements GameAdapter {
       resources: true,
     ),
     pools: [
-      for (final banner in BannerType.values)
+      for (final banner in HoyoGameProfile.genshin.visibleBannerTypes)
         GamePoolDefinition(
           code: banner.gachaTypeCode,
           kind: banner.name,
