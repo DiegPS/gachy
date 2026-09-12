@@ -81,7 +81,6 @@ flutter:
 
   assets:
     - assets/branding/gachy_store_logo.png
-    - assets/onboarding/gachy_data_flow.png
 
   fonts:
     - family: Inter

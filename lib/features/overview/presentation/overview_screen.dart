@@ -330,6 +330,21 @@ class OverviewScreen extends ConsumerWidget {
                 wish,
                 server: activeAccount.server,
                 uid: activeAccount.uid,
+                onAcquisitionContextChanged: (acquisitionContext) async {
+                  await ref
+                      .read(wishHistoryProvider.notifier)
+                      .setAcquisitionContext(wish, acquisitionContext);
+                  if (!context.mounted) return;
+                  AppToast.show(
+                    context,
+                    message:
+                        acquisitionContext ==
+                            AcquisitionContext.nonGuaranteedFeatured
+                        ? l10n.acquisitionWinSavedFor(wish.itemName)
+                        : l10n.acquisitionGuaranteeSavedFor(wish.itemName),
+                    type: AppToastType.info,
+                  );
+                },
                 onRadianceResolutionChanged: (resolution) async {
                   await ref
                       .read(wishHistoryProvider.notifier)

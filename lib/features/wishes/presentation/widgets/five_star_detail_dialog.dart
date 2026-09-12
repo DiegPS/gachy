@@ -15,10 +15,14 @@ import '../../../../l10n/generated/app_localizations.dart';
 typedef RadianceResolutionChanged = Future<void> Function(
   RadianceResolution resolution,
 );
+typedef AcquisitionContextChanged = Future<void> Function(
+  AcquisitionContext acquisitionContext,
+);
 
 class FiveStarDetailDialog extends StatefulWidget {
   final Wish wish;
   final RadianceResolutionChanged? onRadianceResolutionChanged;
+  final AcquisitionContextChanged? onAcquisitionContextChanged;
   final String? server;
   final String? uid;
 
@@ -26,6 +30,7 @@ class FiveStarDetailDialog extends StatefulWidget {
     super.key,
     required this.wish,
     this.onRadianceResolutionChanged,
+    this.onAcquisitionContextChanged,
     this.server,
     this.uid,
   });
@@ -34,6 +39,7 @@ class FiveStarDetailDialog extends StatefulWidget {
     BuildContext context,
     Wish wish, {
     RadianceResolutionChanged? onRadianceResolutionChanged,
+    AcquisitionContextChanged? onAcquisitionContextChanged,
     String? server,
     String? uid,
   }) {
@@ -46,6 +52,7 @@ class FiveStarDetailDialog extends StatefulWidget {
       content: FiveStarDetailDialog(
         wish: wish,
         onRadianceResolutionChanged: onRadianceResolutionChanged,
+        onAcquisitionContextChanged: onAcquisitionContextChanged,
         server: server,
         uid: uid,
       ),
@@ -58,7 +65,10 @@ class FiveStarDetailDialog extends StatefulWidget {
 
 class _FiveStarDetailDialogState extends State<FiveStarDetailDialog> {
   late RadianceResolution _radianceResolution;
+  late AcquisitionContext _acquisitionContext;
+  late final bool _isAcquisitionReview;
   bool _isSavingRadiance = false;
+  bool _isSavingAcquisition = false;
 
   Wish get wish => widget.wish;
 
@@ -66,6 +76,24 @@ class _FiveStarDetailDialogState extends State<FiveStarDetailDialog> {
   void initState() {
     super.initState();
     _radianceResolution = wish.radianceResolution;
+    _acquisitionContext = wish.acquisitionContext;
+    _isAcquisitionReview =
+        wish.featuredStatus == FeaturedStatus.featured &&
+        wish.acquisitionContext == AcquisitionContext.unknown;
+  }
+
+  Future<void> _setAcquisitionContext(
+    AcquisitionContext acquisitionContext,
+  ) async {
+    final callback = widget.onAcquisitionContextChanged;
+    if (callback == null || _isSavingAcquisition) return;
+    setState(() => _isSavingAcquisition = true);
+    try {
+      await callback(acquisitionContext);
+      if (mounted) setState(() => _acquisitionContext = acquisitionContext);
+    } finally {
+      if (mounted) setState(() => _isSavingAcquisition = false);
+    }
   }
 
   Future<void> _setRadianceResolution(RadianceResolution resolution) async {
@@ -84,10 +112,17 @@ class _FiveStarDetailDialogState extends State<FiveStarDetailDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final dateFormat = AppDateTimeFormatter.of(context);
-    final isWonOrGuaranteed =
-        wish.result == WishResult.guaranteed ||
-        wish.result == WishResult.featured;
+    final nextGuaranteeLabel = switch (wish.featuredStatus) {
+      FeaturedStatus.featured =>
+        wish.bannerType == BannerType.weaponEvent
+            ? l10n.seventyFiveTwentyFiveReset
+            : l10n.fiftyFiftyReset,
+      FeaturedStatus.offBanner => l10n.nextFiveStarGuaranteed,
+      FeaturedStatus.unknown => l10n.guaranteeUnknown,
+      FeaturedStatus.notApplicable => l10n.standard,
+    };
     final canonicalId = wish.resolvedIdentity?.canonicalItemId ?? wish.itemId;
+    final resolvedWish = wish.copyWith(acquisitionContext: _acquisitionContext);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -167,12 +202,30 @@ class _FiveStarDetailDialogState extends State<FiveStarDetailDialog> {
           value: '',
           badge: AppBadge.wishOutcome(
             context,
-            wish.result,
+            resolvedWish.result,
+            featuredStatus: wish.featuredStatus,
+            acquisitionContext: _acquisitionContext,
+            bannerType: wish.bannerType,
             isDetailedMode: true,
             radianceResolution: _radianceResolution,
             radianceReviewSuggested: wish.radianceReviewSuggested,
           ),
         ),
+        if (_isAcquisitionReview) ...[
+          const SizedBox(height: AppSpacing.spacing16),
+          _AcquisitionConfirmationCard(
+            itemName: wish.itemName,
+            bannerType: wish.bannerType,
+            acquisitionContext: _acquisitionContext,
+            isSaving: _isSavingAcquisition,
+            enabled: widget.onAcquisitionContextChanged != null,
+            onWon: () => _setAcquisitionContext(
+              AcquisitionContext.nonGuaranteedFeatured,
+            ),
+            onGuaranteed: () =>
+                _setAcquisitionContext(AcquisitionContext.guaranteed),
+          ),
+        ],
         if (_showsRadianceConfirmation) ...[
           const SizedBox(height: AppSpacing.spacing16),
           _RadianceConfirmationCard(
@@ -194,10 +247,8 @@ class _FiveStarDetailDialogState extends State<FiveStarDetailDialog> {
         Divider(height: 16, color: context.appColors.borderSubtle),
         _DetailRow(
           label: l10n.nextPullGuaranteeState,
-          value: isWonOrGuaranteed
-              ? l10n.fiftyFiftyReset
-              : l10n.nextFiveStarGuaranteed,
-          highlight: !isWonOrGuaranteed,
+          value: nextGuaranteeLabel,
+          highlight: wish.featuredStatus == FeaturedStatus.offBanner,
         ),
         Divider(height: 16, color: context.appColors.borderSubtle),
         _DetailRow(
@@ -251,6 +302,113 @@ class _FiveStarDetailDialogState extends State<FiveStarDetailDialog> {
         WishSource.manual => l10n.sourceManual,
         WishSource.appBackup => l10n.sourceBackupRestore,
       };
+}
+
+class _AcquisitionConfirmationCard extends StatelessWidget {
+  final String itemName;
+  final BannerType bannerType;
+  final AcquisitionContext acquisitionContext;
+  final bool isSaving;
+  final bool enabled;
+  final VoidCallback onWon;
+  final VoidCallback onGuaranteed;
+
+  const _AcquisitionConfirmationCard({
+    required this.itemName,
+    required this.bannerType,
+    required this.acquisitionContext,
+    required this.isSaving,
+    required this.enabled,
+    required this.onWon,
+    required this.onGuaranteed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final ratio = bannerType == BannerType.weaponEvent ? '75/25' : '50/50';
+    final won = acquisitionContext == AcquisitionContext.nonGuaranteedFeatured;
+    final guaranteed = acquisitionContext == AcquisitionContext.guaranteed;
+
+    return Semantics(
+      container: true,
+      label: l10n.acquisitionConfirmationSemantics(itemName),
+      child: Container(
+        key: const Key('acquisition-confirmation-card'),
+        padding: const EdgeInsets.all(AppSpacing.spacing12),
+        decoration: BoxDecoration(
+          color: context.appColors.goldAccentGlow,
+          borderRadius: AppRadius.border8,
+          border: Border.all(
+            color: context.appColors.goldAccent.withOpacity(0.6),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.help_outline,
+                  size: 18,
+                  color: context.appColors.goldAccentLight,
+                ),
+                const SizedBox(width: AppSpacing.spacing8),
+                Expanded(
+                  child: Text(
+                    l10n.acquisitionQuestion(itemName),
+                    style: AppTypography.labelLarge.copyWith(
+                      color: context.appColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.spacing4),
+            Text(
+              l10n.acquisitionEvidenceExplanation,
+              style: AppTypography.bodySmall.copyWith(
+                color: context.appColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.spacing12),
+            Wrap(
+              spacing: AppSpacing.spacing8,
+              runSpacing: AppSpacing.spacing8,
+              children: [
+                AppButton(
+                  key: const Key('confirm-acquisition-win-button'),
+                  label: won
+                      ? l10n.acquisitionWonChecked(ratio)
+                      : l10n.acquisitionWon(ratio),
+                  icon: const Icon(Icons.auto_awesome),
+                  size: AppButtonSize.compact,
+                  variant: won
+                      ? AppButtonVariant.primary
+                      : AppButtonVariant.goldOutline,
+                  isLoading: isSaving && !guaranteed,
+                  onPressed: enabled && !isSaving ? onWon : null,
+                ),
+                AppButton(
+                  key: const Key('confirm-acquisition-guaranteed-button'),
+                  label: guaranteed
+                      ? l10n.acquisitionGuaranteedChecked
+                      : l10n.acquisitionGuaranteed,
+                  size: AppButtonSize.compact,
+                  variant: guaranteed
+                      ? AppButtonVariant.secondary
+                      : AppButtonVariant.ghost,
+                  isLoading: isSaving && !won,
+                  onPressed: enabled && !isSaving ? onGuaranteed : null,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _RadianceConfirmationCard extends StatelessWidget {

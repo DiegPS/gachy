@@ -107,6 +107,20 @@ class _WishHistoryScreenState extends ConsumerState<WishHistoryScreen> {
       wish,
       server: account?.server,
       uid: account?.uid,
+      onAcquisitionContextChanged: (acquisitionContext) async {
+        await ref
+            .read(wishHistoryProvider.notifier)
+            .setAcquisitionContext(wish, acquisitionContext);
+        if (!mounted) return;
+        AppToast.show(
+          context,
+          message:
+              acquisitionContext == AcquisitionContext.nonGuaranteedFeatured
+              ? l10n.acquisitionWinSavedFor(wish.itemName)
+              : l10n.acquisitionGuaranteeSavedFor(wish.itemName),
+          type: AppToastType.info,
+        );
+      },
       onRadianceResolutionChanged: (resolution) async {
         await ref
             .read(wishHistoryProvider.notifier)
@@ -540,6 +554,9 @@ class _WishHistoryScreenState extends ConsumerState<WishHistoryScreen> {
                     AppBadge.wishOutcome(
                       context,
                       wish.result,
+                      featuredStatus: wish.featuredStatus,
+                      acquisitionContext: wish.acquisitionContext,
+                      bannerType: wish.bannerType,
                       isDetailedMode: isFiveStarOnly,
                       radianceResolution: wish.radianceResolution,
                       radianceReviewSuggested: wish.radianceReviewSuggested,

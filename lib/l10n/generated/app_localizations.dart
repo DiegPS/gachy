@@ -905,19 +905,19 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingTitle.
   ///
   /// In en, this message translates to:
-  /// **'Understand every wish. Keep every result.'**
+  /// **'Your wish history, made useful.'**
   String get onboardingTitle;
 
   /// No description provided for @onboardingBody.
   ///
   /// In en, this message translates to:
-  /// **'Gachy turns your local Wish History into a clear timeline, calculates pity and guarantees, and preserves records the game may eventually stop showing.'**
+  /// **'Find your Genshin Wish History, understand pity and guarantees, and keep older records available for planning.'**
   String get onboardingBody;
 
   /// No description provided for @onboardingPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'Private by design · your history is stored on this device'**
+  /// **'Stored locally on this device — never uploaded by Gachy'**
   String get onboardingPrivacy;
 
   /// No description provided for @onboardingPrimaryAction.
@@ -929,7 +929,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingLocalHint.
   ///
   /// In en, this message translates to:
-  /// **'Genshin can be closed if Wish History was opened recently.'**
+  /// **'Open Wish History in Genshin once if Gachy cannot find it.'**
   String get onboardingLocalHint;
 
   /// No description provided for @onboardingOtherWays.
@@ -1424,6 +1424,18 @@ abstract class AppLocalizations {
   /// **'Lost 50/50'**
   String get lostFiftyFifty;
 
+  /// No description provided for @wonSeventyFiveTwentyFive.
+  ///
+  /// In en, this message translates to:
+  /// **'Won 75/25'**
+  String get wonSeventyFiveTwentyFive;
+
+  /// No description provided for @lostSeventyFiveTwentyFive.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost 75/25'**
+  String get lostSeventyFiveTwentyFive;
+
   /// No description provided for @standard.
   ///
   /// In en, this message translates to:
@@ -1435,6 +1447,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown'**
   String get unknown;
+
+  /// No description provided for @featuredItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get featuredItem;
+
+  /// No description provided for @featuredUnknownAcquisitionTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured item. The imported history does not contain enough earlier wishes to determine whether it was guaranteed or a 50/50 win.'**
+  String get featuredUnknownAcquisitionTooltip;
+
+  /// No description provided for @featuredUnknownWeaponAcquisitionTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured weapon. Open its details to confirm whether it was guaranteed or a 75/25 win.'**
+  String get featuredUnknownWeaponAcquisitionTooltip;
 
   /// No description provided for @wonFiftyFiftyTooltip.
   ///
@@ -1453,6 +1483,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lost 50/50: the next 5★ is guaranteed.'**
   String get lostFiftyFiftyTooltip;
+
+  /// No description provided for @wonSeventyFiveTwentyFiveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Won 75/25: obtained a featured weapon without using a guarantee.'**
+  String get wonSeventyFiveTwentyFiveTooltip;
+
+  /// No description provided for @lostSeventyFiveTwentyFiveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost 75/25: the next 5★ weapon is guaranteed to be featured.'**
+  String get lostSeventyFiveTwentyFiveTooltip;
 
   /// No description provided for @standardWishTooltip.
   ///
@@ -1658,6 +1700,12 @@ abstract class AppLocalizations {
   /// **'50/50 (reset)'**
   String get fiftyFiftyReset;
 
+  /// No description provided for @seventyFiveTwentyFiveReset.
+  ///
+  /// In en, this message translates to:
+  /// **'75/25 (reset)'**
+  String get seventyFiveTwentyFiveReset;
+
   /// No description provided for @nextFiveStarGuaranteed.
   ///
   /// In en, this message translates to:
@@ -1675,6 +1723,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import source'**
   String get importSource;
+
+  /// No description provided for @acquisitionQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you already have a guarantee before obtaining {name}?'**
+  String acquisitionQuestion(String name);
+
+  /// No description provided for @acquisitionConfirmationSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous guarantee confirmation for {name}'**
+  String acquisitionConfirmationSemantics(String name);
+
+  /// No description provided for @acquisitionEvidenceExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the first visible featured 5★ in the chain. Confirm the earlier guarantee state so Gachy can classify it correctly.'**
+  String get acquisitionEvidenceExplanation;
+
+  /// No description provided for @acquisitionWon.
+  ///
+  /// In en, this message translates to:
+  /// **'No, won {ratio}'**
+  String acquisitionWon(String ratio);
+
+  /// No description provided for @acquisitionWonChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Won {ratio} ✓'**
+  String acquisitionWonChecked(String ratio);
+
+  /// No description provided for @acquisitionGuaranteed.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, it was guaranteed'**
+  String get acquisitionGuaranteed;
+
+  /// No description provided for @acquisitionGuaranteedChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Guaranteed ✓'**
+  String get acquisitionGuaranteedChecked;
+
+  /// No description provided for @acquisitionWinSavedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Win confirmed for {name}'**
+  String acquisitionWinSavedFor(String name);
+
+  /// No description provided for @acquisitionGuaranteeSavedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Guaranteed pull confirmed for {name}'**
+  String acquisitionGuaranteeSavedFor(String name);
 
   /// No description provided for @radianceQuestion.
   ///

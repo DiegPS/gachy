@@ -468,22 +468,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardingEyebrow => 'TU HISTORIAL DE DESEOS, POR FIN CLARO';
 
   @override
-  String get onboardingTitle => 'Entiende cada deseo. Conserva cada resultado.';
+  String get onboardingTitle => 'Convierte tu historial en decisiones claras.';
 
   @override
   String get onboardingBody =>
-      'Gachy convierte tu historial local en una línea temporal clara, calcula el pity y las garantías, y conserva los registros que el juego podría dejar de mostrar.';
+      'Encuentra tu historial de deseos de Genshin, entiende el pity y las garantías, y conserva los registros antiguos para planificar.';
 
   @override
   String get onboardingPrivacy =>
-      'Privado desde el diseño · tu historial se guarda en este dispositivo';
+      'Guardado localmente en este dispositivo — Gachy nunca lo sube';
 
   @override
   String get onboardingPrimaryAction => 'Encontrar mi historial de Genshin';
 
   @override
   String get onboardingLocalHint =>
-      'Genshin puede estar cerrado si abriste el historial de deseos recientemente.';
+      'Abre una vez el historial en Genshin si Gachy no logra encontrarlo.';
 
   @override
   String get onboardingOtherWays => 'Otras formas de comenzar';
@@ -790,10 +790,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get lostFiftyFifty => '50/50 perdido';
 
   @override
+  String get wonSeventyFiveTwentyFive => '75/25 ganado';
+
+  @override
+  String get lostSeventyFiveTwentyFive => '75/25 perdido';
+
+  @override
   String get standard => 'Permanente';
 
   @override
   String get unknown => 'Desconocido';
+
+  @override
+  String get featuredItem => 'Promocional';
+
+  @override
+  String get featuredUnknownAcquisitionTooltip =>
+      'Objeto promocional. El historial importado no contiene suficientes deseos anteriores para determinar si estaba garantizado o si fue un 50/50 ganado.';
+
+  @override
+  String get featuredUnknownWeaponAcquisitionTooltip =>
+      'Arma promocional. Abre sus detalles para confirmar si estaba garantizada o si ganó el 75/25.';
 
   @override
   String get wonFiftyFiftyTooltip =>
@@ -806,6 +823,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get lostFiftyFiftyTooltip =>
       '50/50 perdido: el próximo personaje de 5★ está garantizado.';
+
+  @override
+  String get wonSeventyFiveTwentyFiveTooltip =>
+      '75/25 ganado: obtuviste un arma promocional sin consumir una garantía.';
+
+  @override
+  String get lostSeventyFiveTwentyFiveTooltip =>
+      '75/25 perdido: la próxima arma de 5★ está garantizada como promocional.';
 
   @override
   String get standardWishTooltip =>
@@ -921,6 +946,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fiftyFiftyReset => '50/50 (reiniciado)';
 
   @override
+  String get seventyFiveTwentyFiveReset => '75/25 (reiniciado)';
+
+  @override
   String get nextFiveStarGuaranteed =>
       'Garantizado (el próximo 5★ es promocional)';
 
@@ -929,6 +957,46 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get importSource => 'Origen de importación';
+
+  @override
+  String acquisitionQuestion(String name) {
+    return '¿Ya tenías garantía antes de obtener $name?';
+  }
+
+  @override
+  String acquisitionConfirmationSemantics(String name) {
+    return 'Confirmación de garantía anterior para $name';
+  }
+
+  @override
+  String get acquisitionEvidenceExplanation =>
+      'Este es el primer 5★ promocional visible de la cadena. Confirma la garantía anterior para que Gachy lo clasifique correctamente.';
+
+  @override
+  String acquisitionWon(String ratio) {
+    return 'No, ganó el $ratio';
+  }
+
+  @override
+  String acquisitionWonChecked(String ratio) {
+    return 'Ganó el $ratio ✓';
+  }
+
+  @override
+  String get acquisitionGuaranteed => 'Sí, estaba garantizado';
+
+  @override
+  String get acquisitionGuaranteedChecked => 'Garantizado ✓';
+
+  @override
+  String acquisitionWinSavedFor(String name) {
+    return 'Victoria confirmada para $name';
+  }
+
+  @override
+  String acquisitionGuaranteeSavedFor(String name) {
+    return 'Deseo garantizado confirmado para $name';
+  }
 
   @override
   String radianceQuestion(String name) {

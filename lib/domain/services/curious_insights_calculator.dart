@@ -342,7 +342,8 @@ class CuriousInsightsCalculator {
 
     bool isPromotionalFiveStar(Wish w) {
       if (w.rarity != 5) return false;
-      return w.acquisitionContext == AcquisitionContext.nonGuaranteedFeatured ||
+      return w.featuredStatus == FeaturedStatus.featured ||
+          w.acquisitionContext == AcquisitionContext.nonGuaranteedFeatured ||
           w.acquisitionContext == AcquisitionContext.guaranteed ||
           (w.acquisitionContext == AcquisitionContext.unknown &&
               (w.result == WishResult.featured ||

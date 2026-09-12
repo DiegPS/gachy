@@ -371,6 +371,21 @@ class WishHistoryNotifier extends Notifier<WishHistoryState> {
     if (!ref.mounted) return;
     await loadWishes();
   }
+
+  Future<void> setAcquisitionContext(
+    Wish wish,
+    AcquisitionContext acquisitionContext,
+  ) async {
+    assert(
+      acquisitionContext == AcquisitionContext.guaranteed ||
+          acquisitionContext == AcquisitionContext.nonGuaranteedFeatured,
+    );
+    await _repository.updateWish(
+      wish.copyWith(acquisitionContext: acquisitionContext),
+    );
+    if (!ref.mounted) return;
+    await loadWishes();
+  }
 }
 
 final wishHistoryProvider =

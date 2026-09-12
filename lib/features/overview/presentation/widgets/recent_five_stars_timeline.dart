@@ -144,13 +144,23 @@ class _TimelineItemCardState extends State<_TimelineItemCard> {
       BannerType.chronicled => l10n.chronicledBannerShort,
       BannerType.beginner => l10n.beginnerWish,
     };
-    final outcome = switch (widget.wish.result) {
-      WishResult.featured => l10n.wonFiftyFifty,
-      WishResult.offBanner => l10n.lostFiftyFifty,
-      WishResult.guaranteed => l10n.guaranteed,
-      WishResult.unknown => l10n.unknown,
-      WishResult.notApplicable => l10n.standard,
-    };
+    final outcome =
+        widget.wish.featuredStatus == FeaturedStatus.featured &&
+            widget.wish.acquisitionContext == AcquisitionContext.unknown
+        ? l10n.featuredItem
+        : switch (widget.wish.result) {
+            WishResult.featured =>
+              widget.wish.bannerType == BannerType.weaponEvent
+                  ? l10n.wonSeventyFiveTwentyFive
+                  : l10n.wonFiftyFifty,
+            WishResult.offBanner =>
+              widget.wish.bannerType == BannerType.weaponEvent
+                  ? l10n.lostSeventyFiveTwentyFive
+                  : l10n.lostFiftyFifty,
+            WishResult.guaranteed => l10n.guaranteed,
+            WishResult.unknown => l10n.unknown,
+            WishResult.notApplicable => l10n.standard,
+          };
     final tooltip = l10n.timelineWishTooltip(
       widget.wish.itemName,
       widget.wish.bannerName ?? fallbackBanner,
@@ -234,6 +244,9 @@ class _TimelineItemCardState extends State<_TimelineItemCard> {
                     AppBadge.wishOutcome(
                       context,
                       widget.wish.result,
+                      featuredStatus: widget.wish.featuredStatus,
+                      acquisitionContext: widget.wish.acquisitionContext,
+                      bannerType: widget.wish.bannerType,
                       isDetailedMode: true,
                       radianceResolution: widget.wish.radianceResolution,
                       radianceReviewSuggested:

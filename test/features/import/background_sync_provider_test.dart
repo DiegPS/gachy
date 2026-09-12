@@ -87,10 +87,7 @@ void main() {
 
       expect(find.byKey(const Key('overview-onboarding')), findsOneWidget);
       expect(find.byKey(const Key('overview-startup-gate')), findsNothing);
-      expect(
-        find.text('Understand every wish. Keep every result.'),
-        findsOneWidget,
-      );
+      expect(find.text('Your wish history, made useful.'), findsOneWidget);
       expect(bridge.detectionCalls, 0);
       expect(bridge.importCalls, 0);
       expect(tester.takeException(), isNull);

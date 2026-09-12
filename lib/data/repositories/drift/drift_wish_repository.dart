@@ -22,18 +22,15 @@ class DriftWishRepository implements WishRepository {
   /// Wish History from presenting different versions of the same pull.
   Future<List<Wish>> _withRadianceReviewState(
     String accountId,
-    Iterable<WishEntry> entries,
+    Iterable<Wish> wishes,
   ) async {
-    final requested = entries.toList(growable: false);
+    final requested = wishes.toList(growable: false);
     if (requested.isEmpty) return const [];
 
-    final domainWishes = requested
-        .map((entry) => entry.toDomain())
-        .toList(growable: false);
-    if (!domainWishes.any(
+    if (!requested.any(
       (wish) => wish.radianceResolution == RadianceResolution.possible,
     )) {
-      return domainWishes;
+      return requested;
     }
 
     final chainEntries = await _db.wishDao.getCharacterFiveStarsAscending(
@@ -46,7 +43,7 @@ class DriftWishRepository implements WishRepository {
       for (final wish in reviewedChain) wish.id: wish.radianceReviewSuggested,
     };
 
-    return domainWishes
+    return requested
         .map(
           (wish) => wish.copyWith(
             radianceReviewSuggested: reviewById[wish.id] ?? false,
@@ -105,6 +102,27 @@ class DriftWishRepository implements WishRepository {
     return map;
   }
 
+  /// Reattaches the complete, derived outcome model to rows selected by a
+  /// paginated or filtered query.
+  ///
+  /// SQLite intentionally keeps the compact legacy [WishResult], which cannot
+  /// represent "featured item, but prior guarantee unknown". Every read path
+  /// must therefore use the chronological chain calculated from the raw wish
+  /// history before exposing a [Wish] to the UI.
+  Future<List<Wish>> _withCalculatedState(
+    String accountId,
+    Iterable<WishEntry> entries,
+  ) async {
+    final requested = entries.toList(growable: false);
+    if (requested.isEmpty) return const [];
+
+    final calculatedById = await _getCalculatedMap(accountId);
+    final calculated = requested
+        .map((entry) => calculatedById[entry.id] ?? entry.toDomain())
+        .toList(growable: false);
+    return _withRadianceReviewState(accountId, calculated);
+  }
+
   @override
   Future<List<Wish>> getWishes({
     required String accountId,
@@ -127,7 +145,7 @@ class DriftWishRepository implements WishRepository {
       offset: offset,
     );
 
-    return _withRadianceReviewState(accountId, entries);
+    return _withCalculatedState(accountId, entries);
   }
 
   @override
@@ -160,7 +178,7 @@ class DriftWishRepository implements WishRepository {
       searchQuery: searchQuery,
     );
     final last = visible.lastOrNull;
-    final enriched = await _withRadianceReviewState(accountId, visible);
+    final enriched = await _withCalculatedState(accountId, visible);
     return WishPage(
       items: enriched,
       nextCursor: hasMore && last != null

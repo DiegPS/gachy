@@ -32,14 +32,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.runAsync(() async {
-      await precacheImage(
-        const AssetImage('assets/onboarding/gachy_data_flow.png'),
-        tester.element(find.byKey(const Key('onboarding-data-flow-image'))),
-      );
-    });
-    await tester.pumpAndSettle();
-
     await expectLater(
       find.byKey(const Key('overview-onboarding')),
       matchesGoldenFile('goldens/gachy_onboarding_dark.png'),
@@ -73,11 +65,49 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Entiende cada deseo. Conserva cada resultado.'),
+      find.text('Convierte tu historial en decisiones claras.'),
       findsOneWidget,
     );
     expect(find.text('Encontrar mi historial de Genshin'), findsOneWidget);
-    expect(find.byType(Image), findsOneWidget);
+    expect(find.byKey(const Key('onboarding-brand-visual')), findsOneWidget);
+    expect(find.byType(Image), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('primary and secondary actions remain separately actionable', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1100, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    var localImports = 0;
+    var fileImports = 0;
+    var accountsAdded = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.darkTheme,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: FirstRunOnboarding(
+            onSyncFromGenshin: () => localImports++,
+            onImportUigf: () => fileImports++,
+            onAddAccount: () => accountsAdded++,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('onboarding-primary-action')));
+    await tester.tap(find.byKey(const Key('onboarding-import-uigf')));
+    await tester.tap(find.byKey(const Key('onboarding-add-account')));
+
+    expect(localImports, 1);
+    expect(fileImports, 1);
+    expect(accountsAdded, 1);
     expect(tester.takeException(), isNull);
   });
 }

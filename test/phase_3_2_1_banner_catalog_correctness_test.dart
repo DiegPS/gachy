@@ -268,6 +268,76 @@ void main() {
       expect(gState, GuaranteeState.guaranteed);
     });
 
+    test('Explicit answer resolves an ambiguous first featured weapon and survives recalculation', () {
+      final pulledAt = DateTime.utc(2026, 7, 22);
+      final wishes = <Wish>[
+        Wish(
+          id: 'weapon-win',
+          accountId: 'acc1',
+          externalWishId: 'official-weapon-win',
+          time: pulledAt,
+          itemName: 'Nocturno tras el Velo',
+          itemType: WishItemType.weapon,
+          rarity: 5,
+          gachaType: '302',
+          bannerType: BannerType.weaponEvent,
+          source: WishSource.automatic,
+          pity: 45,
+          result: WishResult.featured,
+          createdAt: pulledAt,
+        ),
+      ];
+
+      final resolved = pityCalc
+          .calculatePityChain(
+            wishesChronologicalAscending: wishes,
+            bannerType: BannerType.weaponEvent,
+          )
+          .wishesWithCalculatedPity
+          .single;
+
+      expect(resolved.featuredStatus, FeaturedStatus.featured);
+      expect(
+        resolved.acquisitionContext,
+        AcquisitionContext.nonGuaranteedFeatured,
+      );
+      expect(resolved.result, WishResult.featured);
+    });
+
+    test(
+      'Explicit guarantee answer resolves an ambiguous first featured weapon',
+      () {
+        final pulledAt = DateTime.utc(2026, 7, 22);
+        final resolved = pityCalc
+            .calculatePityChain(
+              wishesChronologicalAscending: [
+                Wish(
+                  id: 'weapon-guaranteed',
+                  accountId: 'acc1',
+                  externalWishId: 'official-weapon-guaranteed',
+                  time: pulledAt,
+                  itemName: 'Nocturno tras el Velo',
+                  itemType: WishItemType.weapon,
+                  rarity: 5,
+                  gachaType: '302',
+                  bannerType: BannerType.weaponEvent,
+                  source: WishSource.automatic,
+                  pity: 45,
+                  result: WishResult.guaranteed,
+                  createdAt: pulledAt,
+                ),
+              ],
+              bannerType: BannerType.weaponEvent,
+            )
+            .wishesWithCalculatedPity
+            .single;
+
+        expect(resolved.featuredStatus, FeaturedStatus.featured);
+        expect(resolved.acquisitionContext, AcquisitionContext.guaranteed);
+        expect(resolved.result, WishResult.guaranteed);
+      },
+    );
+
     test(
       'Subsequent pulls after off-banner loss correctly resolve as guaranteed',
       () {

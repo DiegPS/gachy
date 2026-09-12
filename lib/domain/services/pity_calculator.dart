@@ -68,13 +68,34 @@ class PityCalculator {
       if (wish.rarity == 5) {
         hasEncounteredFiveStarCount++;
 
-        final outcome = BannerCatalog.resolveOutcome(
+        var outcome = BannerCatalog.resolveOutcome(
           wish: wish,
           priorGuarantee: currentGuarantee,
           region: region,
           server: server,
           uid: uid,
         );
+
+        // A catalog can prove that an item was featured while the first
+        // visible pull still lacks the guarantee state that preceded it. In
+        // that one ambiguous case, preserve an explicit user answer already
+        // stored in the legacy result column. This is intentionally narrower
+        // than trusting imported results: the catalog remains authoritative
+        // for whether the item was actually featured/off-banner.
+        if (outcome.featuredStatus == FeaturedStatus.featured &&
+            outcome.acquisitionContext == AcquisitionContext.unknown &&
+            (wish.acquisitionContext == AcquisitionContext.guaranteed ||
+                wish.acquisitionContext ==
+                    AcquisitionContext.nonGuaranteedFeatured)) {
+          outcome = WishOutcome(
+            featuredStatus: outcome.featuredStatus,
+            acquisitionContext: wish.acquisitionContext,
+            radianceResolution: outcome.radianceResolution,
+            catalogVersion: outcome.catalogVersion,
+            resolvedIdentity: outcome.resolvedIdentity,
+            diagnostic: outcome.diagnostic,
+          );
+        }
 
         final hasPersistedRadianceAnswer =
             wish.radianceResolution == RadianceResolution.confirmed ||

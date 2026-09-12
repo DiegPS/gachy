@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../tokens/app_tokens.dart';
 import '../../domain/models/pity_status.dart';
 import '../../domain/models/wish.dart';
+import '../../domain/models/banner_type.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 enum AppBadgeVariant {
@@ -73,11 +74,15 @@ class AppBadge extends StatelessWidget {
   factory AppBadge.wishOutcome(
     BuildContext context,
     WishResult result, {
+    FeaturedStatus? featuredStatus,
+    AcquisitionContext? acquisitionContext,
+    BannerType? bannerType,
     bool isDetailedMode = false,
     RadianceResolution radianceResolution = RadianceResolution.notApplicable,
     bool radianceReviewSuggested = false,
   }) {
     final l10n = AppLocalizations.of(context);
+    final isWeapon = bannerType == BannerType.weaponEvent;
     if (radianceResolution == RadianceResolution.confirmed) {
       return AppBadge(
         label: l10n.capturingRadiance,
@@ -97,12 +102,30 @@ class AppBadge extends StatelessWidget {
       );
     }
 
+    // A featured item and the way it was acquired are independent facts. The
+    // first visible 5-star can be proven featured while its preceding
+    // guarantee state remains unknowable. Do not flatten that truthful state
+    // into the misleading generic "Unknown" badge.
+    if (featuredStatus == FeaturedStatus.featured &&
+        acquisitionContext == AcquisitionContext.unknown) {
+      return AppBadge(
+        label: l10n.featuredItem,
+        variant: AppBadgeVariant.gold,
+        icon: isDetailedMode ? const Icon(Icons.auto_awesome, size: 12) : null,
+        tooltip: isWeapon
+            ? l10n.featuredUnknownWeaponAcquisitionTooltip
+            : l10n.featuredUnknownAcquisitionTooltip,
+      );
+    }
+
     if (!isDetailedMode) {
       // Standard / All-rarities mode: 2-color fast-scan logic (Green vs Red)
       switch (result) {
         case WishResult.featured:
           return AppBadge(
-            label: l10n.wonFiftyFifty,
+            label: isWeapon
+                ? l10n.wonSeventyFiveTwentyFive
+                : l10n.wonFiftyFifty,
             variant: AppBadgeVariant.success,
           );
         case WishResult.guaranteed:
@@ -112,7 +135,9 @@ class AppBadge extends StatelessWidget {
           );
         case WishResult.offBanner:
           return AppBadge(
-            label: l10n.lostFiftyFifty,
+            label: isWeapon
+                ? l10n.lostSeventyFiveTwentyFive
+                : l10n.lostFiftyFifty,
             variant: AppBadgeVariant.danger,
           );
         case WishResult.notApplicable:
@@ -132,10 +157,14 @@ class AppBadge extends StatelessWidget {
       switch (result) {
         case WishResult.featured:
           return AppBadge(
-            label: l10n.wonFiftyFifty,
+            label: isWeapon
+                ? l10n.wonSeventyFiveTwentyFive
+                : l10n.wonFiftyFifty,
             variant: AppBadgeVariant.gold,
             icon: Icon(Icons.auto_awesome, size: 12),
-            tooltip: l10n.wonFiftyFiftyTooltip,
+            tooltip: isWeapon
+                ? l10n.wonSeventyFiveTwentyFiveTooltip
+                : l10n.wonFiftyFiftyTooltip,
           );
         case WishResult.guaranteed:
           return AppBadge(
@@ -146,10 +175,14 @@ class AppBadge extends StatelessWidget {
           );
         case WishResult.offBanner:
           return AppBadge(
-            label: l10n.lostFiftyFifty,
+            label: isWeapon
+                ? l10n.lostSeventyFiveTwentyFive
+                : l10n.lostFiftyFifty,
             variant: AppBadgeVariant.danger,
             icon: Icon(Icons.cancel_outlined, size: 12),
-            tooltip: l10n.lostFiftyFiftyTooltip,
+            tooltip: isWeapon
+                ? l10n.lostSeventyFiveTwentyFiveTooltip
+                : l10n.lostFiftyFiftyTooltip,
           );
         case WishResult.notApplicable:
           return AppBadge(

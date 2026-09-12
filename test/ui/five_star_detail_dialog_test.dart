@@ -105,4 +105,63 @@ void main() {
 
     expect(find.byKey(const Key('radiance-confirmation-card')), findsNothing);
   });
+
+  testWidgets(
+    'featured pull with unknown prior state reports the truthful next guarantee',
+    (tester) async {
+      final time = DateTime.utc(2026, 7, 22);
+      final answers = <AcquisitionContext>[];
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: FiveStarDetailDialog(
+                  wish: Wish(
+                    id: 'nocturne-first-visible',
+                    accountId: 'acc1',
+                    time: time,
+                    itemName: 'Nocturno tras el Velo',
+                    itemType: WishItemType.weapon,
+                    rarity: 5,
+                    gachaType: '302',
+                    bannerType: BannerType.weaponEvent,
+                    source: WishSource.automatic,
+                    pity: 45,
+                    result: WishResult.unknown,
+                    featuredStatus: FeaturedStatus.featured,
+                    acquisitionContext: AcquisitionContext.unknown,
+                    createdAt: time,
+                  ),
+                  onAcquisitionContextChanged: (acquisitionContext) async {
+                    answers.add(acquisitionContext);
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Featured'), findsOneWidget);
+      expect(find.text('75/25 (reset)'), findsOneWidget);
+      expect(find.text('Unknown'), findsNothing);
+      expect(find.text('Guaranteed (next 5★ is featured)'), findsNothing);
+      expect(
+        find.text(
+          'Did you already have a guarantee before obtaining Nocturno tras el Velo?',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('confirm-acquisition-win-button')));
+      await tester.pump();
+
+      expect(answers, [AcquisitionContext.nonGuaranteedFeatured]);
+      expect(find.text('Won 75/25'), findsOneWidget);
+      expect(find.text('Won 75/25 ✓'), findsOneWidget);
+    },
+  );
 }

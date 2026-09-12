@@ -467,22 +467,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingEyebrow => 'YOUR WISH HISTORY, FINALLY CLEAR';
 
   @override
-  String get onboardingTitle => 'Understand every wish. Keep every result.';
+  String get onboardingTitle => 'Your wish history, made useful.';
 
   @override
   String get onboardingBody =>
-      'Gachy turns your local Wish History into a clear timeline, calculates pity and guarantees, and preserves records the game may eventually stop showing.';
+      'Find your Genshin Wish History, understand pity and guarantees, and keep older records available for planning.';
 
   @override
   String get onboardingPrivacy =>
-      'Private by design · your history is stored on this device';
+      'Stored locally on this device — never uploaded by Gachy';
 
   @override
   String get onboardingPrimaryAction => 'Find my Genshin wish history';
 
   @override
   String get onboardingLocalHint =>
-      'Genshin can be closed if Wish History was opened recently.';
+      'Open Wish History in Genshin once if Gachy cannot find it.';
 
   @override
   String get onboardingOtherWays => 'Other ways to begin';
@@ -787,10 +787,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lostFiftyFifty => 'Lost 50/50';
 
   @override
+  String get wonSeventyFiveTwentyFive => 'Won 75/25';
+
+  @override
+  String get lostSeventyFiveTwentyFive => 'Lost 75/25';
+
+  @override
   String get standard => 'Standard';
 
   @override
   String get unknown => 'Unknown';
+
+  @override
+  String get featuredItem => 'Featured';
+
+  @override
+  String get featuredUnknownAcquisitionTooltip =>
+      'Featured item. The imported history does not contain enough earlier wishes to determine whether it was guaranteed or a 50/50 win.';
+
+  @override
+  String get featuredUnknownWeaponAcquisitionTooltip =>
+      'Featured weapon. Open its details to confirm whether it was guaranteed or a 75/25 win.';
 
   @override
   String get wonFiftyFiftyTooltip =>
@@ -802,6 +819,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lostFiftyFiftyTooltip => 'Lost 50/50: the next 5★ is guaranteed.';
+
+  @override
+  String get wonSeventyFiveTwentyFiveTooltip =>
+      'Won 75/25: obtained a featured weapon without using a guarantee.';
+
+  @override
+  String get lostSeventyFiveTwentyFiveTooltip =>
+      'Lost 75/25: the next 5★ weapon is guaranteed to be featured.';
 
   @override
   String get standardWishTooltip =>
@@ -916,6 +941,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fiftyFiftyReset => '50/50 (reset)';
 
   @override
+  String get seventyFiveTwentyFiveReset => '75/25 (reset)';
+
+  @override
   String get nextFiveStarGuaranteed => 'Guaranteed (next 5★ is featured)';
 
   @override
@@ -923,6 +951,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importSource => 'Import source';
+
+  @override
+  String acquisitionQuestion(String name) {
+    return 'Did you already have a guarantee before obtaining $name?';
+  }
+
+  @override
+  String acquisitionConfirmationSemantics(String name) {
+    return 'Previous guarantee confirmation for $name';
+  }
+
+  @override
+  String get acquisitionEvidenceExplanation =>
+      'This is the first visible featured 5★ in the chain. Confirm the earlier guarantee state so Gachy can classify it correctly.';
+
+  @override
+  String acquisitionWon(String ratio) {
+    return 'No, won $ratio';
+  }
+
+  @override
+  String acquisitionWonChecked(String ratio) {
+    return 'Won $ratio ✓';
+  }
+
+  @override
+  String get acquisitionGuaranteed => 'Yes, it was guaranteed';
+
+  @override
+  String get acquisitionGuaranteedChecked => 'Guaranteed ✓';
+
+  @override
+  String acquisitionWinSavedFor(String name) {
+    return 'Win confirmed for $name';
+  }
+
+  @override
+  String acquisitionGuaranteeSavedFor(String name) {
+    return 'Guaranteed pull confirmed for $name';
+  }
 
   @override
   String radianceQuestion(String name) {

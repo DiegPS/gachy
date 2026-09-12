@@ -186,6 +186,31 @@ void main() {
       expect(data.extremes.luckiest!.pity, 12);
     });
 
+    test('counts a known featured item without fabricating a 50/50 win', () {
+      final now = DateTime.utc(2026, 7, 22);
+      final data = calculator.compute([
+        Wish(
+          id: 'first-visible-featured',
+          accountId: 'acc',
+          time: now,
+          itemName: 'Colombina',
+          itemType: WishItemType.character,
+          rarity: 5,
+          pity: 45,
+          gachaType: '301',
+          bannerType: BannerType.characterEvent,
+          source: WishSource.automatic,
+          result: WishResult.unknown,
+          featuredStatus: FeaturedStatus.featured,
+          acquisitionContext: AcquisitionContext.unknown,
+          createdAt: now,
+        ),
+      ]);
+
+      expect(data.economy.totalPromotionalFiveStars, 1);
+      expect(data.streaks.longestWinStreak, 0);
+    });
+
     test('Standard and Weapon banners do not contaminate Nemesis 50/50 calculations', () {
       final now = DateTime(2026, 4, 1, 12, 0);
       final wishes = <Wish>[
