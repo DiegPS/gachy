@@ -4,23 +4,21 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/core/paths/app_paths.dart';
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_backup_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_weapon_fate_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_wish_repository.dart';
-import 'package:wish_tracker/domain/models/backup_record.dart';
-import 'package:wish_tracker/domain/models/weapon_fate_state.dart';
-import 'package:wish_tracker/domain/repositories/wish_repository.dart';
+import 'package:gachy/core/paths/app_paths.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/repositories/drift/drift_backup_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_weapon_fate_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_wish_repository.dart';
+import 'package:gachy/domain/models/backup_record.dart';
+import 'package:gachy/domain/models/weapon_fate_state.dart';
+import 'package:gachy/domain/repositories/wish_repository.dart';
 
 void main() {
   late Directory temporaryDirectory;
   late AppDatabase database;
 
   setUp(() async {
-    temporaryDirectory = await Directory.systemTemp.createTemp(
-      'wish_tracker_safety_',
-    );
+    temporaryDirectory = await Directory.systemTemp.createTemp('gachy_safety_');
     AppPaths.setOverrideBaseDirectory(temporaryDirectory.path);
     database = AppDatabase.forTesting();
     await database.accountDao.insertAccount(
@@ -126,12 +124,12 @@ void main() {
     expect(await repository.importBackupJson(jsonEncode(decoded)), isFalse);
   });
 
-  test('pre-Wishi development archives are rejected', () async {
+  test('pre-Gachy development archives are rejected', () async {
     await _insertWish(database, index: 1);
     final repository = DriftBackupRepository(database);
     final decoded =
         jsonDecode(await repository.exportBackupJson()) as Map<String, dynamic>;
-    decoded['format'] = 'WishTrackerBackup';
+    decoded['format'] = 'InvalidBackupFormat';
 
     expect(await repository.importBackupJson(jsonEncode(decoded)), isFalse);
   });

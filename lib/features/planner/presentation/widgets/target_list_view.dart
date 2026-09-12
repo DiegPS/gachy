@@ -9,16 +9,19 @@ import '../../../../ui/components/app_icon_button.dart';
 import '../../../../ui/components/app_item_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../planner_localization.dart';
+import '../../../../core/formatting/app_date_time_formatter.dart';
 
 class TargetListView extends StatelessWidget {
   final List<TargetPlanResult> targetPlans;
   final ValueChanged<String> onDeleteTarget;
+  final ValueChanged<PlannerTarget>? onEditTarget;
   final void Function(int oldIndex, int newIndex)? onReorderTarget;
 
   const TargetListView({
     super.key,
     required this.targetPlans,
     required this.onDeleteTarget,
+    this.onEditTarget,
     this.onReorderTarget,
   });
 
@@ -34,6 +37,9 @@ class TargetListView extends StatelessWidget {
             isFirst: i == 0,
             isLast: i == targetPlans.length - 1,
             onDelete: () => onDeleteTarget(targetPlans[i].target.id),
+            onEdit: onEditTarget == null
+                ? null
+                : () => onEditTarget!(targetPlans[i].target),
             onMoveUp: i > 0 && onReorderTarget != null
                 ? () => onReorderTarget!(i, i - 1)
                 : null,
@@ -54,6 +60,7 @@ class _TargetPlanCard extends StatelessWidget {
   final bool isFirst;
   final bool isLast;
   final VoidCallback onDelete;
+  final VoidCallback? onEdit;
   final VoidCallback? onMoveUp;
   final VoidCallback? onMoveDown;
 
@@ -63,6 +70,7 @@ class _TargetPlanCard extends StatelessWidget {
     required this.isFirst,
     required this.isLast,
     required this.onDelete,
+    this.onEdit,
     this.onMoveUp,
     this.onMoveDown,
   });
@@ -140,6 +148,10 @@ class _TargetPlanCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.spacing2),
                 Text(
+                  '${target.dateSource == TargetDateSource.officialBanner ? l10n.plannerOfficialDates : l10n.plannerManualDates} · ${AppDateTimeFormatter.of(context).localDateTime(target.availableFrom)} → ${AppDateTimeFormatter.of(context).localDateTime(target.deadline)}',
+                  style: AppTypography.bodySmall,
+                ),
+                Text(
                   target.note.isNotEmpty
                       ? '${target.note} • ${localizedPlannerVerdictTitle(l10n, planResult)}'
                       : localizedPlannerVerdictTitle(l10n, planResult),
@@ -214,6 +226,12 @@ class _TargetPlanCard extends StatelessWidget {
           ],
 
           // Delete Action
+          AppIconButton(
+            icon: const Icon(Icons.edit_outlined),
+            size: 28,
+            onPressed: onEdit,
+            tooltip: l10n.editTarget,
+          ),
           AppIconButton(
             icon: const Icon(Icons.delete_outline),
             size: 28,

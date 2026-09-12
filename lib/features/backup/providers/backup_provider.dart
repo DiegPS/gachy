@@ -116,6 +116,9 @@ class BackupNotifier extends Notifier<BackupState> {
   }
 
   Future<void> createManualSnapshot(String note) async {
+    if (state.isOperating) {
+      throw StateError('A backup operation is already running.');
+    }
     state = state.copyWith(
       isOperating: true,
       statusMessage: 'Creating snapshot...',

@@ -9,15 +9,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
-import 'package:wish_tracker/data/metadata/cache/disk_visual_asset_cache.dart';
-import 'package:wish_tracker/data/metadata/index/enka_asset_index_provider.dart';
-import 'package:wish_tracker/data/metadata/models/visual_asset_type.dart';
-import 'package:wish_tracker/data/metadata/origins/enka_visual_asset_origin.dart';
-import 'package:wish_tracker/data/metadata/origins/nanoka_visual_asset_origin.dart';
-import 'package:wish_tracker/data/metadata/origins/project_amber_visual_asset_origin.dart';
-import 'package:wish_tracker/data/metadata/resolver/visual_asset_resolver.dart';
-import 'package:wish_tracker/data/metadata/visual_metadata_service.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
+import 'package:gachy/data/metadata/cache/disk_visual_asset_cache.dart';
+import 'package:gachy/data/metadata/index/enka_asset_index_provider.dart';
+import 'package:gachy/data/metadata/models/visual_asset_type.dart';
+import 'package:gachy/data/metadata/origins/enka_visual_asset_origin.dart';
+import 'package:gachy/data/metadata/origins/nanoka_visual_asset_origin.dart';
+import 'package:gachy/data/metadata/origins/project_amber_visual_asset_origin.dart';
+import 'package:gachy/data/metadata/resolver/visual_asset_resolver.dart';
+import 'package:gachy/data/metadata/visual_metadata_service.dart';
+import 'package:gachy/domain/models/wish.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -25,7 +25,7 @@ void main() {
 
   test('Real live current characters probe across multi-origin failover chain', () async {
     final tempProbeDir = Directory.systemTemp.createTempSync(
-      'wish_tracker_current_probe_',
+      'gachy_current_probe_',
     );
     try {
       final indexProvider = EnkaAssetIndexProvider();

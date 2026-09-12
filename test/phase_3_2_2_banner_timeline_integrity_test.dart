@@ -2,16 +2,16 @@
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/core/paths/app_paths.dart';
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/reference/banner_catalog.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/pity_status.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/domain/services/guarantee_calculator.dart';
-import 'package:wish_tracker/domain/services/pity_calculator.dart';
-import 'package:wish_tracker/domain/services/radiance_calculator.dart';
-import 'package:wish_tracker/domain/services/statistics_calculator.dart';
+import 'package:gachy/core/paths/app_paths.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/reference/banner_catalog.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/pity_status.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/domain/services/guarantee_calculator.dart';
+import 'package:gachy/domain/services/pity_calculator.dart';
+import 'package:gachy/domain/services/radiance_calculator.dart';
+import 'package:gachy/domain/services/statistics_calculator.dart';
 
 void main() {
   const pityCalc = PityCalculator();
@@ -23,7 +23,7 @@ void main() {
     'Phase 3.2.2 - 1. Production SQLite Database Integrity & Fingerprint',
     () {
       test(
-        'Direct DB audit against the Wishi local SQLite database',
+        'Direct DB audit against the Gachy local SQLite database',
         tags: ['local-machine'],
         () async {
           final dbFile = await AppPaths.getDatabaseFile();

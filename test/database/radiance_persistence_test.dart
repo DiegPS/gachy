@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_account_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_wish_repository.dart';
-import 'package:wish_tracker/domain/models/account.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/repositories/drift/drift_account_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_wish_repository.dart';
+import 'package:gachy/domain/models/account.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/wish.dart';
 
 void main() {
   test('Radiance confirmation survives repository recalculation', () async {

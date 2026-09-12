@@ -6,20 +6,20 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:sqlite3/sqlite3.dart' as raw_sqlite;
 
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_account_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_planner_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_resource_repository.dart';
-import 'package:wish_tracker/domain/models/account.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/income_source.dart';
-import 'package:wish_tracker/domain/models/pity_status.dart';
-import 'package:wish_tracker/domain/models/planner_state_machine.dart';
-import 'package:wish_tracker/domain/models/planner_target.dart';
-import 'package:wish_tracker/domain/models/resource_state.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/domain/services/planner_engine.dart';
-import 'package:wish_tracker/domain/services/probability_assumption_profile.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/repositories/drift/drift_account_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_planner_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_resource_repository.dart';
+import 'package:gachy/domain/models/account.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/income_source.dart';
+import 'package:gachy/domain/models/pity_status.dart';
+import 'package:gachy/domain/models/planner_state_machine.dart';
+import 'package:gachy/domain/models/planner_target.dart';
+import 'package:gachy/domain/models/resource_state.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/domain/services/planner_engine.dart';
+import 'package:gachy/domain/services/probability_assumption_profile.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -40,9 +40,7 @@ void main() {
       late File dbFile;
 
       setUp(() async {
-        tempDir = await Directory.systemTemp.createTemp(
-          'wish_tracker_mig_audit_',
-        );
+        tempDir = await Directory.systemTemp.createTemp('gachy_mig_audit_');
         dbFile = File(p.join(tempDir.path, 'v1_test.db'));
       });
 
@@ -282,7 +280,7 @@ void main() {
         expect(incEvent.confidence, IncomeConfidence.estimated);
 
         await db.close();
-      }, skip: 'Obsolete pre-release migration; Wishi 1.0 starts at schema 1.');
+      }, skip: 'Obsolete pre-release migration; Gachy 1.0 starts at schema 1.');
     });
 
     // =========================================================================
@@ -1218,9 +1216,7 @@ void main() {
       late File dbFile;
 
       setUp(() async {
-        tempDir = await Directory.systemTemp.createTemp(
-          'wish_tracker_restart_audit_',
-        );
+        tempDir = await Directory.systemTemp.createTemp('gachy_restart_audit_');
         dbFile = File(p.join(tempDir.path, 'restart_test.db'));
       });
 

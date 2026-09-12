@@ -4,17 +4,17 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
-import 'package:wish_tracker/core/paths/app_paths.dart';
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/importers/genshin/genshin_log_parser.dart';
-import 'package:wish_tracker/data/importers/genshin/web_cache_locator.dart';
-import 'package:wish_tracker/data/importers/genshin/wish_url_extractor.dart';
-import 'package:wish_tracker/data/importers/uigf/service/uigf_transfer_service.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_account_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_wish_repository.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/domain/models/account.dart';
+import 'package:gachy/core/paths/app_paths.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/importers/genshin/genshin_log_parser.dart';
+import 'package:gachy/data/importers/genshin/web_cache_locator.dart';
+import 'package:gachy/data/importers/genshin/wish_url_extractor.dart';
+import 'package:gachy/data/importers/uigf/service/uigf_transfer_service.dart';
+import 'package:gachy/data/repositories/drift/drift_account_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_wish_repository.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/domain/models/account.dart';
 
 import 'package:sqlite3/sqlite3.dart' as raw_sqlite;
 
@@ -25,7 +25,7 @@ void main() {
     // ------------------------------------------------------------------------
     test('1. Migration 2 -> current schema preserves 1184 wishes', () async {
       final tempDir = await Directory.systemTemp.createTemp(
-        'wish_tracker_migration_v2_v3_',
+        'gachy_migration_v2_v3_',
       );
       final dbFile = File('${tempDir.path}\\migrated_v2_v3.db');
 
@@ -242,7 +242,7 @@ void main() {
 
       await appDb.close();
       await tempDir.delete(recursive: true);
-    }, skip: 'Obsolete pre-release migration; Wishi 1.0 starts at schema 1.');
+    }, skip: 'Obsolete pre-release migration; Gachy 1.0 starts at schema 1.');
 
     // ------------------------------------------------------------------------
     // 2. REAL LOCAL GENSHIN ACCEPTANCE TEST
@@ -303,7 +303,7 @@ void main() {
       '3. UGC-only UIGF 4.2 document round-trips cleanly without hk4e section',
       () async {
         final tempDir = await Directory.systemTemp.createTemp(
-          'wish_tracker_ugc_only_',
+          'gachy_ugc_only_',
         );
         final dbFile = File('${tempDir.path}\\ugc_only.db');
 

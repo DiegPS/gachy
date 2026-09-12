@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Wishi'**
+  /// **'Gachy'**
   String get appTitle;
 
   /// No description provided for @overview.
@@ -599,13 +599,13 @@ abstract class AppLocalizations {
   /// No description provided for @launchSyncDescription.
   ///
   /// In en, this message translates to:
-  /// **'Wishi is reading the local game cache and looking for new wishes. Your saved data remains available.'**
+  /// **'Gachy is reading the local game cache and looking for new wishes. Your saved data remains available.'**
   String get launchSyncDescription;
 
   /// No description provided for @globalImportAlreadyRunning.
   ///
   /// In en, this message translates to:
-  /// **'An import is already running. Wishi allows only one data import at a time.'**
+  /// **'An import is already running. Gachy allows only one data import at a time.'**
   String get globalImportAlreadyRunning;
 
   /// No description provided for @upToDate.
@@ -665,7 +665,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupPendingMessage.
   ///
   /// In en, this message translates to:
-  /// **'Your wishes were saved correctly. The verified recovery backup is pending and Wishi will retry it automatically.'**
+  /// **'Your wishes were saved correctly. The verified recovery backup is pending and Gachy will retry it automatically.'**
   String get backupPendingMessage;
 
   /// No description provided for @syncCacheMissing.
@@ -757,6 +757,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current Fate Points (5.0+ single-point threshold)'**
   String get currentFatePoints;
+
+  /// No description provided for @fateConfigurationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the weapon banner for this account. Check the active account and try again.'**
+  String get fateConfigurationUnavailable;
 
   /// No description provided for @unknownNotConfigured.
   ///
@@ -866,11 +872,11 @@ abstract class AppLocalizations {
   /// **'50/50 Win Rate'**
   String get fiftyFiftyWinRate;
 
-  /// No description provided for @welcomeToWishTracker.
+  /// No description provided for @welcomeToGachy.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Wishi'**
-  String get welcomeToWishTracker;
+  /// **'Welcome to Gachy'**
+  String get welcomeToGachy;
 
   /// No description provided for @noAccountOnboarding.
   ///
@@ -905,7 +911,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody.
   ///
   /// In en, this message translates to:
-  /// **'Wishi turns your local Wish History into a clear timeline, calculates pity and guarantees, and preserves records the game may eventually stop showing.'**
+  /// **'Gachy turns your local Wish History into a clear timeline, calculates pity and guarantees, and preserves records the game may eventually stop showing.'**
   String get onboardingBody;
 
   /// No description provided for @onboardingPrivacy.
@@ -941,7 +947,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingSyncBody.
   ///
   /// In en, this message translates to:
-  /// **'After the first import, Wishi checks recent pages instead of rebuilding everything.'**
+  /// **'After the first import, Gachy checks recent pages instead of rebuilding everything.'**
   String get onboardingSyncBody;
 
   /// No description provided for @onboardingPityTitle.
@@ -2015,13 +2021,13 @@ abstract class AppLocalizations {
   /// No description provided for @configurableIncomeSourcesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Customize future primogems from dailies, events and subscriptions'**
+  /// **'Add or edit future income, amounts and dates'**
   String get configurableIncomeSourcesSubtitle;
 
   /// No description provided for @incomeOptInExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Strictly forward-looking opt-in: all templates start disabled to prevent false confidence. Only enabled sources calculate primogems from today through target deadlines.'**
+  /// **'New sources start disabled. Set their amount and dates, then enable the income you expect to receive.'**
   String get incomeOptInExplanation;
 
   /// No description provided for @primogemsWithFrequency.
@@ -2423,7 +2429,7 @@ abstract class AppLocalizations {
   /// No description provided for @unlockInsightsExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Import your history or keep wishing in Teyvat to unlock your destiny profile, personal nemesis and streaks.'**
+  /// **'Import your history or keep gachyng in Teyvat to unlock your destiny profile, personal nemesis and streaks.'**
   String get unlockInsightsExplanation;
 
   /// No description provided for @extremesOfFate.
@@ -2897,7 +2903,7 @@ abstract class AppLocalizations {
   /// No description provided for @chooseImportSource.
   ///
   /// In en, this message translates to:
-  /// **'Choose where your Wishi data should come from'**
+  /// **'Choose where your Gachy data should come from'**
   String get chooseImportSource;
 
   /// No description provided for @syncFromGenshinDescription.
@@ -2933,7 +2939,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreFullArchiveDescription.
   ///
   /// In en, this message translates to:
-  /// **'Replace all local accounts, wishes, planner data and settings from a Wishi archive.'**
+  /// **'Replace all local accounts, wishes, planner data and settings from a Gachy archive.'**
   String get restoreFullArchiveDescription;
 
   /// No description provided for @switchGenshinAccount.
@@ -3011,7 +3017,7 @@ abstract class AppLocalizations {
   /// No description provided for @addAccountFromGenshinSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Wishi detects the UID and server from the newest Wish History session'**
+  /// **'Gachy detects the UID and server from the newest Wish History session'**
   String get addAccountFromGenshinSubtitle;
 
   /// No description provided for @prepareNewAccount.
@@ -3023,7 +3029,7 @@ abstract class AppLocalizations {
   /// No description provided for @prepareNewAccountSteps.
   ///
   /// In en, this message translates to:
-  /// **'1. Open Genshin Impact with the other account.\n2. Open Wishes.\n3. Open Wish History and wait until it loads.\n4. Return here and let Wishi detect, add and synchronize it.'**
+  /// **'1. Open Genshin Impact with the other account.\n2. Open Wishes.\n3. Open Wish History and wait until it loads.\n4. Return here and let Gachy detect, add and synchronize it.'**
   String get prepareNewAccountSteps;
 
   /// No description provided for @detectAndAddAccount.
@@ -3035,7 +3041,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountIdentityUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Wishi could not identify a UID in the newest Wish History session. Open the other account’s Wish History, make sure it contains at least one wish, then try again.'**
+  /// **'Gachy could not identify a UID in the newest Wish History session. Open the other account’s Wish History, make sure it contains at least one wish, then try again.'**
   String get accountIdentityUnavailable;
 
   /// No description provided for @selectedAccountUnavailable.
@@ -3173,7 +3179,7 @@ abstract class AppLocalizations {
   /// No description provided for @wishTrackerFullArchive.
   ///
   /// In en, this message translates to:
-  /// **'Wishi full companion archive (.json)'**
+  /// **'Gachy full companion archive (.json)'**
   String get wishTrackerFullArchive;
 
   /// No description provided for @fullArchiveContents.
@@ -3605,13 +3611,13 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPromise.
   ///
   /// In en, this message translates to:
-  /// **'Wishi never stores or logs your HoYoverse authentication key. It is used only during import and discarded immediately afterward.'**
+  /// **'Gachy never stores or logs your HoYoverse authentication key. It is used only during import and discarded immediately afterward.'**
   String get privacyPromise;
 
   /// No description provided for @privacyArchitecture.
   ///
   /// In en, this message translates to:
-  /// **'Your account. Your data. Your computer. No custom backend or remote Wishi account; your local SQLite database is the source of truth.'**
+  /// **'Your account. Your data. Your computer. No custom backend or remote Gachy account; your local SQLite database is the source of truth.'**
   String get privacyArchitecture;
 
   /// No description provided for @englishLanguage.
@@ -3785,7 +3791,7 @@ abstract class AppLocalizations {
   /// No description provided for @doNotCloseApplication.
   ///
   /// In en, this message translates to:
-  /// **'Keep Wishi open until synchronization finishes'**
+  /// **'Keep Gachy open until synchronization finishes'**
   String get doNotCloseApplication;
 
   /// No description provided for @cancelImport.
@@ -4019,7 +4025,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidArchive.
   ///
   /// In en, this message translates to:
-  /// **'The archive is invalid or incompatible with this version of Wishi.'**
+  /// **'The archive is invalid or incompatible with this version of Gachy.'**
   String get invalidArchive;
 
   /// No description provided for @fullArchiveRestored.
@@ -4037,7 +4043,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreSafetyExplanation.
   ///
   /// In en, this message translates to:
-  /// **'A verified safety snapshot will be created before restoring “{filename}”. Keep Wishi open until restoration finishes.'**
+  /// **'A verified safety snapshot will be created before restoring “{filename}”. Keep Gachy open until restoration finishes.'**
   String restoreSafetyExplanation(String filename);
 
   /// No description provided for @restoringArchive.
@@ -4061,7 +4067,7 @@ abstract class AppLocalizations {
   /// No description provided for @databaseOpenFailed.
   ///
   /// In en, this message translates to:
-  /// **'Wishi could not open its local storage.'**
+  /// **'Gachy could not open its local storage.'**
   String get databaseOpenFailed;
 
   /// No description provided for @databaseDataSafeExplanation.
@@ -4187,7 +4193,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerInvalidDescription.
   ///
   /// In en, this message translates to:
-  /// **'At least one target would need to be pulled before its banner becomes available. Reorder it or correct its dates.'**
+  /// **'A target has expired or the dates conflict with the queue order. Edit the dates or reorder the targets.'**
   String get plannerInvalidDescription;
 
   /// No description provided for @plannerNoTargets.
@@ -4267,6 +4273,252 @@ abstract class AppLocalizations {
     int pity,
     String outcome,
   );
+
+  /// No description provided for @editTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit target'**
+  String get editTarget;
+
+  /// No description provided for @editIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit income source'**
+  String get editIncome;
+
+  /// No description provided for @addIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Add income source'**
+  String get addIncome;
+
+  /// No description provided for @incomeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Income name'**
+  String get incomeName;
+
+  /// No description provided for @incomeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Primogems per payment'**
+  String get incomeAmount;
+
+  /// No description provided for @incomeFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get incomeFrequency;
+
+  /// No description provided for @incomeEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Include in projections'**
+  String get incomeEnabled;
+
+  /// No description provided for @incomeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No income sources yet. Add a source or start from a template.'**
+  String get incomeEmpty;
+
+  /// No description provided for @incomeTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from a template'**
+  String get incomeTemplate;
+
+  /// No description provided for @incomeDailyTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily commissions'**
+  String get incomeDailyTemplate;
+
+  /// No description provided for @incomeSubscriptionTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily subscription income'**
+  String get incomeSubscriptionTemplate;
+
+  /// No description provided for @incomeEventTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time event reward'**
+  String get incomeEventTemplate;
+
+  /// No description provided for @incomeCustomTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom source'**
+  String get incomeCustomTemplate;
+
+  /// No description provided for @incomeTimingExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily payments accrue after each full day from the start. Patch estimates accrue after each full 42-day period. A one-time payment arrives on its start date.'**
+  String get incomeTimingExplanation;
+
+  /// No description provided for @plannerDateMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get plannerDateMode;
+
+  /// No description provided for @plannerManualDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual dates'**
+  String get plannerManualDates;
+
+  /// No description provided for @plannerOfficialDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Known banner dates'**
+  String get plannerOfficialDates;
+
+  /// No description provided for @plannerBannerSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner and featured item'**
+  String get plannerBannerSelection;
+
+  /// No description provided for @plannerBannerUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching upcoming banners. You can enter manual dates.'**
+  String get plannerBannerUnavailable;
+
+  /// No description provided for @plannerStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Available from (local time)'**
+  String get plannerStartDate;
+
+  /// No description provided for @plannerEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline (local time)'**
+  String get plannerEndDate;
+
+  /// No description provided for @incomeStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'First period starts / payment date (local time)'**
+  String get incomeStartDate;
+
+  /// No description provided for @incomeEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Income ends (local time)'**
+  String get incomeEndDate;
+
+  /// No description provided for @plannerValidationName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get plannerValidationName;
+
+  /// No description provided for @plannerValidationCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a higher ownership goal. A single attempt can target only one additional copy.'**
+  String get plannerValidationCopies;
+
+  /// No description provided for @plannerValidationDates.
+  ///
+  /// In en, this message translates to:
+  /// **'The end must not precede the start.'**
+  String get plannerValidationDates;
+
+  /// No description provided for @plannerValidationExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This target has expired. Choose a future deadline.'**
+  String get plannerValidationExpired;
+
+  /// No description provided for @plannerValidationIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a known banner and its featured item.'**
+  String get plannerValidationIdentity;
+
+  /// No description provided for @plannerValidationAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a positive whole number.'**
+  String get plannerValidationAmount;
+
+  /// No description provided for @plannerSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the change. Please try again.'**
+  String get plannerSaveFailed;
+
+  /// No description provided for @plannerExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired — edit dates'**
+  String get plannerExpired;
+
+  /// No description provided for @plannerManualIdentityNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual targets use your chosen dates. Fate point guarantees require selecting the matching banner and weapon.'**
+  String get plannerManualIdentityNotice;
+
+  /// No description provided for @oneShotCycleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Single attempt: cost to the next 5-star'**
+  String get oneShotCycleTitle;
+
+  /// No description provided for @oneShotCycleLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum cost of one cycle'**
+  String get oneShotCycleLimit;
+
+  /// No description provided for @oneShotCycleExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'These probabilities describe reaching a 5-star, not obtaining the selected item. A lost attempt stops here and carries the resulting state to the next target.'**
+  String get oneShotCycleExplanation;
+
+  /// No description provided for @selectedWeapon.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected weapon for Epitomized Path'**
+  String get selectedWeapon;
+
+  /// No description provided for @chooseWeapon.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a featured weapon'**
+  String get chooseWeapon;
+
+  /// No description provided for @oneShotItemChance.
+  ///
+  /// In en, this message translates to:
+  /// **'Modeled chance of obtaining one copy if you complete the attempt: {chance}%'**
+  String oneShotItemChance(String chance);
+
+  /// No description provided for @cycleConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence of reaching a 5-star'**
+  String get cycleConfidence;
+
+  /// No description provided for @cycleTail.
+  ///
+  /// In en, this message translates to:
+  /// **'Late 5-star in a single cycle'**
+  String get cycleTail;
+
+  /// No description provided for @deleteIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete income source'**
+  String get deleteIncome;
 }
 
 class _AppLocalizationsDelegate

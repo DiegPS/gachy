@@ -2,15 +2,15 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/importers/uigf/models/uigf_42_info.dart';
-import 'package:wish_tracker/data/importers/uigf/validation/uigf_42_validator.dart';
-import 'package:wish_tracker/data/importers/uigf/validation/uigf_validation_result.dart';
-import 'package:wish_tracker/data/importers/uigf/mappers/uigf_time_mapper.dart';
-import 'package:wish_tracker/data/importers/uigf/service/uigf_42_importer.dart';
-import 'package:wish_tracker/data/importers/uigf/service/uigf_transfer_service.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_account_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_wish_repository.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/importers/uigf/models/uigf_42_info.dart';
+import 'package:gachy/data/importers/uigf/validation/uigf_42_validator.dart';
+import 'package:gachy/data/importers/uigf/validation/uigf_validation_result.dart';
+import 'package:gachy/data/importers/uigf/mappers/uigf_time_mapper.dart';
+import 'package:gachy/data/importers/uigf/service/uigf_42_importer.dart';
+import 'package:gachy/data/importers/uigf/service/uigf_transfer_service.dart';
+import 'package:gachy/data/repositories/drift/drift_account_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_wish_repository.dart';
 
 void main() {
   const importer = Uigf42Importer();

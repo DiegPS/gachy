@@ -4,8 +4,8 @@
 
 - [x] `flutter analyze` reports no diagnostics.
 - [x] `flutter test` passes all non-environment-dependent tests.
-- [x] GitHub Actions repeats formatting, analysis, tests, and the Windows release build on every change to `main`.
-- [x] GitHub Actions retains each verified Windows x64 release bundle for 14 days.
+- [ ] Restore GitHub Actions after the repository is renamed to `gachy`.
+- [ ] Confirm GitHub Actions retains each verified Windows x64 release bundle for 14 days.
 - [ ] Local-machine acceptance passes against two real UIDs without mutating the production database.
 - [x] Live-network acceptance resolves current banners/artwork and performs an isolated incremental HoYoverse import.
 - [x] The release/MSIX payload contains no demo account markers or persisted authkey values.
@@ -13,16 +13,16 @@
 - [x] `dart run msix:create --store` produces the final-identity Partner Center MSIX.
 - [ ] Windows App Certification Kit passes the final Partner Center package.
 
-Latest Partner Center package evidence (2026-09-10):
+Latest Partner Center package evidence (2026-09-12):
 
-- Package: `build/windows/x64/runner/Release/wishi.msix`
-- Size: 19,341,261 bytes
-- SHA-256: `E3DCC6B3A76C6A93CED647798DE045A0F01A8E54AB35D934358A640D52B293C9`
-- Identity: `DiegPS.Wishi`
+- Package: `build/windows/x64/runner/Release/gachy.msix`
+- Size: 21,477,649 bytes
+- SHA-256: `29D69679C08B80778519BE005A253F94771DB1F7F8C66AC0F37A0F1769D3550B`
+- Identity: `DiegPS.Gachy`
 - Publisher: `CN=6BE6AE18-C648-4E5F-8FDA-7901A0B883EF`
 - Publisher display name: `DiegPS`
 - Signature status: unsigned, as required before Partner Center applies Store signing.
-- Payload inspection: 119 files; no production UID, authkey value, local username, or demo-account marker found.
+- Payload inspection: 122 files; no legacy-brand filenames, database files, logs, authkeys, secrets, or demo markers found.
 - WACK is installed, but it requires administrator elevation and an active user
   session. Run `powershell -ExecutionPolicy Bypass -File tool/run_wack.ps1`
   from an elevated terminal against the final-identity package.
@@ -30,32 +30,36 @@ Latest Partner Center package evidence (2026-09-10):
 ## Partner Center identity
 
 - [x] Reserve the final product name.
-- [x] Replace `Wishi.Local` with the exact Package/Identity/Name.
-- [x] Replace `CN=Wishi Contributors` with the exact Package/Identity/Publisher.
+- [x] Replace `Gachy.Local` with the exact Package/Identity/Name.
+- [x] Replace `CN=Gachy Contributors` with the exact Package/Identity/Publisher.
 - [x] Replace the publisher display name with the exact Partner Center value.
 - [x] Set `store: true` and generate the Store package.
 
-These values were copied from Partner Center on 2026-09-10. They must remain
+These values were copied from Partner Center on 2026-09-12. They must remain
 identical in every Store package; Microsoft assigns them to the reserved product.
+
+- Package family name: `DiegPS.Gachy_5r15ntm5fnab6`
+- Package SID: `S-1-15-2-2248793740-2859375360-2531041698-844069649-582969423-794936607-3098158998`
+- Store ID: `9NWCNP6LW870`
 
 ## Listing and policy
 
 - [x] Prepare publication-ready English and Spanish listing copy in `STORE_LISTING.md`.
-- [x] Publish `PRIVACY.md` at a public HTTPS URL and add the final support contact.
+- [ ] Rename or create the GitHub repository at `DiegPS/gachy`, then publish `PRIVACY.md` and support there.
 - [x] Generate final sanitized screenshots for English and Spanish listings.
 - [ ] Upload the prepared screenshots to both Partner Center listings.
 - [ ] Complete category, age rating, markets, pricing, and certification notes.
 - [x] Include the unofficial HoYoverse disclaimer and third-party notices.
 
-Public publication fields verified on 2026-09-10:
+Prepared public publication fields (pending the GitHub repository rename):
 
-- Privacy policy: `https://github.com/DiegPS/wishi/blob/main/PRIVACY.md`
-- Support: `https://github.com/DiegPS/wishi/issues`
-- Both endpoints returned HTTP 200 before this release update was committed.
+- Privacy policy: `https://github.com/DiegPS/gachy/blob/main/PRIVACY.md`
+- Support: `https://github.com/DiegPS/gachy/issues`
+- Both endpoints must return HTTP 200 before the Store submission is sent.
 - Twelve sanitized 1920 × 1080 screenshots are ready under
   `store_assets/screenshots/en-US` and `store_assets/screenshots/es-MX`.
 
-Latest real-machine acceptance evidence (2026-09-10):
+Pre-rebrand functional evidence (2026-09-10; repeat before final Gachy submission):
 
 - One local account and 1,140 persisted wishes were audited read-only.
 - SQLite integrity, foreign keys, account isolation, external IDs, sync
@@ -69,14 +73,14 @@ Latest real-machine acceptance evidence (2026-09-10):
 
 ## Clean-machine acceptance
 
-- [ ] Install the MSIX on a Windows user profile with no existing Wishi data.
+- [ ] Install the MSIX on a Windows user profile with no existing Gachy data.
 - [ ] Confirm empty state contains no demo accounts or wishes.
-- [ ] Import one real account, close the game, restart Wishi, and verify incremental synchronization.
+- [ ] Import one real account, close the game, restart Gachy, and verify incremental synchronization.
 - [ ] Add a second UID and verify synchronization never mixes or silently switches accounts.
 - [ ] Exercise expired authkey, no network, corrupt cache, and HoYoverse rate-limit messages.
 - [ ] Export UIGF and full archive, restore both, and compare counts and hashes.
 - [ ] Switch System/Dark/Light and English/Spanish without stale colors or untranslated release-critical controls.
 - [ ] Validate keyboard navigation, high DPI, minimum window size, and that tooltip hover produces no AX3 errors.
 - [ ] Do not declare the app as accessible in the Store listing while Windows UI Automation is intentionally disabled in `flutter_window.cpp`.
-- [ ] Confirm a clean Wishi 1.0 installation creates canonical schema 1 directly,
+- [ ] Confirm a clean Gachy 1.0 installation creates canonical schema 1 directly,
       with no pre-release migration or legacy-brand data path.

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/domain/models/curious_insights.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/domain/services/curious_insights_calculator.dart';
+import 'package:gachy/domain/models/curious_insights.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/domain/services/curious_insights_calculator.dart';
 
 void main() {
   group('CuriousInsightsCalculator Tests', () {

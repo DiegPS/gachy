@@ -7,14 +7,14 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:wish_tracker/core/paths/app_paths.dart';
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_wish_repository.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/pity_status.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/domain/services/guarantee_calculator.dart';
-import 'package:wish_tracker/domain/services/pity_calculator.dart';
+import 'package:gachy/core/paths/app_paths.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/repositories/drift/drift_wish_repository.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/pity_status.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/domain/services/guarantee_calculator.dart';
+import 'package:gachy/domain/services/pity_calculator.dart';
 
 void main() {
   test('authentic records never become unknown because banner metadata is absent', () async {
@@ -22,7 +22,7 @@ void main() {
     if (!await productionFile.exists()) return;
 
     final tempDirectory = await Directory.systemTemp.createTemp(
-      'wish_tracker_outcome_audit_',
+      'gachy_outcome_audit_',
     );
     final cloneFile = File(p.join(tempDirectory.path, 'audit.db'));
     await productionFile.copy(cloneFile.path);

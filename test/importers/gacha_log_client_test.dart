@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:wish_tracker/data/importers/genshin/gacha_log_client.dart';
-import 'package:wish_tracker/data/importers/genshin/gacha_response_mapper.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/domain/models/wish_auth_context.dart';
+import 'package:gachy/data/importers/genshin/gacha_log_client.dart';
+import 'package:gachy/data/importers/genshin/gacha_response_mapper.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/domain/models/wish_auth_context.dart';
 
 void main() {
   group('GachaLogClient Unit Tests', () {

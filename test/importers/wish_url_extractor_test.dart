@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/data/importers/genshin/wish_url_extractor.dart';
+import 'package:gachy/data/importers/genshin/wish_url_extractor.dart';
 
 void main() {
   group('WishUrlExtractor Unit Tests', () {

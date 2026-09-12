@@ -10,7 +10,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appTitle => 'Wishi';
+  String get appTitle => 'Gachy';
 
   @override
   String get overview => 'Resumen';
@@ -273,11 +273,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get launchSyncDescription =>
-      'Wishi está leyendo la caché local del juego y buscando deseos nuevos. Tus datos guardados siguen disponibles.';
+      'Gachy está leyendo la caché local del juego y buscando deseos nuevos. Tus datos guardados siguen disponibles.';
 
   @override
   String get globalImportAlreadyRunning =>
-      'Ya hay una importación en curso. Wishi solo permite una importación de datos a la vez.';
+      'Ya hay una importación en curso. Gachy solo permite una importación de datos a la vez.';
 
   @override
   String get upToDate => 'Todo actualizado';
@@ -308,7 +308,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get backupPendingMessage =>
-      'Tus deseos se guardaron correctamente. El respaldo de recuperación verificado está pendiente y Wishi volverá a intentarlo automáticamente.';
+      'Tus deseos se guardaron correctamente. El respaldo de recuperación verificado está pendiente y Gachy volverá a intentarlo automáticamente.';
 
   @override
   String get syncCacheMissing =>
@@ -372,6 +372,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get currentFatePoints =>
       'Puntos de Destino actuales (umbral de un punto desde 5.0)';
+
+  @override
+  String get fateConfigurationUnavailable =>
+      'No se pudo cargar el banner de armas de esta cuenta. Comprueba la cuenta activa y vuelve a intentarlo.';
 
   @override
   String get unknownNotConfigured => 'Desconocido / Sin configurar';
@@ -448,7 +452,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fiftyFiftyWinRate => 'Victorias de 50/50';
 
   @override
-  String get welcomeToWishTracker => 'Te damos la bienvenida a Wishi';
+  String get welcomeToGachy => 'Te damos la bienvenida a Gachy';
 
   @override
   String get noAccountOnboarding =>
@@ -468,7 +472,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingBody =>
-      'Wishi convierte tu historial local en una línea temporal clara, calcula el pity y las garantías, y conserva los registros que el juego podría dejar de mostrar.';
+      'Gachy convierte tu historial local en una línea temporal clara, calcula el pity y las garantías, y conserva los registros que el juego podría dejar de mostrar.';
 
   @override
   String get onboardingPrivacy =>
@@ -489,7 +493,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingSyncBody =>
-      'Después de la primera importación, Wishi revisa las páginas recientes en vez de reconstruirlo todo.';
+      'Después de la primera importación, Gachy revisa las páginas recientes en vez de reconstruirlo todo.';
 
   @override
   String get onboardingPityTitle => 'Haz comprensible el pity';
@@ -1138,11 +1142,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get configurableIncomeSourcesSubtitle =>
-      'Personaliza las protogemas futuras de encargos, eventos y suscripciones';
+      'Añade o edita ingresos futuros, importes y fechas';
 
   @override
   String get incomeOptInExplanation =>
-      'Participación futura estricta: todas las plantillas comienzan deshabilitadas para evitar una falsa seguridad. Solo las fuentes activas calculan protogemas desde hoy hasta las fechas límite.';
+      'Las fuentes nuevas comienzan desactivadas. Configura importe y fechas y activa los ingresos que esperas recibir.';
 
   @override
   String primogemsWithFrequency(int amount, String frequency) {
@@ -1689,7 +1693,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chooseImportSource =>
-      'Elige de dónde debe obtener sus datos Wishi';
+      'Elige de dónde debe obtener sus datos Gachy';
 
   @override
   String get syncFromGenshinDescription =>
@@ -1710,7 +1714,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get restoreFullArchiveDescription =>
-      'Reemplaza todas las cuentas, deseos, datos del planificador y ajustes locales desde un archivo de Wishi.';
+      'Reemplaza todas las cuentas, deseos, datos del planificador y ajustes locales desde un archivo de Gachy.';
 
   @override
   String get switchGenshinAccount => 'Cambiar cuenta de Genshin';
@@ -1754,21 +1758,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get addAccountFromGenshinSubtitle =>
-      'Wishi detecta la UID y el servidor desde la sesión más reciente del historial de deseos';
+      'Gachy detecta la UID y el servidor desde la sesión más reciente del historial de deseos';
 
   @override
   String get prepareNewAccount => 'Prepara la cuenta que quieres agregar';
 
   @override
   String get prepareNewAccountSteps =>
-      '1. Abre Genshin Impact con la otra cuenta.\n2. Entra a Deseos.\n3. Abre el Historial de deseos y espera a que cargue.\n4. Regresa aquí para que Wishi la detecte, agregue y sincronice.';
+      '1. Abre Genshin Impact con la otra cuenta.\n2. Entra a Deseos.\n3. Abre el Historial de deseos y espera a que cargue.\n4. Regresa aquí para que Gachy la detecte, agregue y sincronice.';
 
   @override
   String get detectAndAddAccount => 'Detectar y agregar cuenta';
 
   @override
   String get accountIdentityUnavailable =>
-      'Wishi no pudo identificar una UID en la sesión más reciente del historial. Abre el historial de la otra cuenta, comprueba que tenga al menos un deseo y vuelve a intentarlo.';
+      'Gachy no pudo identificar una UID en la sesión más reciente del historial. Abre el historial de la otra cuenta, comprueba que tenga al menos un deseo y vuelve a intentarlo.';
 
   @override
   String get selectedAccountUnavailable =>
@@ -1859,7 +1863,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get wishTrackerFullArchive =>
-      'Archivo complementario completo de Wishi (.json)';
+      'Archivo complementario completo de Gachy (.json)';
 
   @override
   String get fullArchiveContents =>
@@ -2127,11 +2131,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacyPromise =>
-      'Wishi nunca guarda ni registra tu clave de autenticación de HoYoverse. Solo se utiliza durante la importación y se descarta inmediatamente después.';
+      'Gachy nunca guarda ni registra tu clave de autenticación de HoYoverse. Solo se utiliza durante la importación y se descarta inmediatamente después.';
 
   @override
   String get privacyArchitecture =>
-      'Tu cuenta. Tus datos. Tu computadora. No existe un backend propio ni una cuenta remota de Wishi; la base SQLite local es la fuente de verdad.';
+      'Tu cuenta. Tus datos. Tu computadora. No existe un backend propio ni una cuenta remota de Gachy; la base SQLite local es la fuente de verdad.';
 
   @override
   String get englishLanguage => 'Inglés';
@@ -2235,7 +2239,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get doNotCloseApplication =>
-      'Mantén Wishi abierto hasta que termine la sincronización';
+      'Mantén Gachy abierto hasta que termine la sincronización';
 
   @override
   String get cancelImport => 'Cancelar importación';
@@ -2384,7 +2388,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get invalidArchive =>
-      'El archivo no es válido o es incompatible con esta versión de Wishi.';
+      'El archivo no es válido o es incompatible con esta versión de Gachy.';
 
   @override
   String get fullArchiveRestored => 'Archivo completo restaurado correctamente';
@@ -2396,7 +2400,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String restoreSafetyExplanation(String filename) {
-    return 'Se creará una instantánea de seguridad verificada antes de restaurar «$filename». Mantén Wishi abierto hasta que termine.';
+    return 'Se creará una instantánea de seguridad verificada antes de restaurar «$filename». Mantén Gachy abierto hasta que termine.';
   }
 
   @override
@@ -2411,7 +2415,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get databaseOpenFailed =>
-      'Wishi no pudo abrir su almacenamiento local.';
+      'Gachy no pudo abrir su almacenamiento local.';
 
   @override
   String get databaseDataSafeExplanation =>
@@ -2491,7 +2495,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get plannerInvalidDescription =>
-      'Al menos un objetivo tendría que obtenerse antes de que su banner esté disponible. Reordénalo o corrige sus fechas.';
+      'Un objetivo ha vencido o las fechas entran en conflicto con el orden de la cola. Edita las fechas o reordena los objetivos.';
 
   @override
   String get plannerNoTargets => 'No hay objetivos en la cola';
@@ -2541,4 +2545,141 @@ class AppLocalizationsEs extends AppLocalizations {
   ) {
     return '$name\nBanner: $banner\nFecha: $date\nPity: $pity\nResultado: $outcome';
   }
+
+  @override
+  String get editTarget => 'Editar objetivo';
+
+  @override
+  String get editIncome => 'Editar fuente de ingresos';
+
+  @override
+  String get addIncome => 'Añadir fuente de ingresos';
+
+  @override
+  String get incomeName => 'Nombre del ingreso';
+
+  @override
+  String get incomeAmount => 'Protogemas por pago';
+
+  @override
+  String get incomeFrequency => 'Frecuencia';
+
+  @override
+  String get incomeEnabled => 'Incluir en proyecciones';
+
+  @override
+  String get incomeEmpty =>
+      'Aún no hay fuentes. Añade una o empieza desde una plantilla.';
+
+  @override
+  String get incomeTemplate => 'Empezar desde una plantilla';
+
+  @override
+  String get incomeDailyTemplate => 'Encargos diarios';
+
+  @override
+  String get incomeSubscriptionTemplate => 'Ingreso diario de suscripción';
+
+  @override
+  String get incomeEventTemplate => 'Recompensa de evento';
+
+  @override
+  String get incomeCustomTemplate => 'Fuente personalizada';
+
+  @override
+  String get incomeTimingExplanation =>
+      'Los pagos diarios se suman tras cada día completo desde el inicio. Las estimaciones por versión se suman tras cada periodo completo de 42 días. Un pago único llega en la fecha de inicio.';
+
+  @override
+  String get plannerDateMode => 'Calendario';
+
+  @override
+  String get plannerManualDates => 'Fechas manuales';
+
+  @override
+  String get plannerOfficialDates => 'Fechas de banner conocido';
+
+  @override
+  String get plannerBannerSelection => 'Banner y objeto promocional';
+
+  @override
+  String get plannerBannerUnavailable =>
+      'No hay banners futuros que coincidan. Puedes introducir fechas manuales.';
+
+  @override
+  String get plannerStartDate => 'Disponible desde (hora local)';
+
+  @override
+  String get plannerEndDate => 'Fecha límite (hora local)';
+
+  @override
+  String get incomeStartDate =>
+      'Inicio del primer periodo / fecha de pago (hora local)';
+
+  @override
+  String get incomeEndDate => 'Fin del ingreso (hora local)';
+
+  @override
+  String get plannerValidationName => 'Introduce un nombre.';
+
+  @override
+  String get plannerValidationCopies =>
+      'Elige una meta superior a lo que posees. Un intento solo puede aspirar a una copia adicional.';
+
+  @override
+  String get plannerValidationDates =>
+      'El fin no puede ser anterior al inicio.';
+
+  @override
+  String get plannerValidationExpired =>
+      'Este objetivo ha vencido. Elige una fecha límite futura.';
+
+  @override
+  String get plannerValidationIdentity =>
+      'Selecciona un banner conocido y su objeto promocional.';
+
+  @override
+  String get plannerValidationAmount => 'Introduce un número entero positivo.';
+
+  @override
+  String get plannerSaveFailed =>
+      'No se pudo guardar el cambio. Vuelve a intentarlo.';
+
+  @override
+  String get plannerExpired => 'Vencido — edita las fechas';
+
+  @override
+  String get plannerManualIdentityNotice =>
+      'Los objetivos manuales usan tus fechas. La garantía por puntos de destino requiere seleccionar el banner y arma correspondientes.';
+
+  @override
+  String get oneShotCycleTitle =>
+      'Un intento: coste hasta el próximo 5 estrellas';
+
+  @override
+  String get oneShotCycleLimit => 'Coste máximo de un ciclo';
+
+  @override
+  String get oneShotCycleExplanation =>
+      'Estas probabilidades describen llegar a un 5 estrellas, no obtener el objeto elegido. Un intento perdido termina aquí y transmite su estado al siguiente objetivo.';
+
+  @override
+  String get selectedWeapon => 'Arma elegida para el Camino Divino';
+
+  @override
+  String get chooseWeapon => 'Elige un arma promocional';
+
+  @override
+  String oneShotItemChance(String chance) {
+    return 'Probabilidad modelada de obtener una copia si completas el intento: $chance%';
+  }
+
+  @override
+  String get cycleConfidence => 'Confianza de llegar a un 5 estrellas';
+
+  @override
+  String get cycleTail => '5 estrellas tardío en un solo ciclo';
+
+  @override
+  String get deleteIncome => 'Eliminar fuente de ingresos';
 }

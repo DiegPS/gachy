@@ -69,7 +69,7 @@ class EnkaRemoteAssetIndexSource implements RemoteAssetIndexSource {
       final response = await _client
           .get(
             avatarsUri,
-            headers: {'Accept': 'application/json', 'User-Agent': 'Wishi/1.0'},
+            headers: {'Accept': 'application/json', 'User-Agent': 'Gachy/1.0'},
           )
           .timeout(requestTimeout);
 
@@ -123,7 +123,7 @@ class EnkaRemoteAssetIndexSource implements RemoteAssetIndexSource {
       final response = await _client
           .get(
             weaponsUri,
-            headers: {'Accept': 'application/json', 'User-Agent': 'Wishi/1.0'},
+            headers: {'Accept': 'application/json', 'User-Agent': 'Gachy/1.0'},
           )
           .timeout(requestTimeout);
 

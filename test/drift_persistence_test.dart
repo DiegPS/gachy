@@ -4,24 +4,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_account_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_wish_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_resource_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_planner_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_settings_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_backup_repository.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/repositories/drift/drift_account_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_wish_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_resource_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_planner_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_settings_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_backup_repository.dart';
 
-import 'package:wish_tracker/domain/models/account.dart';
-import 'package:wish_tracker/domain/models/app_settings.dart';
-import 'package:wish_tracker/domain/models/backup_record.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/income_source.dart';
-import 'package:wish_tracker/domain/models/planner_target.dart';
-import 'package:wish_tracker/domain/models/resource_state.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/domain/services/pity_calculator.dart';
-import 'package:wish_tracker/domain/services/resource_calculator.dart';
+import 'package:gachy/domain/models/account.dart';
+import 'package:gachy/domain/models/app_settings.dart';
+import 'package:gachy/domain/models/backup_record.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/income_source.dart';
+import 'package:gachy/domain/models/planner_target.dart';
+import 'package:gachy/domain/models/resource_state.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/domain/services/pity_calculator.dart';
+import 'package:gachy/domain/services/resource_calculator.dart';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 
@@ -624,7 +624,7 @@ void main() {
         expect(list.first.id, snapshot.id);
 
         final jsonExport = await backupRepo.exportBackupJson();
-        expect(jsonExport.contains('WishiBackup'), isTrue);
+        expect(jsonExport.contains('GachyBackup'), isTrue);
 
         final isValid = await backupRepo.importBackupJson(jsonExport);
         expect(isValid, isTrue);
@@ -732,7 +732,7 @@ void main() {
     group('Persistence Across Reopen', () {
       test('Simulates app restart: writes, closes DB, reopens same DB file, verifies data and derivation', () async {
         final tempDir = await Directory.systemTemp.createTemp(
-          'wish_tracker_restart_test_',
+          'gachy_restart_test_',
         );
         final dbFilePath = p.join(tempDir.path, 'restart_test.db');
         final dbFile = File(dbFilePath);
@@ -923,24 +923,21 @@ void main() {
     // 8. Canonical Schema Infrastructure
     // -------------------------------------------------------------
     group('Canonical Schema Infrastructure', () {
-      test(
-        'Database initializes at schemaVersion 1 with foreign keys enabled',
-        () async {
-          expect(db.schemaVersion, 1);
+      test('Database initializes at canonical schemaVersion 1 with foreign keys enabled', () async {
+        expect(db.schemaVersion, 1);
 
-          // Verify foreign_keys pragma is enabled
-          final fkResult = await db
-              .customSelect('PRAGMA foreign_keys;')
-              .getSingle();
-          final fkValue = fkResult.data.values.first;
-          expect(fkValue, 1, reason: 'Foreign keys must be ON');
+        // Verify foreign_keys pragma is enabled
+        final fkResult = await db
+            .customSelect('PRAGMA foreign_keys;')
+            .getSingle();
+        final fkValue = fkResult.data.values.first;
+        expect(fkValue, 1, reason: 'Foreign keys must be ON');
 
-          // Health metrics check
-          final health = await db.getHealthInfo();
-          expect(health.canOpen, true);
-          expect(health.schemaVersion, 1);
-        },
-      );
+        // Health metrics check
+        final health = await db.getHealthInfo();
+        expect(health.canOpen, true);
+        expect(health.schemaVersion, 1);
+      });
     });
 
     // -------------------------------------------------------------

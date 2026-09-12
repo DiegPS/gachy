@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/data/reference/banner_catalog.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/pity_status.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/domain/services/guarantee_calculator.dart';
-import 'package:wish_tracker/domain/services/pity_calculator.dart';
-import 'package:wish_tracker/domain/services/radiance_calculator.dart';
-import 'package:wish_tracker/domain/services/statistics_calculator.dart';
+import 'package:gachy/data/reference/banner_catalog.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/pity_status.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/domain/services/guarantee_calculator.dart';
+import 'package:gachy/domain/services/pity_calculator.dart';
+import 'package:gachy/domain/services/radiance_calculator.dart';
+import 'package:gachy/domain/services/statistics_calculator.dart';
 
 void main() {
   group('Phase 3.2.1 - Time-Aware Banner Catalog Transitions', () {

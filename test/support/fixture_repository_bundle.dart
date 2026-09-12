@@ -1,10 +1,10 @@
-import 'package:wish_tracker/data/database/database_provider.dart';
-import 'package:wish_tracker/data/repositories/mock/mock_account_repository.dart';
-import 'package:wish_tracker/data/repositories/mock/mock_backup_repository.dart';
-import 'package:wish_tracker/data/repositories/mock/mock_planner_repository.dart';
-import 'package:wish_tracker/data/repositories/mock/mock_resource_repository.dart';
-import 'package:wish_tracker/data/repositories/mock/mock_settings_repository.dart';
-import 'package:wish_tracker/data/repositories/mock/mock_wish_repository.dart';
+import 'package:gachy/data/database/database_provider.dart';
+import 'package:gachy/data/repositories/mock/mock_account_repository.dart';
+import 'package:gachy/data/repositories/mock/mock_backup_repository.dart';
+import 'package:gachy/data/repositories/mock/mock_planner_repository.dart';
+import 'package:gachy/data/repositories/mock/mock_resource_repository.dart';
+import 'package:gachy/data/repositories/mock/mock_settings_repository.dart';
+import 'package:gachy/data/repositories/mock/mock_wish_repository.dart';
 
 /// Creates an isolated fixture graph for a single test container.
 ///

@@ -4,18 +4,18 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/importers/genshin/gacha_log_client.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_account_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_backup_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_wish_repository.dart';
-import 'package:wish_tracker/domain/models/account.dart';
-import 'package:wish_tracker/domain/models/backup_record.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/cancellation_token.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/domain/models/wish_auth_context.dart';
-import 'package:wish_tracker/domain/services/genshin_wish_importer.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/importers/genshin/gacha_log_client.dart';
+import 'package:gachy/data/repositories/drift/drift_account_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_backup_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_wish_repository.dart';
+import 'package:gachy/domain/models/account.dart';
+import 'package:gachy/domain/models/backup_record.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/cancellation_token.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/domain/models/wish_auth_context.dart';
+import 'package:gachy/domain/services/genshin_wish_importer.dart';
 
 void main() {
   group('GenshinWishImporter End-to-End Tests', () {

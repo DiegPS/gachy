@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/domain/services/statistics_calculator.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/domain/services/statistics_calculator.dart';
 
 void main() {
   group('StatisticsCalculator Tests', () {

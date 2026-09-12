@@ -9,7 +9,7 @@ class AccountsTable extends Table {
   TextColumn get id => text()();
 
   /// Official HoYoverse UID discovered from an authenticated Wish History.
-  /// A clean Wishi 1.0 database has exactly one profile per UID.
+  /// A clean Gachy 1.0 database has exactly one profile per UID.
   TextColumn get uid => text().unique()();
 
   /// Server region code (e.g. 'america', 'europe', 'asia', 'tw_hk_mo')

@@ -1,17 +1,17 @@
 name: Bug report
-description: Report a reproducible Wishi problem without sharing private account data.
+description: Report a reproducible Gachy problem without sharing private account data.
 title: "[Bug]: "
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping improve Wishi. Never paste a HoYoverse authkey, a full UID, or an unredacted Wish History URL.
+        Thanks for helping improve Gachy. Never paste a HoYoverse authkey, a full UID, or an unredacted Wish History URL.
 
   - type: input
     id: version
     attributes:
-      label: Wishi version
+      label: Gachy version
       placeholder: 1.0.0
     validations:
       required: true

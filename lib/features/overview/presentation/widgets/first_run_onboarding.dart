@@ -234,7 +234,7 @@ class _DataFlowIllustration extends StatelessWidget {
       child: SizedBox(
         height: 292,
         child: Image.asset(
-          'assets/onboarding/wishi_data_flow.png',
+          'assets/onboarding/gachy_data_flow.png',
           key: const Key('onboarding-data-flow-image'),
           fit: BoxFit.contain,
           alignment: Alignment.center,

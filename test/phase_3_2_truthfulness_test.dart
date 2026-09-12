@@ -2,16 +2,16 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/data/reference/banner_catalog.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/pity_status.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/domain/services/guarantee_calculator.dart';
-import 'package:wish_tracker/domain/services/pity_calculator.dart';
-import 'package:wish_tracker/domain/services/radiance_calculator.dart';
-import 'package:wish_tracker/features/settings/providers/settings_provider.dart';
-import 'package:wish_tracker/features/statistics/presentation/widgets/fifty_fifty_rate_card.dart';
-import 'package:wish_tracker/l10n/generated/app_localizations.dart';
+import 'package:gachy/data/reference/banner_catalog.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/pity_status.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/domain/services/guarantee_calculator.dart';
+import 'package:gachy/domain/services/pity_calculator.dart';
+import 'package:gachy/domain/services/radiance_calculator.dart';
+import 'package:gachy/features/settings/providers/settings_provider.dart';
+import 'package:gachy/features/statistics/presentation/widgets/fifty_fifty_rate_card.dart';
+import 'package:gachy/l10n/generated/app_localizations.dart';
 
 void main() {
   group('Phase 3.2 Truthfulness & Banner Catalog Tests', () {

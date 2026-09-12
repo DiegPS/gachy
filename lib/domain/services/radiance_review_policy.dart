@@ -2,11 +2,11 @@ import '../../data/reference/banner_catalog.dart';
 import '../models/banner_type.dart';
 import '../models/wish.dart';
 
-/// Applies Wishi's conservative Capturing Radiance review policy to an
+/// Applies Gachy's conservative Capturing Radiance review policy to an
 /// already-resolved chronological wish chain.
 ///
 /// The game does not expose whether Capturing Radiance was triggered in wish
-/// history. Wishi therefore asks the user only when a non-guaranteed featured
+/// history. Gachy therefore asks the user only when a non-guaranteed featured
 /// 5-star follows at least two loss/guarantee cycles. This policy is shared by
 /// calculation and persisted-data reads so every screen receives the same
 /// domain state.

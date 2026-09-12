@@ -4,16 +4,16 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/importers/genshin/gacha_log_client.dart';
-import 'package:wish_tracker/data/importers/genshin/genshin_log_parser.dart';
-import 'package:wish_tracker/data/importers/genshin/web_cache_locator.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_account_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_backup_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_wish_repository.dart';
-import 'package:wish_tracker/domain/models/backup_record.dart';
-import 'package:wish_tracker/domain/services/genshin_wish_importer.dart';
-import 'package:wish_tracker/platform/windows/process/process_detector.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/importers/genshin/gacha_log_client.dart';
+import 'package:gachy/data/importers/genshin/genshin_log_parser.dart';
+import 'package:gachy/data/importers/genshin/web_cache_locator.dart';
+import 'package:gachy/data/repositories/drift/drift_account_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_backup_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_wish_repository.dart';
+import 'package:gachy/domain/models/backup_record.dart';
+import 'package:gachy/domain/services/genshin_wish_importer.dart';
+import 'package:gachy/platform/windows/process/process_detector.dart';
 
 void main() {
   test('Phase 3.1 Final Real Live Import & Sanitized Audit Report', () async {

@@ -1,13 +1,13 @@
 // ignore_for_file: avoid_print
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/importers/genshin/gacha_response_mapper.dart';
-import 'package:wish_tracker/data/importers/genshin/log_sanitizer.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_wish_repository.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/services/statistics_calculator.dart';
-import 'package:wish_tracker/domain/services/guarantee_calculator.dart';
-import 'package:wish_tracker/domain/services/radiance_calculator.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/importers/genshin/gacha_response_mapper.dart';
+import 'package:gachy/data/importers/genshin/log_sanitizer.dart';
+import 'package:gachy/data/repositories/drift/drift_wish_repository.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/services/statistics_calculator.dart';
+import 'package:gachy/domain/services/guarantee_calculator.dart';
+import 'package:gachy/domain/services/radiance_calculator.dart';
 
 void main() {
   test('Inspect local production SQLite database state', tags: ['local-machine'], () async {

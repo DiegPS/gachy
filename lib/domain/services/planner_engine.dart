@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
-import '../../data/reference/banner_catalog.dart';
 import '../models/wish.dart';
 import '../models/planner_target.dart';
 import '../models/resource_state.dart';
 import '../models/pity_status.dart';
 import '../models/income_source.dart';
 import '../models/planner_state_machine.dart';
+import '../models/weapon_fate_state.dart';
 import 'probability_assumption_profile.dart';
 
 class ScenarioPulls {
@@ -59,6 +59,18 @@ ChronologySchedule computeFeasibleChronologySchedule(
 }) {
   if (sortedTargets.isEmpty) {
     return const ChronologySchedule(isValid: true, executionTimes: []);
+  }
+
+  for (final target in sortedTargets) {
+    if (target.deadline.isBefore(now) ||
+        target.deadline.isBefore(target.availableFrom)) {
+      return ChronologySchedule(
+        isValid: false,
+        conflictMessage:
+            'Target "${target.name}" has expired or has an invalid date range.',
+        executionTimes: const [],
+      );
+    }
   }
 
   // 1. Direct pairwise precedence check
@@ -134,9 +146,15 @@ class TargetPlanResult {
   final int shortfallExpected;
   final bool isChronologyValid;
   final String? chronologyConflictMessage;
+  final bool isExpired;
 
   // State distribution resulting from evaluating this target
   final StateDistribution stateDistributionAfter;
+
+  /// Chance of obtaining the selected item conditional on finishing this attempt.
+  double get attemptSuccessProbability => stateDistributionAfter.branches
+      .where((branch) => branch.targetAcquired)
+      .fold<double>(0, (sum, branch) => sum + branch.probability);
 
   // Deterministic state after worst-case evaluation
   final CharacterPlannerState characterStateAfterWorstCase;
@@ -161,6 +179,7 @@ class TargetPlanResult {
     this.shortfallExpected = 0,
     this.isChronologyValid = true,
     this.chronologyConflictMessage,
+    this.isExpired = false,
     required this.stateDistributionAfter,
     required this.characterStateAfterWorstCase,
     required this.weaponStateAfterWorstCase,
@@ -184,6 +203,13 @@ class PlannerSimulationResult {
   final bool isChronologyValid;
   final String? chronologyErrorMessage;
   final String overallPlanVerdict;
+
+  bool get isExpectedBudgetCovered =>
+      isChronologyValid &&
+      targetResults.every(
+        (result) =>
+            result.projectedAvailableWishes >= result.cumulativeExpectedPulls,
+      );
 
   const PlannerSimulationResult({
     required this.targetResults,
@@ -668,11 +694,9 @@ class PlannerEngine {
     required BannerPityInfo characterPity,
     required BannerPityInfo weaponPity,
     required List<IncomeSource> incomeSources,
+    WeaponFateState? weaponFateState,
     bool includeStarglitter = false,
     DateTime? now,
-    ServerRegion? serverRegion,
-    String? accountServer,
-    String? accountUid,
   }) {
     final effectiveNow = (now ?? DateTime.now()).toUtc();
 
@@ -683,11 +707,6 @@ class PlannerEngine {
       includeStarglitterConversion: includeStarglitter,
     );
     final totalCurrentWishes = currentResourceState.executableWishes;
-
-    // Resolve effective server region for official banner dates
-    final effectiveRegion =
-        serverRegion ??
-        ServerRegion.resolve(accountServer: accountServer, uid: accountUid);
 
     // Sort targets by orderIndex
     final sortedTargets = List<PlannerTarget>.from(targets)
@@ -710,18 +729,13 @@ class PlannerEngine {
       );
     }
 
-    // Resolve official banner dates strictly in UTC (no DateTime.toLocal)
-    final resolvedTargets = sortedTargets.map((target) {
-      if (target.dateSource == TargetDateSource.officialBanner) {
-        final banner = BannerCatalog.findLatestBannerForItem(target.name);
-        if (banner != null) {
-          final startUtc = banner.getStartUtc(region: effectiveRegion);
-          final endUtc = banner.getEndUtc(region: effectiveRegion);
-          return target.copyWith(availableFrom: startUtc, deadline: endUtc);
-        }
-      }
-      return target;
-    }).toList();
+    // Dates are resolved and persisted by the configuration layer. The engine
+    // evaluates that immutable schedule without consulting mutable reference data.
+    final resolvedTargets = sortedTargets;
+    final applicableFate =
+        weaponFateState?.accountId == sortedTargets.first.accountId
+        ? weaponFateState
+        : null;
 
     // ==========================================
     // 1. Chronology Causality Validation
@@ -755,8 +769,10 @@ class PlannerEngine {
 
     WeaponPlannerState rollingWeaponState = WeaponPlannerState(
       currentPity: weaponPity.currentPity,
-      fatePoints: weaponPity.fatePoints ?? 0,
-      isCurrentBannerScope: true,
+      fatePoints: applicableFate?.fatePoints ?? 0,
+      epitomizedTargetItemId: applicableFate?.selectedWeaponItemId,
+      currentWeaponBannerInstanceId: applicableFate?.bannerId,
+      isCurrentBannerScope: applicableFate != null,
     );
 
     // Initial ResourceLedger maintaining exact primogem remainders
@@ -847,16 +863,11 @@ class PlannerEngine {
       cumulativeWorstCase += pullsNeeded.worstCase;
       cumulativeExpected += pullsNeeded.expected;
 
-      // Projected income up to this target's execution time
-      int projectedPrimosToDeadline = 0;
-      for (final income in incomeSources) {
-        projectedPrimosToDeadline += income.calculateProjectedPrimogems(
-          executionInstant,
-          now: effectiveNow,
-        );
-      }
-      final projectedIncomeWishes = projectedPrimosToDeadline ~/ 160;
-      final availableAtDeadline = totalCurrentWishes + projectedIncomeWishes;
+      // Use the same exact currency ledger for summaries and branch simulation.
+      final availableAtDeadline = initialLedger
+          .accrueIncome(incomeSources, executionInstant)
+          .executableWishes;
+      final projectedIncomeWishes = availableAtDeadline - totalCurrentWishes;
 
       // ==========================================
       // 3. Multi-Branch Worst-Case Analysis
@@ -892,8 +903,7 @@ class PlannerEngine {
       int shortfall = 0;
       int shortfallExpected = 0;
 
-      if (!isChronologyValid &&
-          executionInstant.isBefore(target.availableFrom)) {
+      if (!isChronologyValid) {
         feasibility = TargetFeasibility.invalidChronology;
         verdictTitle = 'Cronología inválida';
         verdictDescription =
@@ -1002,8 +1012,7 @@ class PlannerEngine {
                 weaponState: branch.weaponState.copyWith(
                   currentPity: 0,
                   fatePoints: 0,
-                  epitomizedTargetItemId: null,
-                  selectedWeaponName: null,
+                  clearPath: true,
                 ),
                 ledger: ledgerWithIncome.spendPulls(expCost),
                 pullDistribution: convolvedDist,
@@ -1024,6 +1033,7 @@ class PlannerEngine {
                   weaponState: branch.weaponState.copyWith(
                     currentPity: 0,
                     fatePoints: 1,
+                    isCurrentBannerScope: true,
                     epitomizedTargetItemId: target.canonicalItemId,
                     selectedWeaponName: target.name,
                     currentWeaponBannerInstanceId: target.bannerInstanceId,
@@ -1138,7 +1148,7 @@ class PlannerEngine {
                   ? branch.weaponState.copyWith(
                       currentPity: 0,
                       fatePoints: 0,
-                      selectedWeaponName: null,
+                      clearPath: true,
                     )
                   : branch.weaponState,
               ledger: ledgerWithIncome.spendPulls(expCost),
@@ -1167,7 +1177,7 @@ class PlannerEngine {
           nextWeaponWorstCase = rollingWeaponState.copyWith(
             currentPity: 0,
             fatePoints: 0,
-            selectedWeaponName: null,
+            clearPath: true,
           );
         }
       } else {
@@ -1196,6 +1206,7 @@ class PlannerEngine {
           shortfallExpected: shortfallExpected,
           isChronologyValid: isChronologyValid,
           chronologyConflictMessage: chronologyError,
+          isExpired: target.deadline.isBefore(effectiveNow),
           stateDistributionAfter: StateDistribution(activeBranches),
           characterStateAfterWorstCase: nextCharWorstCase,
           weaponStateAfterWorstCase: nextWeaponWorstCase,
@@ -1249,18 +1260,14 @@ class PlannerEngine {
         ? ProbabilityAssumptionProfile.expectedFromPmf(jointPmf).round()
         : cumulativeExpected;
 
-    // Total income across 90-day horizon
-    final totalProjectedIncome = incomeSources.fold<int>(
-      0,
-      (sum, s) =>
-          sum +
-          s.calculateProjectedPrimogems(
-            effectiveNow.add(const Duration(days: 90)),
-            now: effectiveNow,
-          ),
-    );
-    final totalProjectedIncomeWishes = totalProjectedIncome ~/ 160;
-    final totalAvailable = totalCurrentWishes + totalProjectedIncomeWishes;
+    // The queue's budget ends at its last feasible execution instant.
+    final horizon = isChronologyValid
+        ? schedule.executionTimes.last
+        : effectiveNow;
+    final totalAvailable = initialLedger
+        .accrueIncome(incomeSources, horizon)
+        .executableWishes;
+    final totalProjectedIncomeWishes = totalAvailable - totalCurrentWishes;
 
     final areAllSafe =
         results.isNotEmpty &&
@@ -1276,7 +1283,9 @@ class PlannerEngine {
     } else if (areAllSafe) {
       overallVerdict =
           'Todos los objetivos están cubiertos bajo la configuración actual.';
-    } else if (totalAvailable >= cumulativeExpected) {
+    } else if (results.every(
+      (r) => r.projectedAvailableWishes >= r.cumulativeExpectedPulls,
+    )) {
       overallVerdict =
           'Plan viable en escenario esperado, pero con riesgo en peor caso.';
     } else {

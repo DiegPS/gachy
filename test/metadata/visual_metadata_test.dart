@@ -8,24 +8,24 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 
-import 'package:wish_tracker/data/metadata/cache/disk_visual_asset_cache.dart';
-import 'package:wish_tracker/data/metadata/index/enka_asset_index_provider.dart';
-import 'package:wish_tracker/data/metadata/index/remote_asset_index_source.dart';
-import 'package:wish_tracker/data/metadata/models/game_asset_binding.dart';
-import 'package:wish_tracker/data/metadata/models/visual_asset_descriptor.dart';
-import 'package:wish_tracker/data/metadata/models/visual_asset_type.dart';
-import 'package:wish_tracker/data/metadata/models/visual_item_metadata.dart';
-import 'package:wish_tracker/data/metadata/origins/enka_visual_asset_origin.dart';
-import 'package:wish_tracker/data/metadata/origins/nanoka_visual_asset_origin.dart';
-import 'package:wish_tracker/data/metadata/origins/project_amber_visual_asset_origin.dart';
-import 'package:wish_tracker/data/metadata/resolver/visual_asset_resolver.dart';
-import 'package:wish_tracker/data/metadata/visual_metadata_service.dart';
-import 'package:wish_tracker/data/reference/dictionary/compact_cross_locale_index.dart';
-import 'package:wish_tracker/data/reference/reference_data_service.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/pity_status.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/domain/services/pity_calculator.dart';
+import 'package:gachy/data/metadata/cache/disk_visual_asset_cache.dart';
+import 'package:gachy/data/metadata/index/enka_asset_index_provider.dart';
+import 'package:gachy/data/metadata/index/remote_asset_index_source.dart';
+import 'package:gachy/data/metadata/models/game_asset_binding.dart';
+import 'package:gachy/data/metadata/models/visual_asset_descriptor.dart';
+import 'package:gachy/data/metadata/models/visual_asset_type.dart';
+import 'package:gachy/data/metadata/models/visual_item_metadata.dart';
+import 'package:gachy/data/metadata/origins/enka_visual_asset_origin.dart';
+import 'package:gachy/data/metadata/origins/nanoka_visual_asset_origin.dart';
+import 'package:gachy/data/metadata/origins/project_amber_visual_asset_origin.dart';
+import 'package:gachy/data/metadata/resolver/visual_asset_resolver.dart';
+import 'package:gachy/data/metadata/visual_metadata_service.dart';
+import 'package:gachy/data/reference/dictionary/compact_cross_locale_index.dart';
+import 'package:gachy/data/reference/reference_data_service.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/pity_status.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/domain/services/pity_calculator.dart';
 
 class MockRemoteAssetIndexSource implements RemoteAssetIndexSource {
   @override

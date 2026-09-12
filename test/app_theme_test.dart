@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/app/app.dart';
-import 'package:wish_tracker/domain/models/app_settings.dart';
-import 'package:wish_tracker/domain/repositories/settings_repository.dart';
-import 'package:wish_tracker/features/settings/providers/settings_provider.dart';
-import 'package:wish_tracker/ui/theme/app_theme.dart';
-import 'package:wish_tracker/ui/theme/color_palette.dart';
-import 'package:wish_tracker/ui/components/app_card.dart';
-import 'package:wish_tracker/ui/components/app_table.dart';
-import 'package:wish_tracker/data/database/database_provider.dart';
-import 'package:wish_tracker/ui/tokens/app_typography.dart';
+import 'package:gachy/app/app.dart';
+import 'package:gachy/domain/models/app_settings.dart';
+import 'package:gachy/domain/repositories/settings_repository.dart';
+import 'package:gachy/features/settings/providers/settings_provider.dart';
+import 'package:gachy/ui/theme/app_theme.dart';
+import 'package:gachy/ui/theme/color_palette.dart';
+import 'package:gachy/ui/components/app_card.dart';
+import 'package:gachy/ui/components/app_table.dart';
+import 'package:gachy/data/database/database_provider.dart';
+import 'package:gachy/ui/tokens/app_typography.dart';
 
 import 'support/fixture_repository_bundle.dart';
 
@@ -105,10 +105,7 @@ void main() {
     addTearDown(container.dispose);
 
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const WishTrackerApp(),
-      ),
+      UncontrolledProviderScope(container: container, child: const GachyApp()),
     );
     await tester.pump();
     expect(
@@ -148,6 +145,10 @@ void main() {
       const Locale('es'),
     );
     expect(find.text('Ajustes'), findsOneWidget);
+    // The external container owns the time-based providers and must be disposed
+    // before Flutter checks that the widget test left no pending timers.
+    await tester.pumpWidget(const SizedBox());
+    container.dispose();
   });
 
   testWidgets('cards and tables never retain colors from the previous theme', (

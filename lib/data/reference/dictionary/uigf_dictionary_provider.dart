@@ -101,7 +101,7 @@ class UigfDictionaryProvider {
       attempts++;
       try {
         final request = http.Request('GET', url);
-        request.headers['User-Agent'] = 'Wishi Desktop (Windows)';
+        request.headers['User-Agent'] = 'Gachy Desktop (Windows)';
 
         final streamed = await _client.send(request).timeout(requestTimeout);
 

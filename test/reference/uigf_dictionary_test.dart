@@ -4,14 +4,14 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/reference/dictionary/canonical_identity_resolver.dart';
-import 'package:wish_tracker/data/reference/dictionary/compact_cross_locale_index.dart';
-import 'package:wish_tracker/data/reference/dictionary/reference_cache.dart';
-import 'package:wish_tracker/data/reference/dictionary/uigf_dictionary.dart';
-import 'package:wish_tracker/data/reference/dictionary/uigf_dictionary_locale_mapper.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/reference/dictionary/canonical_identity_resolver.dart';
+import 'package:gachy/data/reference/dictionary/compact_cross_locale_index.dart';
+import 'package:gachy/data/reference/dictionary/reference_cache.dart';
+import 'package:gachy/data/reference/dictionary/uigf_dictionary.dart';
+import 'package:gachy/data/reference/dictionary/uigf_dictionary_locale_mapper.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/wish.dart';
 
 void main() {
   group('UigfDictionaryLocaleMapper', () {
@@ -224,7 +224,7 @@ void main() {
     late ReferenceCache cache;
 
     setUp(() async {
-      tempDir = await Directory.systemTemp.createTemp('wish_tracker_ref_test_');
+      tempDir = await Directory.systemTemp.createTemp('gachy_ref_test_');
       cache = ReferenceCache(cacheDir: tempDir);
     });
 
@@ -550,7 +550,7 @@ void main() {
     late File dbFile;
 
     setUp(() async {
-      tempDir = await Directory.systemTemp.createTemp('wish_tracker_mig_test_');
+      tempDir = await Directory.systemTemp.createTemp('gachy_mig_test_');
       dbFile = File('${tempDir.path}\\migration_test.db');
     });
 
@@ -691,5 +691,5 @@ void main() {
 
       await appDb.close();
     });
-  }, skip: 'Obsolete pre-release migration; Wishi 1.0 starts at schema 1.');
+  }, skip: 'Obsolete pre-release migration; Gachy 1.0 starts at schema 1.');
 }

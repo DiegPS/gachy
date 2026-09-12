@@ -17,6 +17,8 @@ class PlannerTargetsTable extends Table {
   )();
 
   TextColumn get name => text()();
+  TextColumn get canonicalItemId => text().nullable()();
+  TextColumn get bannerInstanceId => text().nullable()();
 
   /// 'character' or 'weapon'
   TextColumn get itemType => text()();

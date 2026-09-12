@@ -829,7 +829,7 @@ class AccountIdentityUnavailableException implements Exception {
   final String message;
 
   const AccountIdentityUnavailableException([
-    this.message = 'Wishi could not identify the account from Wish History. Open Genshin Impact with the account you want to add, open Wishes, then open Wish History and try again.',
+    this.message = 'Gachy could not identify the account from Wish History. Open Genshin Impact with the account you want to add, open Wishes, then open Wish History and try again.',
   ]);
 
   @override

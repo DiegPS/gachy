@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/features/wishes/presentation/widgets/five_star_detail_dialog.dart';
-import 'package:wish_tracker/l10n/generated/app_localizations.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/features/wishes/presentation/widgets/five_star_detail_dialog.dart';
+import 'package:gachy/l10n/generated/app_localizations.dart';
 
 void main() {
   testWidgets('Radiance candidate can be confirmed and corrected', (

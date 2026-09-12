@@ -13,8 +13,8 @@ import '../ui/theme/app_theme.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../data/metadata/visual_metadata_service.dart';
 
-class WishTrackerApp extends ConsumerWidget {
-  const WishTrackerApp({super.key});
+class GachyApp extends ConsumerWidget {
+  const GachyApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

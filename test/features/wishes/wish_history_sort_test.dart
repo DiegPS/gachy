@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/data/database/database_provider.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/features/wishes/providers/wish_history_provider.dart';
+import 'package:gachy/data/database/database_provider.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/features/wishes/providers/wish_history_provider.dart';
 
 import '../../support/fixture_repository_bundle.dart';
 
@@ -55,6 +55,30 @@ void main() {
 
       final names = sorted.wishes.map((wish) => wish.itemName).toList();
       expect(names, orderedEquals([...names]..sort()));
+
+      final notifier = container.read(wishHistoryProvider.notifier);
+      await notifier.setRarityFilter(3);
+      await notifier.setSearchQuery('Item ');
+      final filtered = container.read(wishHistoryProvider);
+      expect(filtered.wishes.length, 250);
+      expect(filtered.hasMore, isFalse);
+      expect(
+        filtered.wishes.map((w) => w.itemName),
+        orderedEquals(filtered.wishes.map((w) => w.itemName).toList()..sort()),
+      );
+
+      await notifier.setSorting(
+        0,
+      ); // Ascending dates must include the oldest page.
+      expect(container.read(wishHistoryProvider).wishes.first.time, base);
+      await notifier.deleteWish(0);
+      expect(container.read(wishHistoryProvider).wishes.length, 249);
+      expect(
+        container.read(wishHistoryProvider).wishes.first.time,
+        base.add(const Duration(minutes: 1)),
+      );
+      await notifier.undoDelete();
+      expect(container.read(wishHistoryProvider).wishes.first.time, base);
     },
   );
 }

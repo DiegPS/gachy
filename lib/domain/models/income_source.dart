@@ -58,43 +58,38 @@ class IncomeSource {
   });
 
   /// Calculate total projected primogems between `now` and a target deadline.
-  /// Strictly projects forward from `max(now, startDate)` to prevent counting past days.
+  /// Counts scheduled payments after `now`, up to and including the deadline.
   int calculateProjectedPrimogems(DateTime targetDeadline, {DateTime? now}) {
     if (!isEnabled) return 0;
 
     final referenceDate = now ?? DateTime.now();
-    // Effective calculation start is the later of referenceDate or startDate
-    final effectiveStart = referenceDate.isAfter(startDate)
-        ? referenceDate
-        : startDate;
-
-    if (targetDeadline.isBefore(effectiveStart)) return 0;
+    if (frequency == IncomeFrequency.oneTime) {
+      return startDate.isAfter(referenceDate) &&
+              !startDate.isAfter(targetDeadline)
+          ? amount
+          : 0;
+    }
     final effectiveEnd = targetDeadline.isBefore(endDate)
         ? targetDeadline
         : endDate;
-
-    if (effectiveEnd.isBefore(effectiveStart)) return 0;
-
-    switch (frequency) {
-      case IncomeFrequency.daily:
-        final days = effectiveEnd.difference(effectiveStart).inDays;
-        return math.max(0, days) * amount;
-      case IncomeFrequency.perPatch:
-        final days = effectiveEnd.difference(effectiveStart).inDays;
-        if (days <= 0) return 0;
-        final patches = (days / 42.0).ceil();
-        return math.max(1, patches) * amount;
-      case IncomeFrequency.oneTime:
-        if (startDate.isAfter(referenceDate) &&
-            (startDate.isBefore(targetDeadline) ||
-                startDate.isAtSameMomentAs(targetDeadline))) {
-          return amount;
-        }
-        return 0;
+    if (!effectiveEnd.isAfter(referenceDate) ||
+        !effectiveEnd.isAfter(startDate)) {
+      return 0;
     }
+    final period = frequency == IncomeFrequency.daily
+        ? const Duration(days: 1)
+        : const Duration(days: 42);
+    int paymentsThrough(DateTime instant) => instant.isBefore(startDate)
+        ? 0
+        : instant.difference(startDate).inMicroseconds ~/ period.inMicroseconds;
+    return math.max(
+          0,
+          paymentsThrough(effectiveEnd) - paymentsThrough(referenceDate),
+        ) *
+        amount;
   }
 
-  /// Calculate total projected primogems strictly within the sequential interval [from, to).
+  /// Calculate total projected primogems strictly within the sequential interval (from, to].
   /// Telescoping evaluation guarantees that sum of sequential intervals matches overall projection.
   int calculateProjectedPrimogemsBetween(
     DateTime from,

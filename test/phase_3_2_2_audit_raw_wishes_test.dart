@@ -1,8 +1,8 @@
 // ignore_for_file: avoid_print
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/core/paths/app_paths.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/core/paths/app_paths.dart';
 
 void main() {
   test(

@@ -5,6 +5,7 @@ import '../../../../ui/tokens/app_tokens.dart';
 import '../../../../ui/components/app_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../planner_localization.dart';
+import '../../../../domain/models/planner_target.dart';
 
 class ScenarioMatrixCard extends StatelessWidget {
   final TargetPlanResult planResult;
@@ -15,6 +16,7 @@ class ScenarioMatrixCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final pulls = planResult.pullsNeeded;
+    final oneShot = planResult.target.priority == TargetPriority.oneShot;
 
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.spacing16),
@@ -25,10 +27,12 @@ class ScenarioMatrixCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  l10n.pullScenariosFor(
-                    planResult.target.name,
-                    localizedCopyTransition(l10n, planResult.target),
-                  ),
+                  oneShot
+                      ? '${planResult.target.name} · ${l10n.oneShotCycleTitle}'
+                      : l10n.pullScenariosFor(
+                          planResult.target.name,
+                          localizedCopyTransition(l10n, planResult.target),
+                        ),
                   style: AppTypography.titleSmall.copyWith(
                     color: context.appColors.textPrimary,
                   ),
@@ -62,7 +66,9 @@ class ScenarioMatrixCard extends StatelessWidget {
                   title: l10n.safeProbability(pulls.safeProbabilityPercentage),
                   pulls: pulls.safe,
                   color: context.appColors.success,
-                  subtitle: l10n.highConfidenceMargin,
+                  subtitle: oneShot
+                      ? l10n.cycleConfidence
+                      : l10n.highConfidenceMargin,
                 ),
               ),
               const SizedBox(width: AppSpacing.spacing8),
@@ -73,7 +79,7 @@ class ScenarioMatrixCard extends StatelessWidget {
                   ),
                   pulls: pulls.badLuck,
                   color: context.appColors.warning,
-                  subtitle: l10n.adverseFiftyFifty,
+                  subtitle: oneShot ? l10n.cycleTail : l10n.adverseFiftyFifty,
                 ),
               ),
               const SizedBox(width: AppSpacing.spacing8),
@@ -82,12 +88,21 @@ class ScenarioMatrixCard extends StatelessWidget {
                   title: l10n.worstCase,
                   pulls: pulls.worstCase,
                   color: context.appColors.danger,
-                  subtitle: l10n.mechanicalGuaranteeCeiling,
+                  subtitle: oneShot
+                      ? l10n.oneShotCycleLimit
+                      : l10n.mechanicalGuaranteeCeiling,
                 ),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.spacing12),
+          if (oneShot)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                '${l10n.oneShotCycleExplanation}\n${l10n.oneShotItemChance((planResult.attemptSuccessProbability * 100).toStringAsFixed(1))}',
+              ),
+            ),
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.spacing12,

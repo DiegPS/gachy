@@ -308,7 +308,7 @@ class DiskVisualAssetCache implements VisualAssetCache {
             remoteUri,
             headers: {
               'Accept': 'image/webp,image/png,image/*;q=0.8',
-              'User-Agent': 'Wishi/1.0',
+              'User-Agent': 'Gachy/1.0',
             },
           )
           .timeout(const Duration(seconds: 10));

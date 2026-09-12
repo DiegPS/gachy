@@ -1,4 +1,4 @@
-# Wishi — Microsoft Store listing copy
+# Gachy — Microsoft Store listing copy
 
 This file contains publication-ready copy. Replace only the Partner Center
 identity values described in `STORE_RELEASE_CHECKLIST.md`.
@@ -7,7 +7,7 @@ identity values described in `STORE_RELEASE_CHECKLIST.md`.
 
 ### Product name
 
-Wishi
+Gachy
 
 ### Short description
 
@@ -15,12 +15,12 @@ A private, local-first Genshin Impact wish tracker, pity analyzer, and pull plan
 
 ### Description
 
-Wishi turns your local Genshin Impact Wish History into a clear, visual picture
+Gachy turns your local Genshin Impact Wish History into a clear, visual picture
 of your account. Track pity and guarantees across banner types, explore your
 pull history and statistics, and plan future characters and weapons using the
 resources you actually have.
 
-Your history is stored in a local SQLite database on your computer. Wishi has no
+Your history is stored in a local SQLite database on your computer. Gachy has no
 account service, analytics SDK, advertising, or proprietary cloud database. A
 temporary HoYoverse Wish History key is used only in memory during direct
 synchronization and is never saved to the database, backups, logs, interface,
@@ -37,7 +37,7 @@ Key features:
 - System, dark, and light themes in English and Spanish.
 - Local image and reference-data caches with resilient source failover.
 
-Wishi is an unofficial companion and is not affiliated with or endorsed by
+Gachy is an unofficial companion and is not affiliated with or endorsed by
 HoYoverse. Genshin Impact names, characters, weapons, icons, and artwork belong
 to HoYoverse or their respective rights holders.
 
@@ -55,7 +55,7 @@ and System/Dark/Light themes.
 
 ### Nombre del producto
 
-Wishi
+Gachy
 
 ### Descripción breve
 
@@ -63,12 +63,12 @@ Un historial de deseos, analizador de pity y planificador local y privado para G
 
 ### Descripción
 
-Wishi convierte tu Historial de deseos local de Genshin Impact en una vista
+Gachy convierte tu Historial de deseos local de Genshin Impact en una vista
 clara y visual de tu cuenta. Consulta el pity y las garantías de cada tipo de
 banner, explora tu historial y estadísticas, y planifica futuros personajes y
 armas con los recursos que realmente tienes.
 
-Tu historial se guarda en una base SQLite local en tu computadora. Wishi no
+Tu historial se guarda en una base SQLite local en tu computadora. Gachy no
 tiene servicio de cuentas, SDK de analítica, publicidad ni una base de datos
 propietaria en la nube. La clave temporal del Historial de deseos de HoYoverse
 solo se utiliza en memoria durante la sincronización directa y nunca se guarda
@@ -85,7 +85,7 @@ Funciones principales:
 - Temas del sistema, oscuro y claro en español e inglés.
 - Caché local de imágenes y referencias con fuentes alternativas automáticas.
 
-Wishi es una aplicación complementaria no oficial y no está afiliada ni
+Gachy es una aplicación complementaria no oficial y no está afiliada ni
 respaldada por HoYoverse. Los nombres, personajes, armas, iconos e imágenes de
 Genshin Impact pertenecen a HoYoverse o a sus respectivos titulares.
 
@@ -101,8 +101,8 @@ verificados, interfaz bilingüe y temas del sistema, oscuro y claro.
 
 ## Required publication fields
 
-- Privacy policy URL: `https://github.com/DiegPS/wishi/blob/main/PRIVACY.md`
-- Support URL: `https://github.com/DiegPS/wishi/issues`
+- Privacy policy URL: `https://github.com/DiegPS/gachy/blob/main/PRIVACY.md`
+- Support URL: `https://github.com/DiegPS/gachy/issues`
 - Accessibility declaration: **No** while Windows UI Automation remains intentionally disabled.
 - Suggested category: Entertainment
 - Pricing: Free

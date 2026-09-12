@@ -5,12 +5,12 @@ import 'package:path_provider/path_provider.dart';
 
 /// Centralized application paths service.
 /// Resolves paths according to Windows standard application data guidelines:
-/// Conceptually `%LOCALAPPDATA%\Wishi\`.
+/// Conceptually `%LOCALAPPDATA%\Gachy\`.
 ///
 class AppPaths {
   AppPaths._();
 
-  static const String _directoryName = 'Wishi';
+  static const String _directoryName = 'Gachy';
   static String? _overrideBaseDir;
   static String? _testProcessBaseDir;
 
@@ -71,16 +71,16 @@ class AppPaths {
     return dir;
   }
 
-  /// The canonical Wishi 1.0 SQLite database (`%LOCALAPPDATA%\Wishi\wishi.db`).
+  /// The canonical Gachy 1.0 SQLite database (`%LOCALAPPDATA%\Gachy\gachy.db`).
   static Future<File> get databaseFile async {
     final base = await baseDirectory;
-    return File(p.join(base.path, 'wishi.db'));
+    return File(p.join(base.path, 'gachy.db'));
   }
 
   /// The demo SQLite database file used when running in demo/fixture mode.
   static Future<File> get demoDatabaseFile async {
     final base = await baseDirectory;
-    return File(p.join(base.path, 'wishi_demo.db'));
+    return File(p.join(base.path, 'gachy_demo.db'));
   }
 
   /// Helper to get the correct database file based on demo flag.

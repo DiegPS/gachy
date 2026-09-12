@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/income_source.dart';
-import 'package:wish_tracker/domain/models/pity_status.dart';
-import 'package:wish_tracker/domain/models/planner_state_machine.dart';
-import 'package:wish_tracker/domain/models/planner_target.dart';
-import 'package:wish_tracker/domain/models/resource_state.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/domain/services/planner_engine.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/income_source.dart';
+import 'package:gachy/domain/models/pity_status.dart';
+import 'package:gachy/domain/models/planner_state_machine.dart';
+import 'package:gachy/domain/models/planner_target.dart';
+import 'package:gachy/domain/models/resource_state.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/domain/services/planner_engine.dart';
 
 void main() {
   group('Phase 4 — Rigorous Planner Engine Tests', () {

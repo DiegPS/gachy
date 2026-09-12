@@ -1,18 +1,18 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/core/paths/app_paths.dart';
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_account_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_wish_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_resource_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_planner_repository.dart';
-import 'package:wish_tracker/domain/models/account.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/planner_target.dart';
-import 'package:wish_tracker/domain/models/resource_state.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/domain/services/resource_calculator.dart';
+import 'package:gachy/core/paths/app_paths.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/repositories/drift/drift_account_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_wish_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_resource_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_planner_repository.dart';
+import 'package:gachy/domain/models/account.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/planner_target.dart';
+import 'package:gachy/domain/models/resource_state.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/domain/services/resource_calculator.dart';
 
 // Phase 2 & 3 Persistence Verification
 // NOTE ON ARCHITECTURAL TESTING:
@@ -25,14 +25,14 @@ import 'package:wish_tracker/domain/services/resource_calculator.dart';
 void main() {
   test('Manual Persistence Lifecycle on Real Windows Database File', () async {
     final tempDir = await Directory.systemTemp.createTemp(
-      'wish_tracker_manual_verify_',
+      'gachy_manual_verify_',
     );
     AppPaths.setOverrideBaseDirectory(tempDir.path);
 
     try {
       // 0. Verify the real database file location
       final dbFile = await AppPaths.databaseFile;
-      expect(dbFile.path.contains('wishi.db'), isTrue);
+      expect(dbFile.path.contains('gachy.db'), isTrue);
 
       const testAccountId = 'acc_manual_lifecycle_test';
 

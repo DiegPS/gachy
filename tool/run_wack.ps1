@@ -1,6 +1,6 @@
 param(
-    [string]$PackagePath = "build/windows/x64/runner/Release/wishi.msix",
-    [string]$ReportPath = "build/wack/wishi-wack-report.xml"
+    [string]$PackagePath = "build/windows/x64/runner/Release/gachy.msix",
+    [string]$ReportPath = "build/wack/gachy-wack-report.xml"
 )
 
 $ErrorActionPreference = "Stop"

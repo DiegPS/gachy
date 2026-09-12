@@ -8,14 +8,22 @@ class CommandAction {
   final String title;
   final String category;
   final IconData icon;
-  final String? shortcut;
+  final SingleActivator? activator;
+  String? get shortcut => activator == null
+      ? null
+      : [
+          if (activator!.control) 'Ctrl',
+          if (activator!.alt) 'Alt',
+          if (activator!.shift) 'Shift',
+          activator!.trigger.keyLabel,
+        ].join('+');
   final VoidCallback onSelect;
 
   const CommandAction({
     required this.title,
     required this.category,
     required this.icon,
-    this.shortcut,
+    this.activator,
     required this.onSelect,
   });
 }

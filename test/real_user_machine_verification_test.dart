@@ -6,19 +6,19 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/core/paths/app_paths.dart';
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/importers/genshin/gacha_log_client.dart';
-import 'package:wish_tracker/data/importers/genshin/genshin_log_parser.dart';
-import 'package:wish_tracker/data/importers/genshin/log_sanitizer.dart';
-import 'package:wish_tracker/data/importers/genshin/web_cache_locator.dart';
-import 'package:wish_tracker/data/importers/genshin/wish_url_extractor.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_account_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_wish_repository.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/services/genshin_wish_importer.dart';
-import 'package:wish_tracker/domain/services/pity_calculator.dart';
-import 'package:wish_tracker/platform/windows/process/process_detector.dart';
+import 'package:gachy/core/paths/app_paths.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/importers/genshin/gacha_log_client.dart';
+import 'package:gachy/data/importers/genshin/genshin_log_parser.dart';
+import 'package:gachy/data/importers/genshin/log_sanitizer.dart';
+import 'package:gachy/data/importers/genshin/web_cache_locator.dart';
+import 'package:gachy/data/importers/genshin/wish_url_extractor.dart';
+import 'package:gachy/data/repositories/drift/drift_account_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_wish_repository.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/services/genshin_wish_importer.dart';
+import 'package:gachy/domain/services/pity_calculator.dart';
+import 'package:gachy/platform/windows/process/process_detector.dart';
 
 void main() {
   group('Phase 3 Real Verification on User Machine (Epic Games Installation)', () {
@@ -89,9 +89,9 @@ void main() {
         // Create an isolated temporary test database cloned from production
         // to strictly guarantee zero writes/mutations to the user's authentic database file.
         final tempDir = await Directory.systemTemp.createTemp(
-          'wish_tracker_live_test_',
+          'gachy_live_test_',
         );
-        final tempDbFile = File('${tempDir.path}\\wish_tracker_test.db');
+        final tempDbFile = File('${tempDir.path}\\gachy_test.db');
         final prodDbFile = await AppPaths.getDatabaseFile();
         if (await prodDbFile.exists()) {
           await prodDbFile.copy(tempDbFile.path);

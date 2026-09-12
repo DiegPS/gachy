@@ -46,7 +46,7 @@ class DesktopTitleBar extends ConsumerWidget {
           // App Icon & Brand
           const SizedBox(width: AppSpacing.spacing12),
           Image.asset(
-            'assets/branding/wish_tracker_store_logo.png',
+            'assets/branding/gachy_store_logo.png',
             width: 20,
             height: 20,
             filterQuality: FilterQuality.high,

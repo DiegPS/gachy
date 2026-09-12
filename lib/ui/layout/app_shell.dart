@@ -16,6 +16,7 @@ import '../../features/statistics/presentation/statistics_screen.dart';
 import '../../features/backup/presentation/data_backup_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/settings/providers/settings_provider.dart';
+import '../../features/backup/providers/backup_provider.dart';
 import '../../features/wishes/providers/wish_history_provider.dart';
 import '../../features/accounts/presentation/account_switcher_dialog.dart';
 import '../../features/accounts/providers/account_provider.dart';
@@ -39,7 +40,6 @@ class _AppShellState extends ConsumerState<AppShell> {
   final Set<SidebarDestination> _visitedDestinations = {
     SidebarDestination.overview,
   };
-  final FocusNode _keyboardFocusNode = FocusNode();
   late final List<Widget> _screens;
 
   @override
@@ -66,9 +66,6 @@ class _AppShellState extends ConsumerState<AppShell> {
       const DataBackupScreen(),
       const SettingsScreen(),
     ];
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _keyboardFocusNode.requestFocus();
-    });
   }
 
   Future<void> _startLaunchSyncForPersistedAccount() async {
@@ -79,25 +76,29 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   void dispose() {
-    _keyboardFocusNode.dispose();
     super.dispose();
   }
 
-  void _openCommandPalette() {
+  void _openCommandPalette() => CommandPaletteDialog.show(context, _commands());
+
+  List<CommandAction> _commands() {
     final l10n = AppLocalizations.of(context);
-    CommandPaletteDialog.show(context, [
+    return [
       CommandAction(
         title: l10n.importWishes,
         category: l10n.dataImport,
         icon: Icons.download,
-        shortcut: 'Ctrl+I',
+        activator: const SingleActivator(
+          LogicalKeyboardKey.keyI,
+          control: true,
+        ),
         onSelect: _openImportMenu,
       ),
       CommandAction(
         title: l10n.switchAccount,
         category: l10n.accounts,
         icon: Icons.switch_account_outlined,
-        shortcut: 'Alt+A',
+        activator: const SingleActivator(LogicalKeyboardKey.keyA, alt: true),
         onSelect: _showAccountSwitcher,
       ),
       CommandAction(
@@ -128,23 +129,43 @@ class _AppShellState extends ConsumerState<AppShell> {
         title: l10n.openSettings,
         category: l10n.navigation,
         icon: Icons.settings_outlined,
-        shortcut: 'Ctrl+,',
+        activator: const SingleActivator(
+          LogicalKeyboardKey.comma,
+          control: true,
+        ),
         onSelect: () => _selectDestination(SidebarDestination.settings),
       ),
       CommandAction(
         title: l10n.createSnapshot,
         category: l10n.safety,
         icon: Icons.camera_alt_outlined,
-        onSelect: () {
-          _selectDestination(SidebarDestination.backup);
-          AppToast.show(
-            context,
-            message: l10n.openedSnapshotManager,
-            type: AppToastType.info,
-          );
-        },
+        onSelect: _createSnapshot,
       ),
-    ]);
+    ];
+  }
+
+  Future<void> _createSnapshot() async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      await ref
+          .read(backupProvider.notifier)
+          .createManualSnapshot(l10n.settingsSnapshotNote);
+      if (mounted) {
+        AppToast.show(
+          context,
+          message: l10n.manualSnapshotCreated,
+          type: AppToastType.success,
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        AppToast.show(
+          context,
+          message: l10n.snapshotFailed('$error'),
+          type: AppToastType.error,
+        );
+      }
+    }
   }
 
   void _selectDestination(SidebarDestination destination) {
@@ -237,98 +258,78 @@ class _AppShellState extends ConsumerState<AppShell> {
     return true;
   }
 
-  void _handleKeyEvent(KeyEvent event) {
-    if (event is KeyDownEvent) {
-      final isCtrl = HardwareKeyboard.instance.isControlPressed;
-
-      // Ctrl + I (Import)
-      if (isCtrl && event.logicalKey == LogicalKeyboardKey.keyI) {
-        _openImportMenu();
-      }
-      // Ctrl + K (Command Palette)
-      else if (isCtrl && event.logicalKey == LogicalKeyboardKey.keyK) {
-        _openCommandPalette();
-      }
-      // Ctrl + , (Settings)
-      else if (isCtrl && event.logicalKey == LogicalKeyboardKey.comma) {
-        _selectDestination(SidebarDestination.settings);
-      }
-      // Ctrl + E (Export)
-      else if (isCtrl && event.logicalKey == LogicalKeyboardKey.keyE) {
-        final l10n = AppLocalizations.of(context);
-        _selectDestination(SidebarDestination.backup);
-        AppToast.show(
-          context,
-          message: l10n.openedExportManager,
-          type: AppToastType.info,
-        );
-      }
-      // Ctrl + Z (Undo)
-      else if (isCtrl && event.logicalKey == LogicalKeyboardKey.keyZ) {
-        ref.read(wishHistoryProvider.notifier).undoDelete();
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
     final settingsNotifier = ref.read(settingsProvider.notifier);
     final importExecution = ref.watch(importExecutionGateProvider);
 
-    return KeyboardListener(
-      focusNode: _keyboardFocusNode,
-      autofocus: true,
-      onKeyEvent: _handleKeyEvent,
-      child: Scaffold(
-        backgroundColor: context.appColors.background,
-        body: Column(
-          children: [
-            // Top Window Title Bar
-            DesktopTitleBar(
-              onOpenCommandPalette: _openCommandPalette,
-              onOpenImport: importExecution.isRunning ? null : _openImportMenu,
-              onAddAccount: importExecution.isRunning
-                  ? null
-                  : _openAddAccountDialog,
-            ),
+    return CallbackShortcuts(
+      bindings: {
+        for (final command in _commands())
+          if (command.activator != null) command.activator!: command.onSelect,
+        const SingleActivator(LogicalKeyboardKey.keyK, control: true):
+            _openCommandPalette,
+        const SingleActivator(LogicalKeyboardKey.keyE, control: true): () =>
+            _selectDestination(SidebarDestination.backup),
+        const SingleActivator(LogicalKeyboardKey.keyZ, control: true): () =>
+            ref.read(wishHistoryProvider.notifier).undoDelete(),
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          backgroundColor: context.appColors.background,
+          body: Column(
+            children: [
+              // Top Window Title Bar
+              DesktopTitleBar(
+                onOpenCommandPalette: _openCommandPalette,
+                onOpenImport: importExecution.isRunning
+                    ? null
+                    : _openImportMenu,
+                onAddAccount: importExecution.isRunning
+                    ? null
+                    : _openAddAccountDialog,
+              ),
 
-            // Shell Body (Sidebar + Content Area)
-            Expanded(
-              child: Row(
-                children: [
-                  DesktopSidebar(
-                    currentDestination: _currentDestination,
-                    onDestinationSelected: _selectDestination,
-                    isCollapsed: settings.collapseSidebar,
-                    onToggleCollapse: () => settingsNotifier.toggleSidebar(),
-                    activeAccount: ref.watch(activeAccountProvider),
-                    onSwitchAccount: _showAccountSwitcher,
-                  ),
+              // Shell Body (Sidebar + Content Area)
+              Expanded(
+                child: Row(
+                  children: [
+                    DesktopSidebar(
+                      currentDestination: _currentDestination,
+                      onDestinationSelected: _selectDestination,
+                      isCollapsed: settings.collapseSidebar,
+                      onToggleCollapse: () => settingsNotifier.toggleSidebar(),
+                      activeAccount: ref.watch(activeAccountProvider),
+                      onSwitchAccount: _showAccountSwitcher,
+                    ),
 
-                  // Responsive Content Area
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 1600),
-                        child: IndexedStack(
-                          index: _currentDestination.index,
-                          sizing: StackFit.expand,
-                          children: [
-                            for (final destination in SidebarDestination.values)
-                              _visitedDestinations.contains(destination)
-                                  ? _screens[destination.index]
-                                  : const SizedBox.shrink(),
-                          ],
+                    // Responsive Content Area
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1600),
+                          child: IndexedStack(
+                            index: _currentDestination.index,
+                            sizing: StackFit.expand,
+                            children: [
+                              for (final destination
+                                  in SidebarDestination.values)
+                                _visitedDestinations.contains(destination)
+                                    ? _screens[destination.index]
+                                    : const SizedBox.shrink(),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

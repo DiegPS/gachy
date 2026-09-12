@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/pity_status.dart';
-import 'package:wish_tracker/domain/models/resource_state.dart';
-import 'package:wish_tracker/domain/models/resource_summary.dart';
-import 'package:wish_tracker/features/overview/presentation/widgets/hero_pity_card.dart';
-import 'package:wish_tracker/features/overview/presentation/widgets/savings_summary_card.dart';
-import 'package:wish_tracker/l10n/generated/app_localizations.dart';
-import 'package:wish_tracker/ui/theme/app_theme.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/pity_status.dart';
+import 'package:gachy/domain/models/resource_state.dart';
+import 'package:gachy/domain/models/resource_summary.dart';
+import 'package:gachy/features/overview/presentation/widgets/hero_pity_card.dart';
+import 'package:gachy/features/overview/presentation/widgets/savings_summary_card.dart';
+import 'package:gachy/l10n/generated/app_localizations.dart';
+import 'package:gachy/ui/theme/app_theme.dart';
 
 void main() {
   testWidgets('overview release-critical cards render fully in Spanish', (

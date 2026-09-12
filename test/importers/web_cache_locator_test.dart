@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/data/importers/genshin/web_cache_locator.dart';
+import 'package:gachy/data/importers/genshin/web_cache_locator.dart';
 
 void main() {
   group('WebCacheLocator Unit Tests', () {

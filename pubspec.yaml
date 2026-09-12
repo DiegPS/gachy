@@ -1,4 +1,4 @@
-name: wish_tracker
+name: gachy
 description: "A local-first Genshin Impact wish history, pity, statistics, and planning companion for Windows."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -80,8 +80,8 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/branding/wish_tracker_store_logo.png
-    - assets/onboarding/wishi_data_flow.png
+    - assets/branding/gachy_store_logo.png
+    - assets/onboarding/gachy_data_flow.png
 
   fonts:
     - family: Inter
@@ -91,16 +91,16 @@ flutter:
           style: italic
 
 msix_config:
-  display_name: Wishi
+  display_name: Gachy
   publisher_display_name: DiegPS
-  identity_name: DiegPS.Wishi
+  identity_name: DiegPS.Gachy
   publisher: CN=6BE6AE18-C648-4E5F-8FDA-7901A0B883EF
   msix_version: 1.0.0.0
-  logo_path: assets/branding/wish_tracker_store_logo.png
+  logo_path: assets/branding/gachy_store_logo.png
   capabilities: internetClient
   languages: en-us, es-mx
   architecture: x64
-  output_name: wishi
+  output_name: gachy
   install_certificate: false
   store: true
 

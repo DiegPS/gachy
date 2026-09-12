@@ -3,15 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/ui/components/app_button.dart';
-import 'package:wish_tracker/domain/models/cancellation_token.dart';
-import 'package:wish_tracker/domain/models/game_detection_result.dart';
-import 'package:wish_tracker/domain/models/import_progress.dart';
-import 'package:wish_tracker/domain/models/import_result.dart';
-import 'package:wish_tracker/domain/services/local_game_bridge.dart';
-import 'package:wish_tracker/features/import/presentation/import_dialog.dart';
-import 'package:wish_tracker/features/import/providers/import_state_provider.dart';
-import 'package:wish_tracker/l10n/generated/app_localizations.dart';
+import 'package:gachy/ui/components/app_button.dart';
+import 'package:gachy/domain/models/cancellation_token.dart';
+import 'package:gachy/domain/models/game_detection_result.dart';
+import 'package:gachy/domain/models/import_progress.dart';
+import 'package:gachy/domain/models/import_result.dart';
+import 'package:gachy/domain/services/local_game_bridge.dart';
+import 'package:gachy/features/import/presentation/import_dialog.dart';
+import 'package:gachy/features/import/providers/import_state_provider.dart';
+import 'package:gachy/l10n/generated/app_localizations.dart';
 
 class MockLocalGameBridge implements LocalGameBridge {
   GameDetectionResult mockStatus = const GameDetectionResult(

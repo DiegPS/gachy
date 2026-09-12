@@ -18,7 +18,7 @@ class BackupFormatException implements Exception {
 
 class DriftBackupRepository implements BackupRepository {
   static const int _formatVersion = 1;
-  static const String _formatName = 'WishiBackup';
+  static const String _formatName = 'GachyBackup';
   static const List<String> _contentTables = [
     'accounts',
     'import_sessions',
@@ -354,23 +354,31 @@ class DriftBackupRepository implements BackupRepository {
     final escapedPath = source.path.replaceAll("'", "''");
     await _db.customStatement("ATTACH DATABASE '$escapedPath' AS $alias");
     try {
-      final tablesToRestore = <String>[];
+      final tablesToRestore = <String, List<String>>{};
       for (final table in _contentTables) {
         final mainColumns = await _columnNames('main', table);
         final sourceColumns = await _columnNames(alias, table);
-        if (mainColumns.join('|') != sourceColumns.join('|')) {
+        final missing = mainColumns.toSet().difference(sourceColumns.toSet());
+        final allowedMissing = table == 'planner_targets'
+            ? {'canonical_item_id', 'banner_instance_id'}
+            : <String>{};
+        if (sourceColumns.isEmpty ||
+            !mainColumns.toSet().containsAll(sourceColumns) ||
+            !allowedMissing.containsAll(missing)) {
           throw StateError('Snapshot schema is incompatible for table $table.');
         }
-        tablesToRestore.add(table);
+        tablesToRestore[table] = sourceColumns;
       }
 
       await _db.transaction(() async {
         for (final table in _deleteOrder) {
           await _db.customStatement('DELETE FROM $table');
         }
-        for (final table in tablesToRestore) {
+        for (final entry in tablesToRestore.entries) {
+          final table = entry.key;
+          final columns = entry.value.join(', ');
           await _db.customStatement(
-            'INSERT INTO main.$table SELECT * FROM $alias.$table',
+            'INSERT INTO main.$table ($columns) SELECT $columns FROM $alias.$table',
           );
         }
       });

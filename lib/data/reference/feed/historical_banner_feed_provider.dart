@@ -140,7 +140,7 @@ class HistoricalBannerFeedProvider {
 
   Future<Uint8List> _fetchBounded(Uri uri) async {
     final request = http.Request('GET', uri)
-      ..headers['User-Agent'] = 'Wishi Desktop (Windows)';
+      ..headers['User-Agent'] = 'Gachy Desktop (Windows)';
     final response = await _client.send(request).timeout(requestTimeout);
     if (response.statusCode != 200) {
       throw HttpException('HTTP ${response.statusCode} for $uri');

@@ -1,11 +1,11 @@
 class BrandStrings {
   BrandStrings._();
 
-  static const String appName = 'Wishi';
+  static const String appName = 'Gachy';
   static const String appSubtitle = 'Genshin Impact Desktop Companion';
-  static const String appVersion = '1.0.0-preview';
+  static const String appVersion = '1.0.0';
   static const String privacyPromise =
-      'Wishi never stores or logs your HoYoverse authentication key. It is scoped strictly to the import operation and references are discarded immediately afterward.';
+      'Gachy never stores or logs your HoYoverse authentication key. It is scoped strictly to the import operation and references are discarded immediately afterward.';
   static const String slogan = 'Your account. Your data. Your computer.';
 }
 

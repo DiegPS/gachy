@@ -1,17 +1,15 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/core/paths/app_paths.dart';
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/database/demo_database_seeder.dart';
+import 'package:gachy/core/paths/app_paths.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/database/demo_database_seeder.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('a clean production install is empty, durable, and isolated from demo data', () async {
-    final root = await Directory.systemTemp.createTemp(
-      'wish_tracker_clean_install_',
-    );
+    final root = await Directory.systemTemp.createTemp('gachy_clean_install_');
     AppPaths.setOverrideBaseDirectory(root.path);
     addTearDown(() async {
       AppPaths.setOverrideBaseDirectory(null);

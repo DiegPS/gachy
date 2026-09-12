@@ -115,9 +115,14 @@ class AppDialog extends StatelessWidget {
               ),
 
               // Content
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.spacing20),
-                child: content,
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(AppSpacing.spacing20),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: content,
+                  ),
+                ),
               ),
 
               // Actions

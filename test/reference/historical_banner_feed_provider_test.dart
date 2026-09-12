@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/data/reference/feed/historical_banner_feed_provider.dart';
+import 'package:gachy/data/reference/feed/historical_banner_feed_provider.dart';
 
 void main() {
   test('parses character and dual-weapon historical entries defensively', () {

@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:wish_tracker/app/app.dart';
-import 'package:wish_tracker/features/planner/providers/planner_provider.dart';
-import 'package:wish_tracker/features/overview/presentation/widgets/hero_pity_card.dart';
-import 'package:wish_tracker/features/overview/presentation/widgets/savings_summary_card.dart';
-import 'package:wish_tracker/features/overview/presentation/widgets/next_target_card.dart';
-import 'package:wish_tracker/features/overview/presentation/widgets/recent_five_stars_timeline.dart';
-import 'package:wish_tracker/features/overview/presentation/widgets/secondary_banners_row.dart';
-import 'package:wish_tracker/features/statistics/presentation/widgets/stats_summary_grid.dart';
-import 'package:wish_tracker/features/statistics/presentation/widgets/insights/extremes_of_fate_card.dart';
-import 'package:wish_tracker/features/statistics/presentation/widgets/insights/nemesis_and_favorites_row.dart';
-import 'package:wish_tracker/ui/components/app_banner_card.dart';
-import 'package:wish_tracker/ui/components/app_splash_backdrop.dart';
-import 'package:wish_tracker/data/database/database_provider.dart';
+import 'package:gachy/app/app.dart';
+import 'package:gachy/features/planner/providers/planner_provider.dart';
+import 'package:gachy/features/overview/presentation/widgets/hero_pity_card.dart';
+import 'package:gachy/features/overview/presentation/widgets/savings_summary_card.dart';
+import 'package:gachy/features/overview/presentation/widgets/next_target_card.dart';
+import 'package:gachy/features/overview/presentation/widgets/recent_five_stars_timeline.dart';
+import 'package:gachy/features/overview/presentation/widgets/secondary_banners_row.dart';
+import 'package:gachy/features/statistics/presentation/widgets/stats_summary_grid.dart';
+import 'package:gachy/features/statistics/presentation/widgets/insights/extremes_of_fate_card.dart';
+import 'package:gachy/features/statistics/presentation/widgets/insights/nemesis_and_favorites_row.dart';
+import 'package:gachy/ui/components/app_banner_card.dart';
+import 'package:gachy/ui/components/app_splash_backdrop.dart';
+import 'package:gachy/data/database/database_provider.dart';
 
 import 'support/fixture_repository_bundle.dart';
 
@@ -33,7 +33,7 @@ void main() {
           ),
           nextTargetPlanProvider.overrideWith((ref) => null),
         ],
-        child: const WishTrackerApp(),
+        child: const GachyApp(),
       ),
     );
     await tester.pumpAndSettle();
@@ -70,7 +70,7 @@ void main() {
           ),
           nextTargetPlanProvider.overrideWith((ref) => null),
         ],
-        child: const WishTrackerApp(),
+        child: const GachyApp(),
       ),
     );
     await tester.pumpAndSettle();
@@ -94,7 +94,7 @@ void main() {
             createFixtureRepositoryBundle(),
           ),
         ],
-        child: const WishTrackerApp(),
+        child: const GachyApp(),
       ),
     );
     await tester.pumpAndSettle();
@@ -183,7 +183,7 @@ void main() {
             createFixtureRepositoryBundle(),
           ),
         ],
-        child: const WishTrackerApp(),
+        child: const GachyApp(),
       ),
     );
     await tester.pumpAndSettle();
@@ -196,7 +196,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Wishi desktop shell loads and navigates through all screens', (
+  testWidgets('Gachy desktop shell loads and navigates through all screens', (
     WidgetTester tester,
   ) async {
     // 1920x1080 desktop canvas
@@ -211,7 +211,7 @@ void main() {
             createFixtureRepositoryBundle(),
           ),
         ],
-        child: const WishTrackerApp(),
+        child: const GachyApp(),
       ),
     );
 

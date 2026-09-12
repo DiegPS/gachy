@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/data/database/database_provider.dart';
+import 'package:gachy/data/database/database_provider.dart';
 
 import '../support/fixture_repository_bundle.dart';
 
-import 'package:wish_tracker/domain/models/cancellation_token.dart';
-import 'package:wish_tracker/domain/models/game_detection_result.dart';
-import 'package:wish_tracker/domain/models/import_progress.dart';
-import 'package:wish_tracker/domain/models/import_result.dart';
-import 'package:wish_tracker/domain/services/local_game_bridge.dart';
-import 'package:wish_tracker/features/accounts/presentation/account_switcher_dialog.dart';
-import 'package:wish_tracker/features/import/presentation/import_dialog.dart';
-import 'package:wish_tracker/features/import/presentation/import_source_dialog.dart';
-import 'package:wish_tracker/features/import/providers/import_state_provider.dart';
-import 'package:wish_tracker/l10n/generated/app_localizations.dart';
-import 'package:wish_tracker/ui/theme/app_theme.dart';
+import 'package:gachy/domain/models/cancellation_token.dart';
+import 'package:gachy/domain/models/game_detection_result.dart';
+import 'package:gachy/domain/models/import_progress.dart';
+import 'package:gachy/domain/models/import_result.dart';
+import 'package:gachy/domain/services/local_game_bridge.dart';
+import 'package:gachy/features/accounts/presentation/account_switcher_dialog.dart';
+import 'package:gachy/features/import/presentation/import_dialog.dart';
+import 'package:gachy/features/import/presentation/import_source_dialog.dart';
+import 'package:gachy/features/import/providers/import_state_provider.dart';
+import 'package:gachy/l10n/generated/app_localizations.dart';
+import 'package:gachy/ui/theme/app_theme.dart';
 
 void main() {
   testWidgets('import source selector is fully localized in Spanish', (

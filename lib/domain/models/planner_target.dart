@@ -229,6 +229,7 @@ class PlannerTarget {
   }
 
   PlannerTarget copyWith({
+    bool clearIdentity = false,
     String? id,
     String? accountId,
     String? name,
@@ -265,8 +266,12 @@ class PlannerTarget {
       accountId: accountId ?? this.accountId,
       name: name ?? this.name,
       itemType: itemType ?? this.itemType,
-      canonicalItemId: canonicalItemId ?? this.canonicalItemId,
-      bannerInstanceId: bannerInstanceId ?? this.bannerInstanceId,
+      canonicalItemId: clearIdentity
+          ? null
+          : canonicalItemId ?? this.canonicalItemId,
+      bannerInstanceId: clearIdentity
+          ? null
+          : bannerInstanceId ?? this.bannerInstanceId,
       currentCopies: currentCopies ?? this.currentCopies,
       desiredCopies: newDesiredCopies ?? this.desiredCopies,
       priority: priority ?? this.priority,

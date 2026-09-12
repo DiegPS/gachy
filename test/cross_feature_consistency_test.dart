@@ -1,28 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:wish_tracker/app/app.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/pity_status.dart';
-import 'package:wish_tracker/domain/models/planner_target.dart';
-import 'package:wish_tracker/domain/models/resource_state.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/domain/services/resource_calculator.dart';
-import 'package:wish_tracker/domain/services/pity_calculator.dart';
-import 'package:wish_tracker/domain/services/guarantee_calculator.dart';
-import 'package:wish_tracker/domain/services/planner_engine.dart';
-import 'package:wish_tracker/features/accounts/providers/account_provider.dart';
-import 'package:wish_tracker/features/overview/providers/overview_provider.dart';
-import 'package:wish_tracker/features/planner/providers/planner_provider.dart';
-import 'package:wish_tracker/features/resources/providers/resource_provider.dart';
-import 'package:wish_tracker/features/statistics/providers/statistics_provider.dart';
-import 'package:wish_tracker/features/statistics/presentation/widgets/pity_distribution_chart.dart';
-import 'package:wish_tracker/features/wishes/providers/wish_history_provider.dart';
-import 'package:wish_tracker/data/database/database_provider.dart';
+import 'package:gachy/app/app.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/pity_status.dart';
+import 'package:gachy/domain/models/planner_target.dart';
+import 'package:gachy/domain/models/resource_state.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/domain/services/resource_calculator.dart';
+import 'package:gachy/domain/services/pity_calculator.dart';
+import 'package:gachy/domain/services/guarantee_calculator.dart';
+import 'package:gachy/domain/services/planner_engine.dart';
+import 'package:gachy/features/accounts/providers/account_provider.dart';
+import 'package:gachy/features/overview/providers/overview_provider.dart';
+import 'package:gachy/features/planner/providers/planner_provider.dart';
+import 'package:gachy/features/resources/providers/resource_provider.dart';
+import 'package:gachy/features/statistics/providers/statistics_provider.dart';
+import 'package:gachy/features/statistics/presentation/widgets/pity_distribution_chart.dart';
+import 'package:gachy/features/wishes/providers/wish_history_provider.dart';
+import 'package:gachy/data/database/database_provider.dart';
 
 import 'support/fixture_repository_bundle.dart';
 
-import 'package:wish_tracker/l10n/generated/app_localizations.dart';
+import 'package:gachy/l10n/generated/app_localizations.dart';
 
 void main() {
   ProviderContainer createContainer() {
@@ -389,7 +389,7 @@ void main() {
                   createFixtureRepositoryBundle(),
                 ),
               ],
-              child: const WishTrackerApp(),
+              child: const GachyApp(),
             ),
           );
 

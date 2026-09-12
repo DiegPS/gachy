@@ -51,10 +51,10 @@ class MockBackupRepository implements BackupRepository {
   Future<String> exportBackupJson() async {
     final wishes = MockData.generateMockWishes();
     final map = {
-      'format': 'WishiBackup',
+      'format': 'GachyBackup',
       'version': 1,
       'createdAt': DateTime.now().toIso8601String(),
-      'appVersion': '1.0.0-preview',
+      'appVersion': '1.0.0',
       'accounts': MockData.initialAccounts.map((a) => a.toJson()).toList(),
       'wishes': wishes.map((w) => w.toJson()).toList(),
       'planner': MockData.initialTargets
@@ -79,7 +79,7 @@ class MockBackupRepository implements BackupRepository {
   Future<bool> importBackupJson(String jsonContent) async {
     try {
       final decoded = jsonDecode(jsonContent) as Map<String, dynamic>;
-      return decoded['format'] == 'WishiBackup';
+      return decoded['format'] == 'GachyBackup';
     } catch (_) {
       return false;
     }

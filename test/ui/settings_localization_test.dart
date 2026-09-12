@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/data/database/database_provider.dart';
+import 'package:gachy/data/database/database_provider.dart';
 
 import '../support/fixture_repository_bundle.dart';
 
-import 'package:wish_tracker/features/settings/presentation/settings_screen.dart';
-import 'package:wish_tracker/l10n/generated/app_localizations.dart';
-import 'package:wish_tracker/ui/theme/app_theme.dart';
+import 'package:gachy/features/settings/presentation/settings_screen.dart';
+import 'package:gachy/l10n/generated/app_localizations.dart';
+import 'package:gachy/ui/theme/app_theme.dart';
 
 void main() {
   testWidgets('Settings renders release-critical controls in Spanish', (

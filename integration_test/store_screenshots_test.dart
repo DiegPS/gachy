@@ -6,13 +6,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:wish_tracker/app/app.dart';
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/database/database_provider.dart';
-import 'package:wish_tracker/domain/models/app_settings.dart';
-import 'package:wish_tracker/features/import/providers/background_sync_provider.dart';
-import 'package:wish_tracker/features/settings/providers/settings_provider.dart';
-import 'package:wish_tracker/ui/layout/sidebar.dart';
+import 'package:gachy/app/app.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/database/database_provider.dart';
+import 'package:gachy/domain/models/app_settings.dart';
+import 'package:gachy/features/import/providers/background_sync_provider.dart';
+import 'package:gachy/features/settings/providers/settings_provider.dart';
+import 'package:gachy/ui/layout/sidebar.dart';
 
 import '../test/support/fixture_repository_bundle.dart';
 
@@ -51,14 +51,11 @@ void main() {
               ),
             ),
             databasePathProvider.overrideWith(
-              (ref) async => r'%LOCALAPPDATA%\Wishi\wishi.db',
+              (ref) async => r'%LOCALAPPDATA%\Gachy\gachy.db',
             ),
             storageFootprintProvider.overrideWith((ref) async => 248 * 1024),
           ],
-          child: RepaintBoundary(
-            key: screenshotKey,
-            child: const WishTrackerApp(),
-          ),
+          child: RepaintBoundary(key: screenshotKey, child: const GachyApp()),
         ),
       );
       await _settleArtwork(tester);

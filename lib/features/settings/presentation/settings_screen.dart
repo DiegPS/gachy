@@ -134,7 +134,7 @@ class SettingsScreen extends ConsumerWidget {
             children: [
               _SettingsTile(
                 title: l10n.databaseLocation,
-                subtitle: dbPathAsync.value ?? r'%LOCALAPPDATA%\Wishi\wishi.db',
+                subtitle: dbPathAsync.value ?? r'%LOCALAPPDATA%\Gachy\gachy.db',
                 trailing: AppButton(
                   label: l10n.openDirectory,
                   size: AppButtonSize.compact,

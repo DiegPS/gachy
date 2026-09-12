@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/platform/windows/filesystem/shared_file_reader.dart';
-import 'package:wish_tracker/platform/windows/process/process_detector.dart';
+import 'package:gachy/platform/windows/filesystem/shared_file_reader.dart';
+import 'package:gachy/platform/windows/process/process_detector.dart';
 
 void main() {
   group('Windows Platform Helpers', () {

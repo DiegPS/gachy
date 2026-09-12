@@ -39,7 +39,7 @@ class Uigf42Exporter {
       ({Account account, List<Wish> wishes, List<UgcRecordEntry>? ugcRecords})
     >
     accountDatasets,
-    String exportApp = 'Wishi',
+    String exportApp = 'Gachy',
     String exportAppVersion = '1.0.0',
     DateTime? now,
   }) {

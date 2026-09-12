@@ -4,7 +4,7 @@ import '../models/import_progress.dart';
 import '../models/import_result.dart';
 
 enum LocalImportIntent {
-  /// Refresh the account that is currently selected in Wishi.
+  /// Refresh the account that is currently selected in Gachy.
   synchronizeSelectedAccount,
 
   /// Use the newest valid Wish History session and select its detected UID.

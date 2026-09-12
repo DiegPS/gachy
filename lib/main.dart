@@ -55,7 +55,7 @@ Future<void> _bootstrapApp() async {
     runApp(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(db)],
-        child: const WishTrackerApp(),
+        child: const GachyApp(),
       ),
     );
   } catch (error, stackTrace) {

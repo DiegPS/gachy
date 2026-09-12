@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/reference/banner_catalog.dart';
+import '../../../domain/models/weapon_fate_state.dart';
 import '../../../domain/models/wish.dart';
 import '../../../ui/tokens/app_tokens.dart';
 import '../../../ui/components/app_bento_row.dart';
@@ -42,10 +44,38 @@ class OverviewScreen extends ConsumerWidget {
     this.onAddAccount,
   });
 
-  void _showFatePointDialog(BuildContext context, WidgetRef ref) {
+  Future<void> _showFatePointDialog(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
-    final currentPoints = ref.read(weaponFatePointsProvider);
-    int? selected = currentPoints;
+    final accountId = ref.read(activeAccountIdProvider);
+    final BannerEntry? loadedBanner;
+    final WeaponFateState? current;
+    try {
+      loadedBanner = await ref.read(currentWeaponBannerProvider.future);
+      if (!context.mounted) return;
+      current = await ref.read(activeWeaponFateProvider.future);
+    } catch (_) {
+      if (context.mounted) {
+        AppToast.show(
+          context,
+          message: l10n.fateConfigurationUnavailable,
+          type: AppToastType.error,
+        );
+      }
+      return;
+    }
+    if (!context.mounted) return;
+    final banner = loadedBanner;
+    if (banner == null || ref.read(activeAccountIdProvider) != accountId) {
+      AppToast.show(
+        context,
+        message: l10n.fateConfigurationUnavailable,
+        type: AppToastType.info,
+      );
+      return;
+    }
+    int? selected = current?.fatePoints;
+    String? selectedWeapon = current?.selectedWeaponItemId;
+    bool saving = false;
 
     AppDialog.show(
       context: context,
@@ -56,6 +86,39 @@ class OverviewScreen extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            DropdownButtonFormField<String>(
+              initialValue:
+                  {
+                    banner.featuredItemId,
+                    banner.secondaryFeaturedItemId,
+                  }.contains(selectedWeapon)
+                  ? selectedWeapon
+                  : null,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: l10n.selectedWeapon,
+                hintText: l10n.chooseWeapon,
+              ),
+              items: [
+                DropdownMenuItem(
+                  value: banner.featuredItemId,
+                  child: Text(banner.featuredName),
+                ),
+                if (banner.secondaryFeaturedItemId != null &&
+                    banner.secondaryFeaturedName != null)
+                  DropdownMenuItem(
+                    value: banner.secondaryFeaturedItemId,
+                    child: Text(banner.secondaryFeaturedName!),
+                  ),
+              ],
+              onChanged: saving
+                  ? null
+                  : (value) => setState(() {
+                      if (selectedWeapon != value) selected = 0;
+                      selectedWeapon = value;
+                    }),
+            ),
+            const SizedBox(height: 12),
             Text(
               l10n.currentFatePoints,
               style: AppTypography.labelMedium.copyWith(
@@ -69,7 +132,9 @@ class OverviewScreen extends ConsumerWidget {
               value: null,
               groupValue: selected,
               activeColor: context.appColors.goldAccent,
-              onChanged: (val) => setState(() => selected = val),
+              onChanged: saving
+                  ? null
+                  : (val) => setState(() => selected = val),
             ),
             RadioListTile<int?>(
               title: Text(l10n.zeroFatePoints),
@@ -77,7 +142,9 @@ class OverviewScreen extends ConsumerWidget {
               value: 0,
               groupValue: selected,
               activeColor: context.appColors.goldAccent,
-              onChanged: (val) => setState(() => selected = val),
+              onChanged: saving
+                  ? null
+                  : (val) => setState(() => selected = val),
             ),
             RadioListTile<int?>(
               title: Text(l10n.guaranteedFatePoint),
@@ -85,7 +152,9 @@ class OverviewScreen extends ConsumerWidget {
               value: 1,
               groupValue: selected,
               activeColor: context.appColors.goldAccent,
-              onChanged: (val) => setState(() => selected = val),
+              onChanged: saving
+                  ? null
+                  : (val) => setState(() => selected = val),
             ),
             const SizedBox(height: AppSpacing.spacing16),
             Row(
@@ -100,22 +169,32 @@ class OverviewScreen extends ConsumerWidget {
                 AppButton(
                   label: l10n.saveConfiguration,
                   variant: AppButtonVariant.primary,
-                  onPressed: () async {
-                    try {
-                      await ref
-                          .read(weaponFatePointsProvider.notifier)
-                          .setFatePoints(selected);
-                      if (ctx.mounted) Navigator.of(ctx).pop();
-                    } catch (error) {
-                      if (ctx.mounted) {
-                        AppToast.show(
-                          ctx,
-                          message: l10n.couldNotSaveFatePoints('$error'),
-                          type: AppToastType.error,
-                        );
-                      }
-                    }
-                  },
+                  onPressed:
+                      saving || (selected != null && selectedWeapon == null)
+                      ? null
+                      : () async {
+                          setState(() => saving = true);
+                          try {
+                            await ref
+                                .read(activeWeaponFateProvider.notifier)
+                                .save(
+                                  accountId: accountId,
+                                  bannerId: banner.id,
+                                  points: selected,
+                                  selectedWeaponItemId: selectedWeapon,
+                                );
+                            if (ctx.mounted) Navigator.of(ctx).pop();
+                          } catch (error) {
+                            if (ctx.mounted) {
+                              setState(() => saving = false);
+                              AppToast.show(
+                                ctx,
+                                message: l10n.couldNotSaveFatePoints('$error'),
+                                type: AppToastType.error,
+                              );
+                            }
+                          }
+                        },
                 ),
               ],
             ),

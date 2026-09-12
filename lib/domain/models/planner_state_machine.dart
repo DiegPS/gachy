@@ -156,6 +156,7 @@ class WeaponPlannerState {
   }
 
   WeaponPlannerState copyWith({
+    bool clearPath = false,
     int? currentPity,
     int? fatePoints,
     bool? isCurrentBannerScope,
@@ -167,11 +168,15 @@ class WeaponPlannerState {
       currentPity: currentPity ?? this.currentPity,
       fatePoints: fatePoints ?? this.fatePoints,
       isCurrentBannerScope: isCurrentBannerScope ?? this.isCurrentBannerScope,
-      epitomizedTargetItemId:
-          epitomizedTargetItemId ?? this.epitomizedTargetItemId,
-      selectedWeaponName: selectedWeaponName ?? this.selectedWeaponName,
-      currentWeaponBannerInstanceId:
-          currentWeaponBannerInstanceId ?? this.currentWeaponBannerInstanceId,
+      epitomizedTargetItemId: clearPath
+          ? null
+          : epitomizedTargetItemId ?? this.epitomizedTargetItemId,
+      selectedWeaponName: clearPath
+          ? null
+          : selectedWeaponName ?? this.selectedWeaponName,
+      currentWeaponBannerInstanceId: clearPath
+          ? null
+          : currentWeaponBannerInstanceId ?? this.currentWeaponBannerInstanceId,
     );
   }
 }
@@ -258,7 +263,7 @@ class ResourceLedger {
   /// Exact remainder primogems (0..159) strictly preserved for future intervals
   int get primogemRemainder => primogems % 160;
 
-  /// Accrue income sequentially across interval [lastSimulationInstant, targetInstant)
+  /// Accrue income sequentially across interval (lastSimulationInstant, targetInstant].
   ResourceLedger accrueIncome(
     List<IncomeSource> sources,
     DateTime targetInstant, {

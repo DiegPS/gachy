@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/data/reference/banner_catalog.dart';
-import 'package:wish_tracker/data/reference/feed/banner_catalog_reconciler.dart';
-import 'package:wish_tracker/data/reference/feed/banner_feed_provider.dart';
-import 'package:wish_tracker/data/reference/feed/current_banner_watcher_models.dart';
+import 'package:gachy/data/reference/banner_catalog.dart';
+import 'package:gachy/data/reference/feed/banner_catalog_reconciler.dart';
+import 'package:gachy/data/reference/feed/banner_feed_provider.dart';
+import 'package:gachy/data/reference/feed/current_banner_watcher_models.dart';
 
 void main() {
   group('CurrentBannerWatcher Feed Parser', () {

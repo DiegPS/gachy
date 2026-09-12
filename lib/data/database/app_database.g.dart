@@ -209,7 +209,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   final String id;
 
   /// Official HoYoverse UID discovered from an authenticated Wish History.
-  /// A clean Wishi 1.0 database has exactly one profile per UID.
+  /// A clean Gachy 1.0 database has exactly one profile per UID.
   final String uid;
 
   /// Server region code (e.g. 'america', 'europe', 'asia', 'tw_hk_mo')
@@ -2229,6 +2229,28 @@ class $PlannerTargetsTableTable extends PlannerTargetsTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _canonicalItemIdMeta = const VerificationMeta(
+    'canonicalItemId',
+  );
+  @override
+  late final GeneratedColumn<String> canonicalItemId = GeneratedColumn<String>(
+    'canonical_item_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bannerInstanceIdMeta = const VerificationMeta(
+    'bannerInstanceId',
+  );
+  @override
+  late final GeneratedColumn<String> bannerInstanceId = GeneratedColumn<String>(
+    'banner_instance_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _itemTypeMeta = const VerificationMeta(
     'itemType',
   );
@@ -2412,6 +2434,8 @@ class $PlannerTargetsTableTable extends PlannerTargetsTable
     id,
     accountId,
     name,
+    canonicalItemId,
+    bannerInstanceId,
     itemType,
     desiredState,
     priority,
@@ -2460,6 +2484,24 @@ class $PlannerTargetsTableTable extends PlannerTargetsTable
       );
     } else if (isInserting) {
       context.missing(_nameMeta);
+    }
+    if (data.containsKey('canonical_item_id')) {
+      context.handle(
+        _canonicalItemIdMeta,
+        canonicalItemId.isAcceptableOrUnknown(
+          data['canonical_item_id']!,
+          _canonicalItemIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('banner_instance_id')) {
+      context.handle(
+        _bannerInstanceIdMeta,
+        bannerInstanceId.isAcceptableOrUnknown(
+          data['banner_instance_id']!,
+          _bannerInstanceIdMeta,
+        ),
+      );
     }
     if (data.containsKey('item_type')) {
       context.handle(
@@ -2602,6 +2644,14 @@ class $PlannerTargetsTableTable extends PlannerTargetsTable
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
+      canonicalItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}canonical_item_id'],
+      ),
+      bannerInstanceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}banner_instance_id'],
+      ),
       itemType: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}item_type'],
@@ -2676,6 +2726,8 @@ class PlannerTargetEntry extends DataClass
   final String id;
   final String accountId;
   final String name;
+  final String? canonicalItemId;
+  final String? bannerInstanceId;
 
   /// 'character' or 'weapon'
   final String itemType;
@@ -2705,6 +2757,8 @@ class PlannerTargetEntry extends DataClass
     required this.id,
     required this.accountId,
     required this.name,
+    this.canonicalItemId,
+    this.bannerInstanceId,
     required this.itemType,
     required this.desiredState,
     required this.priority,
@@ -2727,6 +2781,12 @@ class PlannerTargetEntry extends DataClass
     map['id'] = Variable<String>(id);
     map['account_id'] = Variable<String>(accountId);
     map['name'] = Variable<String>(name);
+    if (!nullToAbsent || canonicalItemId != null) {
+      map['canonical_item_id'] = Variable<String>(canonicalItemId);
+    }
+    if (!nullToAbsent || bannerInstanceId != null) {
+      map['banner_instance_id'] = Variable<String>(bannerInstanceId);
+    }
     map['item_type'] = Variable<String>(itemType);
     map['desired_state'] = Variable<String>(desiredState);
     map['priority'] = Variable<String>(priority);
@@ -2754,6 +2814,12 @@ class PlannerTargetEntry extends DataClass
       id: Value(id),
       accountId: Value(accountId),
       name: Value(name),
+      canonicalItemId: canonicalItemId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(canonicalItemId),
+      bannerInstanceId: bannerInstanceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bannerInstanceId),
       itemType: Value(itemType),
       desiredState: Value(desiredState),
       priority: Value(priority),
@@ -2785,6 +2851,8 @@ class PlannerTargetEntry extends DataClass
       id: serializer.fromJson<String>(json['id']),
       accountId: serializer.fromJson<String>(json['accountId']),
       name: serializer.fromJson<String>(json['name']),
+      canonicalItemId: serializer.fromJson<String?>(json['canonicalItemId']),
+      bannerInstanceId: serializer.fromJson<String?>(json['bannerInstanceId']),
       itemType: serializer.fromJson<String>(json['itemType']),
       desiredState: serializer.fromJson<String>(json['desiredState']),
       priority: serializer.fromJson<String>(json['priority']),
@@ -2809,6 +2877,8 @@ class PlannerTargetEntry extends DataClass
       'id': serializer.toJson<String>(id),
       'accountId': serializer.toJson<String>(accountId),
       'name': serializer.toJson<String>(name),
+      'canonicalItemId': serializer.toJson<String?>(canonicalItemId),
+      'bannerInstanceId': serializer.toJson<String?>(bannerInstanceId),
       'itemType': serializer.toJson<String>(itemType),
       'desiredState': serializer.toJson<String>(desiredState),
       'priority': serializer.toJson<String>(priority),
@@ -2831,6 +2901,8 @@ class PlannerTargetEntry extends DataClass
     String? id,
     String? accountId,
     String? name,
+    Value<String?> canonicalItemId = const Value.absent(),
+    Value<String?> bannerInstanceId = const Value.absent(),
     String? itemType,
     String? desiredState,
     String? priority,
@@ -2850,6 +2922,12 @@ class PlannerTargetEntry extends DataClass
     id: id ?? this.id,
     accountId: accountId ?? this.accountId,
     name: name ?? this.name,
+    canonicalItemId: canonicalItemId.present
+        ? canonicalItemId.value
+        : this.canonicalItemId,
+    bannerInstanceId: bannerInstanceId.present
+        ? bannerInstanceId.value
+        : this.bannerInstanceId,
     itemType: itemType ?? this.itemType,
     desiredState: desiredState ?? this.desiredState,
     priority: priority ?? this.priority,
@@ -2873,6 +2951,12 @@ class PlannerTargetEntry extends DataClass
       id: data.id.present ? data.id.value : this.id,
       accountId: data.accountId.present ? data.accountId.value : this.accountId,
       name: data.name.present ? data.name.value : this.name,
+      canonicalItemId: data.canonicalItemId.present
+          ? data.canonicalItemId.value
+          : this.canonicalItemId,
+      bannerInstanceId: data.bannerInstanceId.present
+          ? data.bannerInstanceId.value
+          : this.bannerInstanceId,
       itemType: data.itemType.present ? data.itemType.value : this.itemType,
       desiredState: data.desiredState.present
           ? data.desiredState.value
@@ -2913,6 +2997,8 @@ class PlannerTargetEntry extends DataClass
           ..write('id: $id, ')
           ..write('accountId: $accountId, ')
           ..write('name: $name, ')
+          ..write('canonicalItemId: $canonicalItemId, ')
+          ..write('bannerInstanceId: $bannerInstanceId, ')
           ..write('itemType: $itemType, ')
           ..write('desiredState: $desiredState, ')
           ..write('priority: $priority, ')
@@ -2937,6 +3023,8 @@ class PlannerTargetEntry extends DataClass
     id,
     accountId,
     name,
+    canonicalItemId,
+    bannerInstanceId,
     itemType,
     desiredState,
     priority,
@@ -2960,6 +3048,8 @@ class PlannerTargetEntry extends DataClass
           other.id == this.id &&
           other.accountId == this.accountId &&
           other.name == this.name &&
+          other.canonicalItemId == this.canonicalItemId &&
+          other.bannerInstanceId == this.bannerInstanceId &&
           other.itemType == this.itemType &&
           other.desiredState == this.desiredState &&
           other.priority == this.priority &&
@@ -2981,6 +3071,8 @@ class PlannerTargetsTableCompanion extends UpdateCompanion<PlannerTargetEntry> {
   final Value<String> id;
   final Value<String> accountId;
   final Value<String> name;
+  final Value<String?> canonicalItemId;
+  final Value<String?> bannerInstanceId;
   final Value<String> itemType;
   final Value<String> desiredState;
   final Value<String> priority;
@@ -3001,6 +3093,8 @@ class PlannerTargetsTableCompanion extends UpdateCompanion<PlannerTargetEntry> {
     this.id = const Value.absent(),
     this.accountId = const Value.absent(),
     this.name = const Value.absent(),
+    this.canonicalItemId = const Value.absent(),
+    this.bannerInstanceId = const Value.absent(),
     this.itemType = const Value.absent(),
     this.desiredState = const Value.absent(),
     this.priority = const Value.absent(),
@@ -3022,6 +3116,8 @@ class PlannerTargetsTableCompanion extends UpdateCompanion<PlannerTargetEntry> {
     required String id,
     required String accountId,
     required String name,
+    this.canonicalItemId = const Value.absent(),
+    this.bannerInstanceId = const Value.absent(),
     required String itemType,
     required String desiredState,
     required String priority,
@@ -3051,6 +3147,8 @@ class PlannerTargetsTableCompanion extends UpdateCompanion<PlannerTargetEntry> {
     Expression<String>? id,
     Expression<String>? accountId,
     Expression<String>? name,
+    Expression<String>? canonicalItemId,
+    Expression<String>? bannerInstanceId,
     Expression<String>? itemType,
     Expression<String>? desiredState,
     Expression<String>? priority,
@@ -3072,6 +3170,8 @@ class PlannerTargetsTableCompanion extends UpdateCompanion<PlannerTargetEntry> {
       if (id != null) 'id': id,
       if (accountId != null) 'account_id': accountId,
       if (name != null) 'name': name,
+      if (canonicalItemId != null) 'canonical_item_id': canonicalItemId,
+      if (bannerInstanceId != null) 'banner_instance_id': bannerInstanceId,
       if (itemType != null) 'item_type': itemType,
       if (desiredState != null) 'desired_state': desiredState,
       if (priority != null) 'priority': priority,
@@ -3095,6 +3195,8 @@ class PlannerTargetsTableCompanion extends UpdateCompanion<PlannerTargetEntry> {
     Value<String>? id,
     Value<String>? accountId,
     Value<String>? name,
+    Value<String?>? canonicalItemId,
+    Value<String?>? bannerInstanceId,
     Value<String>? itemType,
     Value<String>? desiredState,
     Value<String>? priority,
@@ -3116,6 +3218,8 @@ class PlannerTargetsTableCompanion extends UpdateCompanion<PlannerTargetEntry> {
       id: id ?? this.id,
       accountId: accountId ?? this.accountId,
       name: name ?? this.name,
+      canonicalItemId: canonicalItemId ?? this.canonicalItemId,
+      bannerInstanceId: bannerInstanceId ?? this.bannerInstanceId,
       itemType: itemType ?? this.itemType,
       desiredState: desiredState ?? this.desiredState,
       priority: priority ?? this.priority,
@@ -3146,6 +3250,12 @@ class PlannerTargetsTableCompanion extends UpdateCompanion<PlannerTargetEntry> {
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
+    }
+    if (canonicalItemId.present) {
+      map['canonical_item_id'] = Variable<String>(canonicalItemId.value);
+    }
+    if (bannerInstanceId.present) {
+      map['banner_instance_id'] = Variable<String>(bannerInstanceId.value);
     }
     if (itemType.present) {
       map['item_type'] = Variable<String>(itemType.value);
@@ -3204,6 +3314,8 @@ class PlannerTargetsTableCompanion extends UpdateCompanion<PlannerTargetEntry> {
           ..write('id: $id, ')
           ..write('accountId: $accountId, ')
           ..write('name: $name, ')
+          ..write('canonicalItemId: $canonicalItemId, ')
+          ..write('bannerInstanceId: $bannerInstanceId, ')
           ..write('itemType: $itemType, ')
           ..write('desiredState: $desiredState, ')
           ..write('priority: $priority, ')
@@ -10124,6 +10236,8 @@ typedef $$PlannerTargetsTableTableCreateCompanionBuilder =
       required String id,
       required String accountId,
       required String name,
+      Value<String?> canonicalItemId,
+      Value<String?> bannerInstanceId,
       required String itemType,
       required String desiredState,
       required String priority,
@@ -10146,6 +10260,8 @@ typedef $$PlannerTargetsTableTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> accountId,
       Value<String> name,
+      Value<String?> canonicalItemId,
+      Value<String?> bannerInstanceId,
       Value<String> itemType,
       Value<String> desiredState,
       Value<String> priority,
@@ -10185,6 +10301,16 @@ class $$PlannerTargetsTableTableFilterComposer
 
   ColumnFilters<String> get name => $composableBuilder(
     column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get canonicalItemId => $composableBuilder(
+    column: $table.canonicalItemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bannerInstanceId => $composableBuilder(
+    column: $table.bannerInstanceId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10288,6 +10414,16 @@ class $$PlannerTargetsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get canonicalItemId => $composableBuilder(
+    column: $table.canonicalItemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bannerInstanceId => $composableBuilder(
+    column: $table.bannerInstanceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get itemType => $composableBuilder(
     column: $table.itemType,
     builder: (column) => ColumnOrderings(column),
@@ -10381,6 +10517,16 @@ class $$PlannerTargetsTableTableAnnotationComposer
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get canonicalItemId => $composableBuilder(
+    column: $table.canonicalItemId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get bannerInstanceId => $composableBuilder(
+    column: $table.bannerInstanceId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get itemType =>
       $composableBuilder(column: $table.itemType, builder: (column) => column);
@@ -10490,6 +10636,8 @@ class $$PlannerTargetsTableTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> accountId = const Value.absent(),
                 Value<String> name = const Value.absent(),
+                Value<String?> canonicalItemId = const Value.absent(),
+                Value<String?> bannerInstanceId = const Value.absent(),
                 Value<String> itemType = const Value.absent(),
                 Value<String> desiredState = const Value.absent(),
                 Value<String> priority = const Value.absent(),
@@ -10510,6 +10658,8 @@ class $$PlannerTargetsTableTableTableManager
                 id: id,
                 accountId: accountId,
                 name: name,
+                canonicalItemId: canonicalItemId,
+                bannerInstanceId: bannerInstanceId,
                 itemType: itemType,
                 desiredState: desiredState,
                 priority: priority,
@@ -10532,6 +10682,8 @@ class $$PlannerTargetsTableTableTableManager
                 required String id,
                 required String accountId,
                 required String name,
+                Value<String?> canonicalItemId = const Value.absent(),
+                Value<String?> bannerInstanceId = const Value.absent(),
                 required String itemType,
                 required String desiredState,
                 required String priority,
@@ -10552,6 +10704,8 @@ class $$PlannerTargetsTableTableTableManager
                 id: id,
                 accountId: accountId,
                 name: name,
+                canonicalItemId: canonicalItemId,
+                bannerInstanceId: bannerInstanceId,
                 itemType: itemType,
                 desiredState: desiredState,
                 priority: priority,
@@ -13020,19 +13174,17 @@ class $$WishSyncCheckpointsTableTableTableManager
                     >
                   >(state) {
                     if (accountId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.accountId,
-                                referencedTable:
-                                    $$WishSyncCheckpointsTableTableReferences
-                                        ._accountIdTable(db),
-                                referencedColumn:
-                                    $$WishSyncCheckpointsTableTableReferences
-                                        ._accountIdTable(db)
-                                        .id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.accountId,
+                        referencedTable:
+                            $$WishSyncCheckpointsTableTableReferences
+                                ._accountIdTable(db),
+                        referencedColumn:
+                            $$WishSyncCheckpointsTableTableReferences
+                                ._accountIdTable(db)
+                                .id,
+                      ) as T;
                     }
 
                     return state;
@@ -13389,19 +13541,15 @@ class $$WishSyncManifestTableTableTableManager
                     >
                   >(state) {
                     if (accountId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.accountId,
-                                referencedTable:
-                                    $$WishSyncManifestTableTableReferences
-                                        ._accountIdTable(db),
-                                referencedColumn:
-                                    $$WishSyncManifestTableTableReferences
-                                        ._accountIdTable(db)
-                                        .id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.accountId,
+                        referencedTable: $$WishSyncManifestTableTableReferences
+                            ._accountIdTable(db),
+                        referencedColumn: $$WishSyncManifestTableTableReferences
+                            ._accountIdTable(db)
+                            .id,
+                      ) as T;
                     }
 
                     return state;

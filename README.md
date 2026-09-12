@@ -1,8 +1,6 @@
-# Wishi
+# Gachy
 
-[![Windows CI](https://github.com/DiegPS/wishi/actions/workflows/windows-ci.yml/badge.svg)](https://github.com/DiegPS/wishi/actions/workflows/windows-ci.yml)
-
-Wishi is an unofficial, local-first Genshin Impact companion for Windows. It preserves wish history in SQLite, calculates pity and guarantees, provides statistics, and plans future pulls without uploading the user's database or authentication material to a Wishi server.
+Gachy is an unofficial, local-first Genshin Impact companion for Windows. It preserves wish history in SQLite, calculates pity and guarantees, provides statistics, and plans future pulls without uploading the user's database or authentication material to a Gachy server.
 
 ## Privacy and data flow
 
@@ -10,7 +8,7 @@ Wishi is an unofficial, local-first Genshin Impact companion for Windows. It pre
 - Automatic import reads the URL previously cached by Genshin's Wish History WebView and sends its temporary `authkey` only to the matching HoYoverse endpoint.
 - Authentication material is held only for the duration of an import and is sanitized from errors and logs.
 - Reference metadata and artwork can be downloaded from the sources listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-- There is no analytics, advertising SDK, account registration, or Wishi cloud service.
+- There is no analytics, advertising SDK, account registration, or Gachy cloud service.
 
 See [PRIVACY.md](PRIVACY.md) for the complete policy.
 
@@ -37,7 +35,7 @@ separate entrypoint:
 flutter run -t lib/main_demo.dart
 ```
 
-The `msix_config` identity matches the Wishi product reserved in Partner Center.
+The `msix_config` identity matches the Gachy product reserved in Partner Center.
 Generate the submission package with `dart run msix:create --store`.
 Validate that package from an elevated PowerShell session with
 `powershell -ExecutionPolicy Bypass -File tool/run_wack.ps1`.

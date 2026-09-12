@@ -2,12 +2,12 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/ui/components/app_button.dart';
-import 'package:wish_tracker/ui/components/app_card.dart';
-import 'package:wish_tracker/ui/components/app_chip.dart';
-import 'package:wish_tracker/ui/components/app_icon_button.dart';
-import 'package:wish_tracker/ui/components/app_navigation_item.dart';
-import 'package:wish_tracker/ui/theme/app_theme.dart';
+import 'package:gachy/ui/components/app_button.dart';
+import 'package:gachy/ui/components/app_card.dart';
+import 'package:gachy/ui/components/app_chip.dart';
+import 'package:gachy/ui/components/app_icon_button.dart';
+import 'package:gachy/ui/components/app_navigation_item.dart';
+import 'package:gachy/ui/theme/app_theme.dart';
 
 void main() {
   testWidgets('shared interactive components do not stage hover animations', (

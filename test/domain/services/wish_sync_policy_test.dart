@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/domain/services/wish_sync_policy.dart';
+import 'package:gachy/domain/services/wish_sync_policy.dart';
 
 void main() {
   group('WishSyncPolicy', () {

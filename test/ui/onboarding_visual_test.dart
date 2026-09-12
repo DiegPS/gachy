@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/app/app.dart';
-import 'package:wish_tracker/data/database/database_provider.dart';
-import 'package:wish_tracker/domain/models/app_settings.dart';
-import 'package:wish_tracker/features/overview/presentation/widgets/first_run_onboarding.dart';
-import 'package:wish_tracker/l10n/generated/app_localizations.dart';
-import 'package:wish_tracker/ui/theme/app_theme.dart';
+import 'package:gachy/app/app.dart';
+import 'package:gachy/data/database/database_provider.dart';
+import 'package:gachy/domain/models/app_settings.dart';
+import 'package:gachy/features/overview/presentation/widgets/first_run_onboarding.dart';
+import 'package:gachy/l10n/generated/app_localizations.dart';
+import 'package:gachy/ui/theme/app_theme.dart';
 
 import '../support/fixture_repository_bundle.dart';
 
@@ -28,13 +28,13 @@ void main() {
         overrides: [
           repositoryOverridesProvider.overrideWithValue(repositories),
         ],
-        child: const WishTrackerApp(),
+        child: const GachyApp(),
       ),
     );
     await tester.pumpAndSettle();
     await tester.runAsync(() async {
       await precacheImage(
-        const AssetImage('assets/onboarding/wishi_data_flow.png'),
+        const AssetImage('assets/onboarding/gachy_data_flow.png'),
         tester.element(find.byKey(const Key('onboarding-data-flow-image'))),
       );
     });
@@ -42,7 +42,7 @@ void main() {
 
     await expectLater(
       find.byKey(const Key('overview-onboarding')),
-      matchesGoldenFile('goldens/wishi_onboarding_dark.png'),
+      matchesGoldenFile('goldens/gachy_onboarding_dark.png'),
     );
     expect(tester.takeException(), isNull);
   });

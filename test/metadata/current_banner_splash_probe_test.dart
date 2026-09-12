@@ -4,9 +4,9 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/data/metadata/cache/disk_visual_asset_cache.dart';
-import 'package:wish_tracker/data/metadata/visual_metadata_service.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
+import 'package:gachy/data/metadata/cache/disk_visual_asset_cache.dart';
+import 'package:gachy/data/metadata/visual_metadata_service.dart';
+import 'package:gachy/domain/models/wish.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -14,7 +14,7 @@ void main() {
 
   test('resolves current character and weapon artwork end to end', () async {
     final directory = Directory.systemTemp.createTempSync(
-      'wish_tracker_current_banner_splash_',
+      'gachy_current_banner_splash_',
     );
     try {
       final service = VisualMetadataService(

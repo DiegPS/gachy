@@ -44,7 +44,7 @@ class EnkaAssetIndexProvider implements GameAssetIndexProvider {
         Platform.environment['LOCALAPPDATA'] ??
         Platform.environment['APPDATA'] ??
         Directory.systemTemp.path;
-    return Directory(p.join(localAppData, 'Wishi', 'cache', 'metadata'));
+    return Directory(p.join(localAppData, 'Gachy', 'cache', 'metadata'));
   }
 
   File get _indexCacheFile =>

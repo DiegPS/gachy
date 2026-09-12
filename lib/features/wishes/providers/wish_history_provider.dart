@@ -150,6 +150,8 @@ class WishHistoryNotifier extends Notifier<WishHistoryState> {
 
   Future<void> loadWishes() async {
     final generation = ++_loadGeneration;
+    final filters = state.filters;
+    final accountId = _accountId;
     _nextCursor = null;
     if (_accountId.isEmpty) {
       state = state.copyWith(
@@ -164,30 +166,38 @@ class WishHistoryNotifier extends Notifier<WishHistoryState> {
     }
     state = state.copyWith(isLoading: true, clearError: true);
     try {
-      final page = await _repository.getWishPage(
-        accountId: _accountId,
-        bannerType: state.filters.selectedBanner,
-        rarityFilter: state.filters.selectedRarity,
-        searchQuery: state.filters.searchQuery,
-        pageSize: _pageSize,
-      );
-      if (!ref.mounted || generation != _loadGeneration) return;
-      _nextCursor = page.nextCursor;
-
-      final sorted = List<Wish>.from(page.items);
-      _sortList(
-        sorted,
-        state.filters.sortColumnIndex,
-        state.filters.isSortAscending,
-      );
+      // One query pipeline for initial loads, filter changes, mutations and
+      // sorting. Chronological descending queries use the repository cursor;
+      // other orderings materialize the matching set before publishing it.
+      final sorted = <Wish>[];
+      WishCursor? cursor;
+      var totalCount = 0;
+      final requiresFullSet =
+          filters.sortColumnIndex != 0 || filters.isSortAscending;
+      do {
+        final page = await _repository.getWishPage(
+          accountId: accountId,
+          bannerType: filters.selectedBanner,
+          rarityFilter: filters.selectedRarity,
+          searchQuery: filters.searchQuery,
+          cursor: cursor,
+          pageSize: _pageSize,
+        );
+        if (!ref.mounted || generation != _loadGeneration) return;
+        sorted.addAll(page.items);
+        totalCount = page.totalCount;
+        cursor = page.nextCursor;
+      } while (requiresFullSet && cursor != null);
+      _nextCursor = cursor;
+      _sortList(sorted, filters.sortColumnIndex, filters.isSortAscending);
 
       state = state.copyWith(
         wishes: sorted,
         selectedIndices: {},
         isLoading: false,
         isLoadingMore: false,
-        hasMore: page.nextCursor != null,
-        totalCount: page.totalCount,
+        hasMore: cursor != null,
+        totalCount: totalCount,
         clearError: true,
       );
     } catch (error) {
@@ -237,29 +247,29 @@ class WishHistoryNotifier extends Notifier<WishHistoryState> {
     }
   }
 
-  void setBannerFilter(BannerType? banner) {
+  Future<void> setBannerFilter(BannerType? banner) {
     state = state.copyWith(
       filters: state.filters.copyWith(
         selectedBanner: banner,
         clearBanner: banner == null,
       ),
     );
-    loadWishes();
+    return loadWishes();
   }
 
-  void setRarityFilter(int? rarity) {
+  Future<void> setRarityFilter(int? rarity) {
     state = state.copyWith(
       filters: state.filters.copyWith(
         selectedRarity: rarity,
         clearRarity: rarity == null,
       ),
     );
-    loadWishes();
+    return loadWishes();
   }
 
-  void setSearchQuery(String query) {
+  Future<void> setSearchQuery(String query) {
     state = state.copyWith(filters: state.filters.copyWith(searchQuery: query));
-    loadWishes();
+    return loadWishes();
   }
 
   Future<void> setSorting(int columnIndex) async {
@@ -275,58 +285,7 @@ class WishHistoryNotifier extends Notifier<WishHistoryState> {
       selectedIndices: {},
     );
 
-    // The cursor is chronological. Any user-selected ordering is only truthful
-    // when every matching row is present, so materialize the remaining local
-    // pages on demand instead of pretending that one 200-row page is global.
-    if (state.hasMore) {
-      await _loadAllRemainingForSorting();
-      return;
-    }
-
-    final sorted = List<Wish>.from(state.wishes);
-    _sortList(sorted, columnIndex, ascending);
-    state = state.copyWith(wishes: sorted);
-  }
-
-  Future<void> _loadAllRemainingForSorting() async {
-    if (state.isLoading || state.isLoadingMore) return;
-    final generation = _loadGeneration;
-    var cursor = _nextCursor;
-    final combined = List<Wish>.from(state.wishes);
-    state = state.copyWith(isLoadingMore: true, clearError: true);
-
-    try {
-      while (cursor != null) {
-        final page = await _repository.getWishPage(
-          accountId: _accountId,
-          bannerType: state.filters.selectedBanner,
-          rarityFilter: state.filters.selectedRarity,
-          searchQuery: state.filters.searchQuery,
-          cursor: cursor,
-          pageSize: _pageSize,
-        );
-        if (!ref.mounted || generation != _loadGeneration) return;
-        combined.addAll(page.items);
-        cursor = page.nextCursor;
-      }
-
-      _nextCursor = null;
-      _sortList(
-        combined,
-        state.filters.sortColumnIndex,
-        state.filters.isSortAscending,
-      );
-      state = state.copyWith(
-        wishes: combined,
-        selectedIndices: {},
-        isLoadingMore: false,
-        hasMore: false,
-        clearError: true,
-      );
-    } catch (error) {
-      if (!ref.mounted || generation != _loadGeneration) return;
-      state = state.copyWith(isLoadingMore: false, errorMessage: '$error');
-    }
+    await loadWishes();
   }
 
   void _sortList(List<Wish> list, int columnIndex, bool ascending) {
@@ -357,6 +316,7 @@ class WishHistoryNotifier extends Notifier<WishHistoryState> {
         default:
           cmp = a.time.compareTo(b.time);
       }
+      if (cmp == 0) cmp = a.id.compareTo(b.id);
       return ascending ? cmp : -cmp;
     });
   }

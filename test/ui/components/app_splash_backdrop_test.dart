@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/data/metadata/visual_metadata_service.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/ui/components/app_splash_backdrop.dart';
+import 'package:gachy/data/metadata/visual_metadata_service.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/ui/components/app_splash_backdrop.dart';
 
 class _FakeVisualMetadataService extends VisualMetadataService {
   final File imageFile;
@@ -27,7 +27,7 @@ void main() {
     tester,
   ) async {
     final directory = Directory.systemTemp.createTempSync(
-      'wish_tracker_dual_splash_test_',
+      'gachy_dual_splash_test_',
     );
     final imageFile =
         File('${directory.path}${Platform.pathSeparator}image.png')
@@ -80,7 +80,7 @@ void main() {
     tester,
   ) async {
     final directory = Directory.systemTemp.createTempSync(
-      'wish_tracker_weapon_splash_test_',
+      'gachy_weapon_splash_test_',
     );
     final imageFile =
         File('${directory.path}${Platform.pathSeparator}weapon.png')

@@ -2,19 +2,19 @@
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/core/paths/app_paths.dart';
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/importers/genshin/gacha_response_mapper.dart';
-import 'package:wish_tracker/data/importers/genshin/log_sanitizer.dart';
-import 'package:wish_tracker/data/reference/banner_catalog.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_wish_repository.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/pity_status.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
-import 'package:wish_tracker/domain/services/guarantee_calculator.dart';
-import 'package:wish_tracker/domain/services/pity_calculator.dart';
-import 'package:wish_tracker/domain/services/radiance_calculator.dart';
-import 'package:wish_tracker/domain/services/statistics_calculator.dart';
+import 'package:gachy/core/paths/app_paths.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/importers/genshin/gacha_response_mapper.dart';
+import 'package:gachy/data/importers/genshin/log_sanitizer.dart';
+import 'package:gachy/data/reference/banner_catalog.dart';
+import 'package:gachy/data/repositories/drift/drift_wish_repository.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/pity_status.dart';
+import 'package:gachy/domain/models/wish.dart';
+import 'package:gachy/domain/services/guarantee_calculator.dart';
+import 'package:gachy/domain/services/pity_calculator.dart';
+import 'package:gachy/domain/services/radiance_calculator.dart';
+import 'package:gachy/domain/services/statistics_calculator.dart';
 
 void main() {
   group('Phase 3.2.3 - 1. Mathematical Proof for Example 1767936402 & 4 Server Regions', () {

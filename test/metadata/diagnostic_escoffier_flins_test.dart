@@ -9,21 +9,21 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:drift/native.dart';
 
-import 'package:wish_tracker/core/paths/app_paths.dart';
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/database/mappers/database_mappers.dart';
-import 'package:wish_tracker/data/metadata/cache/disk_visual_asset_cache.dart';
-import 'package:wish_tracker/data/metadata/index/default_asset_index.g.dart';
-import 'package:wish_tracker/data/metadata/index/enka_asset_index_provider.dart';
-import 'package:wish_tracker/data/metadata/models/visual_asset_type.dart';
-import 'package:wish_tracker/data/metadata/origins/enka_visual_asset_origin.dart';
-import 'package:wish_tracker/data/metadata/origins/nanoka_visual_asset_origin.dart';
-import 'package:wish_tracker/data/metadata/origins/project_amber_visual_asset_origin.dart';
-import 'package:wish_tracker/data/metadata/resolver/visual_asset_resolver.dart';
-import 'package:wish_tracker/data/metadata/visual_metadata_service.dart';
-import 'package:wish_tracker/data/reference/reference_data_service.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
+import 'package:gachy/core/paths/app_paths.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/database/mappers/database_mappers.dart';
+import 'package:gachy/data/metadata/cache/disk_visual_asset_cache.dart';
+import 'package:gachy/data/metadata/index/default_asset_index.g.dart';
+import 'package:gachy/data/metadata/index/enka_asset_index_provider.dart';
+import 'package:gachy/data/metadata/models/visual_asset_type.dart';
+import 'package:gachy/data/metadata/origins/enka_visual_asset_origin.dart';
+import 'package:gachy/data/metadata/origins/nanoka_visual_asset_origin.dart';
+import 'package:gachy/data/metadata/origins/project_amber_visual_asset_origin.dart';
+import 'package:gachy/data/metadata/resolver/visual_asset_resolver.dart';
+import 'package:gachy/data/metadata/visual_metadata_service.dart';
+import 'package:gachy/data/reference/reference_data_service.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/models/wish.dart';
 
 void main() {
   group('PHASE 5.6.1 — Visual Coverage Diagnostic: Escoffier, Flins & DB Characters', () {

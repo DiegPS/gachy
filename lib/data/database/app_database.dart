@@ -76,9 +76,8 @@ class DatabaseHealthInfo {
     WishAuthBindingDao,
   ],
 )
-// Wishi 1.0 starts from one canonical schema. No pre-release database format is
-// supported: the first public installation creates these table definitions
-// directly as schema 1.
+// Gachy 1.0 starts from one canonical schema. Previous product databases and
+// pre-release database formats are intentionally not discovered or migrated.
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 

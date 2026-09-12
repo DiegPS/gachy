@@ -7,18 +7,18 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
-import 'package:wish_tracker/core/paths/app_paths.dart';
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/importers/uigf/service/uigf_transfer_service.dart';
-import 'package:wish_tracker/data/reference/banner_catalog.dart';
-import 'package:wish_tracker/data/reference/dictionary/canonical_identity_resolver.dart';
-import 'package:wish_tracker/data/reference/dictionary/reference_cache.dart';
-import 'package:wish_tracker/data/reference/dictionary/uigf_dictionary_provider.dart';
-import 'package:wish_tracker/data/reference/reference_data_service.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_account_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_wish_repository.dart';
-import 'package:wish_tracker/domain/models/resolved_wish_identity.dart';
-import 'package:wish_tracker/domain/models/wish.dart';
+import 'package:gachy/core/paths/app_paths.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/importers/uigf/service/uigf_transfer_service.dart';
+import 'package:gachy/data/reference/banner_catalog.dart';
+import 'package:gachy/data/reference/dictionary/canonical_identity_resolver.dart';
+import 'package:gachy/data/reference/dictionary/reference_cache.dart';
+import 'package:gachy/data/reference/dictionary/uigf_dictionary_provider.dart';
+import 'package:gachy/data/reference/reference_data_service.dart';
+import 'package:gachy/data/repositories/drift/drift_account_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_wish_repository.dart';
+import 'package:gachy/domain/models/resolved_wish_identity.dart';
+import 'package:gachy/domain/models/wish.dart';
 
 void main() {
   group('Phase 5.5 Real Production Database Reconciliation Audit', () {
@@ -37,10 +37,8 @@ void main() {
       }
 
       // 100% ISOLATED TEMP CLONE: Production database is never touched or locked directly
-      tempDir = await Directory.systemTemp.createTemp(
-        'wish_tracker_phase_5_5_audit_',
-      );
-      tempDbFile = File('${tempDir.path}\\cloned_audit_wishi.db');
+      tempDir = await Directory.systemTemp.createTemp('gachy_phase_5_5_audit_');
+      tempDbFile = File('${tempDir.path}\\cloned_audit_gachy.db');
       await realDbFile.copy(tempDbFile.path);
 
       db = AppDatabase(NativeDatabase(tempDbFile));

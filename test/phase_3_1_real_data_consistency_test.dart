@@ -4,16 +4,16 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:wish_tracker/data/database/app_database.dart';
-import 'package:wish_tracker/data/database/database_provider.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_account_repository.dart';
-import 'package:wish_tracker/data/repositories/drift/drift_wish_repository.dart';
-import 'package:wish_tracker/domain/models/banner_type.dart';
-import 'package:wish_tracker/domain/services/pity_calculator.dart';
-import 'package:wish_tracker/features/accounts/providers/account_provider.dart';
-import 'package:wish_tracker/features/overview/providers/overview_provider.dart';
-import 'package:wish_tracker/features/statistics/providers/statistics_provider.dart';
-import 'package:wish_tracker/features/wishes/providers/wish_history_provider.dart';
+import 'package:gachy/data/database/app_database.dart';
+import 'package:gachy/data/database/database_provider.dart';
+import 'package:gachy/data/repositories/drift/drift_account_repository.dart';
+import 'package:gachy/data/repositories/drift/drift_wish_repository.dart';
+import 'package:gachy/domain/models/banner_type.dart';
+import 'package:gachy/domain/services/pity_calculator.dart';
+import 'package:gachy/features/accounts/providers/account_provider.dart';
+import 'package:gachy/features/overview/providers/overview_provider.dart';
+import 'package:gachy/features/statistics/providers/statistics_provider.dart';
+import 'package:gachy/features/wishes/providers/wish_history_provider.dart';
 
 void main() {
   group('Phase 3.1 - Real Production DB Consistency & Zero Mock Injection', () {

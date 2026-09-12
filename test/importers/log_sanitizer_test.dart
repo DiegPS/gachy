@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wish_tracker/data/importers/genshin/log_sanitizer.dart';
+import 'package:gachy/data/importers/genshin/log_sanitizer.dart';
 
 void main() {
   group('LogSanitizer Unit Tests', () {

@@ -72,13 +72,13 @@ class ReferenceCache {
     final localAppData = Platform.environment['LOCALAPPDATA'];
     if (localAppData != null && localAppData.isNotEmpty) {
       return Directory(
-        p.join(localAppData, 'Wishi', 'reference', 'uigf', 'genshin'),
+        p.join(localAppData, 'Gachy', 'reference', 'uigf', 'genshin'),
       );
     }
     return Directory(
       p.join(
         Directory.systemTemp.path,
-        'Wishi',
+        'Gachy',
         'reference',
         'uigf',
         'genshin',
