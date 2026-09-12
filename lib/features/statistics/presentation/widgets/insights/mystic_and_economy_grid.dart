@@ -8,11 +8,18 @@ import '../../../../../ui/components/app_card.dart';
 import '../../../../../ui/components/app_badge.dart';
 import '../../../providers/curious_insights_provider.dart';
 import '../../../../../core/formatting/app_date_time_formatter.dart';
+import '../../../../../domain/games/game_id.dart';
+import '../../../../../l10n/game_localizations.dart';
 
 class MysticAndEconomyGrid extends StatelessWidget {
   final CuriousInsightsData data;
+  final GameId gameId;
 
-  const MysticAndEconomyGrid({super.key, required this.data});
+  const MysticAndEconomyGrid({
+    super.key,
+    required this.data,
+    required this.gameId,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +29,7 @@ class MysticAndEconomyGrid extends StatelessWidget {
 
         final habitsCard = _MysticHabitsCard(habits: data.mysticHabits);
         final floodCard = _FloodDayCard(habits: data.mysticHabits);
-        final economyCard = _EconomyCard(economy: data.economy);
+        final economyCard = _EconomyCard(economy: data.economy, gameId: gameId);
 
         if (isWide) {
           return AppBentoRow(
@@ -177,13 +184,42 @@ class _FloodDayCard extends StatelessWidget {
 
 class _EconomyCard extends StatelessWidget {
   final PrimogemEconomyInfo economy;
+  final GameId gameId;
 
-  const _EconomyCard({required this.economy});
+  const _EconomyCard({required this.economy, required this.gameId});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final numberFormat = NumberFormat('#,###');
+    final currency = localizedCurrencyName(l10n, gameId);
+    final monthlyPass = localizedMonthlyPassName(l10n, gameId);
+    final totalLabel = gameId == GameId.genshinImpact
+        ? l10n.primogemsTotal(numberFormat.format(economy.totalPrimogems))
+        : l10n.gameCurrencyTotal(
+            numberFormat.format(economy.totalPrimogems),
+            currency,
+          );
+    final economySummary = gameId == GameId.genshinImpact
+        ? (economy.totalPromotionalFiveStars > 0
+              ? l10n.economyWithPromotional(
+                  economy.welkinMoonEquivalent,
+                  numberFormat.format(economy.avgPromotionalCostPrimogems),
+                  economy.avgPromotionalPulls,
+                )
+              : l10n.economyWithoutPromotional(economy.welkinMoonEquivalent))
+        : (economy.totalPromotionalFiveStars > 0
+              ? l10n.economyWithMonthlyPass(
+                  economy.welkinMoonEquivalent,
+                  monthlyPass,
+                  numberFormat.format(economy.avgPromotionalCostPrimogems),
+                  currency,
+                  economy.avgPromotionalPulls,
+                )
+              : l10n.economyWithoutMonthlyPass(
+                  economy.welkinMoonEquivalent,
+                  monthlyPass,
+                ));
 
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.spacing16),
@@ -194,13 +230,13 @@ class _EconomyCard extends StatelessWidget {
             icon: Icons.account_balance_wallet_outlined,
             color: context.appColors.goldAccent,
             background: context.appColors.goldAccentGlow,
-            title: l10n.teyvatWallet,
+            title: localizedWalletTitle(l10n, gameId),
             badge: l10n.realEconomy,
             badgeVariant: AppBadgeVariant.gold,
           ),
           const SizedBox(height: AppSpacing.spacing16),
           Text(
-            l10n.primogemsTotal(numberFormat.format(economy.totalPrimogems)),
+            totalLabel,
             style: AppTypography.titleMedium.copyWith(
               color: context.appColors.goldAccentLight,
               fontWeight: FontWeight.w700,
@@ -208,13 +244,7 @@ class _EconomyCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.spacing4),
           Text(
-            economy.totalPromotionalFiveStars > 0
-                ? l10n.economyWithPromotional(
-                    economy.welkinMoonEquivalent,
-                    numberFormat.format(economy.avgPromotionalCostPrimogems),
-                    economy.avgPromotionalPulls,
-                  )
-                : l10n.economyWithoutPromotional(economy.welkinMoonEquivalent),
+            economySummary,
             style: AppTypography.bodySmall.copyWith(
               color: context.appColors.textSecondary,
               height: 1.35,

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../../../domain/games/hoyo_game_profile.dart';
+import '../../../platform/windows/filesystem/shared_file_reader.dart';
 import '../genshin/genshin_log_parser.dart';
 
 class HoyoInstallInfo {
@@ -65,7 +66,7 @@ class HoyoLogParser {
       if (!await file.exists()) continue;
       try {
         final content = utf8.decode(
-          await file.readAsBytes(),
+          await SharedFileReader.readFile(candidate),
           allowMalformed: true,
         );
         final result = parseLogContent(

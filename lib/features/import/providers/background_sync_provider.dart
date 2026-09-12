@@ -129,11 +129,15 @@ class BackgroundSyncNotifier extends Notifier<BackgroundSyncState> {
           );
 
       if (!ref.mounted) return;
-      ref.invalidate(accountListProvider);
-      ref.invalidate(activeAccountProvider);
-      ref.invalidate(activeAccountBootstrapProvider);
-      ref.invalidate(allWishesForAccountProvider);
-      ref.invalidate(wishHistoryProvider);
+      // Account and wish providers already watch Drift streams, so invalidating
+      // them here briefly replaced live data with loading/empty states and made
+      // the entire UI flash even when the import inserted nothing.
+      if (result.inserted > 0 &&
+          !result.synchronizedDifferentAccount &&
+          ref.exists(wishHistoryProvider)) {
+        await ref.read(wishHistoryProvider.notifier).refreshAfterSync();
+        if (!ref.mounted) return;
+      }
 
       final account = result.account?.maskedUid ?? 'unknown UID';
       final pageSummary = result.pagesFetched == 1

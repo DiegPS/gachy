@@ -8,6 +8,7 @@ import 'package:gachy/domain/models/import_result.dart';
 import 'package:gachy/domain/services/local_game_bridge.dart';
 import 'package:gachy/features/import/providers/background_sync_provider.dart';
 import 'package:gachy/features/import/providers/import_state_provider.dart';
+import 'package:gachy/features/wishes/providers/wish_history_provider.dart';
 import 'package:gachy/l10n/generated/app_localizations.dart';
 import 'package:gachy/ui/layout/title_bar.dart';
 import 'package:gachy/ui/theme/app_theme.dart';
@@ -172,6 +173,78 @@ void main() {
     );
     expect(bridge.importCalls, 1);
   });
+
+  test('an up-to-date sync keeps existing wish UI data visible', () async {
+    final bridge = _BackgroundBridge(ready: true);
+    final container = ProviderContainer(
+      overrides: [
+        repositoryOverridesProvider.overrideWithValue(
+          createFixtureRepositoryBundle(),
+        ),
+        localGameBridgeProvider.overrideWithValue(bridge),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    var allWishesEnteredLoading = false;
+    var historyEnteredLoading = false;
+    final allWishesSubscription = container.listen(
+      allWishesForAccountProvider,
+      (_, next) => allWishesEnteredLoading |= next.isLoading,
+      fireImmediately: true,
+    );
+    final historySubscription = container.listen(
+      wishHistoryProvider,
+      (_, next) => historyEnteredLoading |= next.isLoading,
+      fireImmediately: true,
+    );
+    addTearDown(allWishesSubscription.close);
+    addTearDown(historySubscription.close);
+
+    await container.read(allWishesForAccountProvider.future);
+    await container.read(wishHistoryProvider.notifier).loadWishes();
+    expect(container.read(wishHistoryProvider).wishes, isNotEmpty);
+    allWishesEnteredLoading = false;
+    historyEnteredLoading = false;
+
+    await container.read(backgroundSyncProvider.notifier).syncNow();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(allWishesEnteredLoading, isFalse);
+    expect(historyEnteredLoading, isFalse);
+    expect(container.read(wishHistoryProvider).wishes, isNotEmpty);
+  });
+
+  test(
+    'a sync with new wishes refreshes history without a loading flash',
+    () async {
+      final bridge = _BackgroundBridge(ready: true, inserted: 1);
+      final container = ProviderContainer(
+        overrides: [
+          repositoryOverridesProvider.overrideWithValue(
+            createFixtureRepositoryBundle(),
+          ),
+          localGameBridgeProvider.overrideWithValue(bridge),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      var historyEnteredLoading = false;
+      final subscription = container.listen(
+        wishHistoryProvider,
+        (_, next) => historyEnteredLoading |= next.isLoading,
+        fireImmediately: true,
+      );
+      addTearDown(subscription.close);
+      await container.read(wishHistoryProvider.notifier).loadWishes();
+      historyEnteredLoading = false;
+
+      await container.read(backgroundSyncProvider.notifier).syncNow();
+
+      expect(historyEnteredLoading, isFalse);
+      expect(container.read(wishHistoryProvider).wishes, isNotEmpty);
+    },
+  );
 
   test('missing cache stays silent and explains how to enable sync', () async {
     final bridge = _BackgroundBridge(ready: false);

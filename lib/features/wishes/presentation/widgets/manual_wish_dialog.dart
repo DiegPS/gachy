@@ -13,6 +13,7 @@ import '../../../../ui/components/app_text_field.dart';
 import '../../providers/wish_history_provider.dart';
 import '../../../accounts/providers/account_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../l10n/game_localizations.dart';
 
 class ManualWishDialog extends ConsumerStatefulWidget {
   const ManualWishDialog({super.key});
@@ -250,7 +251,7 @@ class _ManualWishDialogState extends ConsumerState<ManualWishDialog> {
               items: profile.visibleBannerTypes.map((b) {
                 return DropdownMenuItem(
                   value: b,
-                  child: Text(_localizedBannerName(l10n, b)),
+                  child: Text(localizedBannerType(l10n, b)),
                 );
               }).toList(),
               onChanged: (val) {
@@ -445,14 +446,4 @@ class _ManualWishDialogState extends ConsumerState<ManualWishDialog> {
       ],
     );
   }
-
-  String _localizedBannerName(AppLocalizations l10n, BannerType type) =>
-      switch (type) {
-        BannerType.characterEvent => l10n.characterEvent,
-        BannerType.weaponEvent => l10n.weaponEvent,
-        BannerType.standard => l10n.standardWish,
-        BannerType.chronicled => l10n.chronicledBannerShort,
-        BannerType.beginner => l10n.beginnerWish,
-        _ => type.displayName,
-      };
 }

@@ -11,6 +11,7 @@ import '../../../../ui/components/app_item_avatar.dart';
 
 import '../../../../ui/components/app_splash_backdrop.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../l10n/game_localizations.dart';
 
 typedef RadianceResolutionChanged = Future<void> Function(
   RadianceResolution resolution,
@@ -177,8 +178,11 @@ class _FiveStarDetailDialogState extends State<FiveStarDetailDialog> {
                       ),
                       const SizedBox(height: AppSpacing.spacing4),
                       Text(
-                        wish.bannerName ??
-                            _localizedBannerName(l10n, wish.bannerType),
+                        localizedWishBannerName(
+                          l10n,
+                          wish.bannerType,
+                          wish.bannerName,
+                        ),
                         style: AppTypography.bodySmall.copyWith(
                           color: context.appColors.textSecondary,
                         ),
@@ -294,16 +298,6 @@ class _FiveStarDetailDialogState extends State<FiveStarDetailDialog> {
               wish.radianceReviewSuggested) ||
           _radianceResolution == RadianceResolution.confirmed ||
           _radianceResolution == RadianceResolution.notTriggered);
-
-  String _localizedBannerName(AppLocalizations l10n, BannerType type) =>
-      switch (type) {
-        BannerType.characterEvent => l10n.characterEvent,
-        BannerType.weaponEvent => l10n.weaponEvent,
-        BannerType.standard => l10n.standardWish,
-        BannerType.chronicled => l10n.chronicledBannerShort,
-        BannerType.beginner => l10n.beginnerWish,
-        _ => type.displayName,
-      };
 
   String _localizedSource(AppLocalizations l10n, WishSource source) =>
       switch (source) {

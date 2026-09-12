@@ -286,7 +286,6 @@ class _AppShellState extends ConsumerState<AppShell> {
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
     final settingsNotifier = ref.read(settingsProvider.notifier);
-    final importExecution = ref.watch(importExecutionGateProvider);
     final activeAccount = ref.watch(activeAccountProvider);
     final isGenshin = activeAccount?.gameId == GameId.genshinImpact;
     ref.listen(activeAccountProvider, (_, next) {
@@ -318,12 +317,8 @@ class _AppShellState extends ConsumerState<AppShell> {
               // Top Window Title Bar
               DesktopTitleBar(
                 onOpenCommandPalette: _openCommandPalette,
-                onOpenImport: importExecution.isRunning
-                    ? null
-                    : _openImportMenu,
-                onAddAccount: importExecution.isRunning
-                    ? null
-                    : _openAddAccountDialog,
+                onOpenImport: _openImportMenu,
+                onAddAccount: _openAddAccountDialog,
               ),
 
               // Shell Body (Sidebar + Content Area)

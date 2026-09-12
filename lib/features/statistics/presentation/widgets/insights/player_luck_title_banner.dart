@@ -5,42 +5,26 @@ import '../../../../../ui/components/app_badge.dart';
 import '../../../../../domain/models/curious_insights.dart';
 import '../../../providers/curious_insights_provider.dart';
 import '../../../../../l10n/generated/app_localizations.dart';
+import '../../../../../l10n/game_localizations.dart';
+import '../../../../../domain/games/game_id.dart';
 
 class PlayerLuckTitleBanner extends StatelessWidget {
   final CuriousInsightsData data;
+  final GameId gameId;
 
-  const PlayerLuckTitleBanner({super.key, required this.data});
+  const PlayerLuckTitleBanner({
+    super.key,
+    required this.data,
+    required this.gameId,
+  });
 
   @override
   Widget build(BuildContext context) {
     final titleInfo = data.playerTitle;
     final l10n = AppLocalizations.of(context);
-    final (title, subtitle) = switch (titleInfo.kind) {
-      PlayerTitleKind.noviceExplorer => (
-        l10n.noviceExplorerTitle,
-        l10n.noviceExplorerSubtitle,
-      ),
-      PlayerTitleKind.celestiaChosen => (
-        l10n.celestiaChosenTitle,
-        l10n.celestiaChosenSubtitle,
-      ),
-      PlayerTitleKind.honoraryBennett => (
-        l10n.honoraryBennettTitle,
-        l10n.honoraryBennettSubtitle,
-      ),
-      PlayerTitleKind.earlyPityMaster => (
-        l10n.earlyPityMasterTitle,
-        l10n.earlyPityMasterSubtitle,
-      ),
-      PlayerTitleKind.hardPityVip => (
-        l10n.hardPityVipTitle,
-        l10n.hardPityVipSubtitle,
-      ),
-      PlayerTitleKind.destinyTraveler => (
-        l10n.destinyTravelerTitle,
-        l10n.destinyTravelerSubtitle,
-      ),
-    };
+    final copy = localizedPlayerTitle(l10n, titleInfo.kind, gameId);
+    final title = copy.title;
+    final subtitle = copy.subtitle;
     final streaks = data.streaks;
     final titleColor = switch (titleInfo.tone) {
       PlayerTitleTone.neutral => context.appColors.textSecondary,

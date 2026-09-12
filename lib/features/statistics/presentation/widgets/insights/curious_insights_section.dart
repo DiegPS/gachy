@@ -9,6 +9,9 @@ import 'nemesis_and_favorites_row.dart';
 import 'extremes_of_fate_card.dart';
 import 'mystic_and_economy_grid.dart';
 import '../../../../../l10n/generated/app_localizations.dart';
+import '../../../../../l10n/game_localizations.dart';
+import '../../../../accounts/providers/account_provider.dart';
+import '../../../../../domain/games/game_id.dart';
 
 class CuriousInsightsSection extends ConsumerWidget {
   const CuriousInsightsSection({super.key});
@@ -17,6 +20,8 @@ class CuriousInsightsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final insights = ref.watch(curiousInsightsProvider);
     final l10n = AppLocalizations.of(context);
+    final gameId =
+        ref.watch(activeAccountProvider)?.gameId ?? GameId.genshinImpact;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -31,7 +36,7 @@ class CuriousInsightsSection extends ConsumerWidget {
             ),
             const SizedBox(width: AppSpacing.spacing8),
             Text(
-              l10n.teyvatChronicles,
+              localizedChroniclesTitle(l10n, gameId),
               style: AppTypography.titleMedium.copyWith(
                 color: context.appColors.textPrimary,
                 fontWeight: FontWeight.w700,
@@ -41,7 +46,7 @@ class CuriousInsightsSection extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.spacing4),
         Text(
-          l10n.teyvatChroniclesSubtitle,
+          localizedChroniclesSubtitle(l10n, gameId),
           style: AppTypography.bodySmall.copyWith(
             color: context.appColors.textSecondary,
           ),
@@ -84,7 +89,7 @@ class CuriousInsightsSection extends ConsumerWidget {
           )
         else ...[
           // 1. Hero Player Luck Title & Badges
-          PlayerLuckTitleBanner(data: insights),
+          PlayerLuckTitleBanner(data: insights, gameId: gameId),
 
           const SizedBox(height: AppSpacing.spacing16),
 
@@ -99,7 +104,7 @@ class CuriousInsightsSection extends ConsumerWidget {
           const SizedBox(height: AppSpacing.spacing16),
 
           // 4. Mystic Habits & Economy
-          MysticAndEconomyGrid(data: insights),
+          MysticAndEconomyGrid(data: insights, gameId: gameId),
         ],
       ],
     );

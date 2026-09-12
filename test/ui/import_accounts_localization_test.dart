@@ -65,7 +65,7 @@ void main() {
       await tester.tap(find.text('Abrir'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Cambiar cuenta de Genshin'), findsOneWidget);
+      expect(find.text('Cambiar cuenta'), findsOneWidget);
       expect(find.text('Añadir perfil de cuenta'), findsOneWidget);
 
       await tester.tap(find.text('Añadir perfil de cuenta'));

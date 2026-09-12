@@ -89,11 +89,11 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "Gachy Contributors" "\0"
-            VALUE "FileDescription", "Gachy for Genshin Impact" "\0"
+            VALUE "CompanyName", "DiegPS" "\0"
+            VALUE "FileDescription", "Gachy - Multi-Game Wish & Warp Tracker" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "gachy" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 Gachy Contributors. MIT License." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 DiegPS. MIT License." "\0"
             VALUE "OriginalFilename", "gachy.exe" "\0"
             VALUE "ProductName", "Gachy" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

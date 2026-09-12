@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../ui/tokens/app_tokens.dart';
 import '../../../../ui/components/app_card.dart';
 import '../../providers/statistics_provider.dart';
-import '../../../../domain/models/banner_type.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../l10n/game_localizations.dart';
 
 class BannerBreakdownCard extends StatelessWidget {
   final List<BannerStatistic> bannerStats;
@@ -44,7 +44,7 @@ class BannerBreakdownCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          _localizedBannerName(l10n, stat.bannerType),
+                          localizedBannerType(l10n, stat.bannerType),
                           style: AppTypography.labelLarge.copyWith(
                             color: context.appColors.textPrimary,
                             fontWeight: FontWeight.w700,
@@ -112,14 +112,4 @@ class BannerBreakdownCard extends StatelessWidget {
       ),
     );
   }
-
-  String _localizedBannerName(AppLocalizations l10n, BannerType type) =>
-      switch (type) {
-        BannerType.characterEvent => l10n.characterEvent,
-        BannerType.weaponEvent => l10n.weaponEvent,
-        BannerType.standard => l10n.standardWish,
-        BannerType.chronicled => l10n.chronicledBannerShort,
-        BannerType.beginner => l10n.beginnerWish,
-        _ => type.displayName,
-      };
 }

@@ -17,7 +17,7 @@ class AccountSwitcherDialog extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return AppDialog.show(
       context: context,
-      title: l10n.switchGenshinAccount,
+      title: l10n.switchAccount,
       subtitle: l10n.manageLocalProfiles,
       content: AccountSwitcherDialog(onAddAccount: onAddAccount),
     );

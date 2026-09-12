@@ -1682,6 +1682,72 @@ abstract class AppLocalizations {
   /// **'Beginner Wish'**
   String get beginnerWish;
 
+  /// No description provided for @hsrCharacterEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Character Event Warp'**
+  String get hsrCharacterEvent;
+
+  /// No description provided for @hsrLightConeEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Light Cone Event Warp'**
+  String get hsrLightConeEvent;
+
+  /// No description provided for @hsrCollaborationCharacter.
+  ///
+  /// In en, this message translates to:
+  /// **'Character Collaboration Warp'**
+  String get hsrCollaborationCharacter;
+
+  /// No description provided for @hsrCollaborationLightCone.
+  ///
+  /// In en, this message translates to:
+  /// **'Light Cone Collaboration Warp'**
+  String get hsrCollaborationLightCone;
+
+  /// No description provided for @hsrStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Stellar Warp'**
+  String get hsrStandard;
+
+  /// No description provided for @hsrDeparture.
+  ///
+  /// In en, this message translates to:
+  /// **'Departure Warp'**
+  String get hsrDeparture;
+
+  /// No description provided for @zzzExclusive.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclusive Channel'**
+  String get zzzExclusive;
+
+  /// No description provided for @zzzWEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'W-Engine Channel'**
+  String get zzzWEngine;
+
+  /// No description provided for @zzzStable.
+  ///
+  /// In en, this message translates to:
+  /// **'Stable Channel'**
+  String get zzzStable;
+
+  /// No description provided for @zzzBangboo.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangboo Channel'**
+  String get zzzBangboo;
+
+  /// No description provided for @unknownPool.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown pool'**
+  String get unknownPool;
+
   /// No description provided for @searchWishHistoryHint.
   ///
   /// In en, this message translates to:
@@ -2660,6 +2726,30 @@ abstract class AppLocalizations {
   /// **'Anecdotes, luck records, habits and unusual facts derived from your wish history.'**
   String get teyvatChroniclesSubtitle;
 
+  /// No description provided for @astralExpressChronicles.
+  ///
+  /// In en, this message translates to:
+  /// **'Astral Express Chronicles and Curiosities'**
+  String get astralExpressChronicles;
+
+  /// No description provided for @astralExpressChroniclesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Anecdotes, luck records, habits and unusual facts derived from your warp history.'**
+  String get astralExpressChroniclesSubtitle;
+
+  /// No description provided for @newEriduChronicles.
+  ///
+  /// In en, this message translates to:
+  /// **'New Eridu Chronicles and Curiosities'**
+  String get newEriduChronicles;
+
+  /// No description provided for @newEriduChroniclesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Anecdotes, luck records, habits and unusual facts derived from your signal search history.'**
+  String get newEriduChroniclesSubtitle;
+
   /// No description provided for @tooFewWishes.
   ///
   /// In en, this message translates to:
@@ -2738,6 +2828,12 @@ abstract class AppLocalizations {
   /// **'Your stars are only beginning to align in Teyvat\'\'s sky.'**
   String get noviceExplorerSubtitle;
 
+  /// No description provided for @noviceExplorerNeutralSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your journey is just beginning and your luck profile is still taking shape.'**
+  String get noviceExplorerNeutralSubtitle;
+
   /// No description provided for @celestiaChosenTitle.
   ///
   /// In en, this message translates to:
@@ -2761,6 +2857,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your luck is legendary for the wrong reasons, but every victory becomes a feat worth celebrating.'**
   String get honoraryBennettSubtitle;
+
+  /// No description provided for @fortunesFavoriteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'✦ Fortune\'\'s Favorite ✦'**
+  String get fortunesFavoriteTitle;
+
+  /// No description provided for @fortunesFavoriteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your win rate and average pity defy the odds.'**
+  String get fortunesFavoriteSubtitle;
+
+  /// No description provided for @unshakenSpiritTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'✦ Unshaken Spirit ✦'**
+  String get unshakenSpiritTitle;
+
+  /// No description provided for @unshakenSpiritSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Luck has tested you, but every victory is still worth celebrating.'**
+  String get unshakenSpiritSubtitle;
 
   /// No description provided for @earlyPityMasterTitle.
   ///
@@ -2786,6 +2906,12 @@ abstract class AppLocalizations {
   /// **'You have stared into the abyss of 84+ pulls. Morax\'\'s unwavering patience lives in your account.'**
   String get hardPityVipSubtitle;
 
+  /// No description provided for @hardPityNeutralSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have endured 84+ pulls. Your patience is remarkable.'**
+  String get hardPityNeutralSubtitle;
+
   /// No description provided for @destinyTravelerTitle.
   ///
   /// In en, this message translates to:
@@ -2797,6 +2923,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your numbers reflect Teyvat\'\'s true balance: patience, perseverance and moments of glory.'**
   String get destinyTravelerSubtitle;
+
+  /// No description provided for @fortuneVoyagerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'✦ Voyager of Fortune ✦'**
+  String get fortuneVoyagerTitle;
+
+  /// No description provided for @fortuneVoyagerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your numbers reflect a true balance of patience, perseverance and moments of glory.'**
+  String get fortuneVoyagerSubtitle;
 
   /// No description provided for @longestFiftyFiftyStreak.
   ///
@@ -3116,11 +3254,83 @@ abstract class AppLocalizations {
   /// **'Teyvat Wallet'**
   String get teyvatWallet;
 
+  /// No description provided for @astralExpressWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Astral Express Wallet'**
+  String get astralExpressWallet;
+
+  /// No description provided for @newEriduWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'New Eridu Wallet'**
+  String get newEriduWallet;
+
   /// No description provided for @realEconomy.
   ///
   /// In en, this message translates to:
   /// **'Real economy'**
   String get realEconomy;
+
+  /// No description provided for @primogemName.
+  ///
+  /// In en, this message translates to:
+  /// **'primogems'**
+  String get primogemName;
+
+  /// No description provided for @stellarJadeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Stellar Jade'**
+  String get stellarJadeName;
+
+  /// No description provided for @polychromeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Polychrome'**
+  String get polychromeName;
+
+  /// No description provided for @welkinMoonName.
+  ///
+  /// In en, this message translates to:
+  /// **'Welkin Moons'**
+  String get welkinMoonName;
+
+  /// No description provided for @expressSupplyPassName.
+  ///
+  /// In en, this message translates to:
+  /// **'Express Supply Passes'**
+  String get expressSupplyPassName;
+
+  /// No description provided for @interKnotMembershipName.
+  ///
+  /// In en, this message translates to:
+  /// **'Inter-Knot Memberships'**
+  String get interKnotMembershipName;
+
+  /// No description provided for @gameCurrencyTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} {currency}'**
+  String gameCurrencyTotal(String count, String currency);
+
+  /// No description provided for @economyWithMonthlyPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Equivalent to {passes} {passName}. Your real cost per promotional 5★ is about {cost} {currency} ({pulls} pulls).'**
+  String economyWithMonthlyPass(
+    int passes,
+    String passName,
+    String cost,
+    String currency,
+    num pulls,
+  );
+
+  /// No description provided for @economyWithoutMonthlyPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Equivalent to {passes} {passName} invested in pulls.'**
+  String economyWithoutMonthlyPass(int passes, String passName);
 
   /// No description provided for @primogemsTotal.
   ///

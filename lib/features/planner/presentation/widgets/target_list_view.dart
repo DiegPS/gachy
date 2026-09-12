@@ -131,10 +131,14 @@ class _TargetPlanCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(
-                      '${target.name} (${localizedCopyTransition(l10n, target)})',
-                      style: AppTypography.titleMedium.copyWith(
-                        color: context.appColors.textPrimary,
+                    Expanded(
+                      child: Text(
+                        '${target.name} (${localizedCopyTransition(l10n, target)})',
+                        style: AppTypography.titleMedium.copyWith(
+                          color: context.appColors.textPrimary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     const SizedBox(width: AppSpacing.spacing8),

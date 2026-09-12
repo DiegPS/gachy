@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../tokens/app_tokens.dart';
@@ -35,6 +37,7 @@ class AppTable extends StatelessWidget {
   final ScrollController? scrollController;
   final VoidCallback? onLoadMore;
   final bool isLoadingMore;
+  final double? minimumWidth;
 
   const AppTable({
     super.key,
@@ -50,99 +53,121 @@ class AppTable extends StatelessWidget {
     this.scrollController,
     this.onLoadMore,
     this.isLoadingMore = false,
+    this.minimumWidth,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: context.appColors.surface,
-        borderRadius: AppRadius.border12,
-        border: Border.all(color: context.appColors.borderCard),
-      ),
-      child: Column(
-        children: [
-          // Header
-          Container(
-            height: 38,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.spacing16,
-            ),
-            decoration: BoxDecoration(
-              color: context.appColors.backgroundElevated,
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(AppRadius.r12),
-                topRight: Radius.circular(AppRadius.r12),
-              ),
-              border: Border(
-                bottom: BorderSide(
-                  color: context.appColors.borderCard,
-                  width: 1,
-                ),
-              ),
-            ),
-            child: Row(
-              children: [
-                for (int i = 0; i < columns.length; i++) ...[
-                  if (columns[i].width != null)
-                    SizedBox(
-                      width: columns[i].width,
-                      child: _buildHeaderCell(context, columns[i], i),
-                    )
-                  else
-                    Expanded(child: _buildHeaderCell(context, columns[i], i)),
-                ],
-              ],
-            ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final table = Container(
+          decoration: BoxDecoration(
+            color: context.appColors.surface,
+            borderRadius: AppRadius.border12,
+            border: Border.all(color: context.appColors.borderCard),
           ),
-
-          // Rows
-          Expanded(
-            child: itemCount == 0
-                ? const SizedBox.shrink()
-                : Stack(
-                    children: [
-                      NotificationListener<ScrollNotification>(
-                        onNotification: (notification) {
-                          if (notification.metrics.extentAfter < 440) {
-                            onLoadMore?.call();
-                          }
-                          return false;
-                        },
-                        child: ListView.builder(
-                          controller: scrollController,
-                          itemCount: itemCount,
-                          itemExtent: 44,
-                          itemBuilder: (context, index) {
-                            final isSelected = selectedIndices.contains(index);
-                            return _TableRowWrapper(
-                              index: index,
-                              isSelected: isSelected,
-                              onTap: () => onRowTap?.call(index),
-                              onSecondaryTap: (pos) =>
-                                  onRowSecondaryTap?.call(index, pos),
-                              child: rowBuilder(
-                                context,
-                                index,
-                                false,
-                                isSelected,
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      if (isLoadingMore)
-                        const Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          child: LinearProgressIndicator(minHeight: 2),
+          child: Column(
+            children: [
+              // Header
+              Container(
+                height: 38,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.spacing16,
+                ),
+                decoration: BoxDecoration(
+                  color: context.appColors.backgroundElevated,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(AppRadius.r12),
+                    topRight: Radius.circular(AppRadius.r12),
+                  ),
+                  border: Border(
+                    bottom: BorderSide(
+                      color: context.appColors.borderCard,
+                      width: 1,
+                    ),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    for (int i = 0; i < columns.length; i++) ...[
+                      if (columns[i].width != null)
+                        SizedBox(
+                          width: columns[i].width,
+                          child: _buildHeaderCell(context, columns[i], i),
+                        )
+                      else
+                        Expanded(
+                          child: _buildHeaderCell(context, columns[i], i),
                         ),
                     ],
-                  ),
+                  ],
+                ),
+              ),
+
+              // Rows
+              Expanded(
+                child: itemCount == 0
+                    ? const SizedBox.shrink()
+                    : Stack(
+                        children: [
+                          NotificationListener<ScrollNotification>(
+                            onNotification: (notification) {
+                              if (notification.metrics.extentAfter < 440) {
+                                onLoadMore?.call();
+                              }
+                              return false;
+                            },
+                            child: ListView.builder(
+                              controller: scrollController,
+                              itemCount: itemCount,
+                              itemExtent: 44,
+                              itemBuilder: (context, index) {
+                                final isSelected = selectedIndices.contains(
+                                  index,
+                                );
+                                return _TableRowWrapper(
+                                  index: index,
+                                  isSelected: isSelected,
+                                  onTap: () => onRowTap?.call(index),
+                                  onSecondaryTap: (pos) =>
+                                      onRowSecondaryTap?.call(index, pos),
+                                  child: rowBuilder(
+                                    context,
+                                    index,
+                                    false,
+                                    isSelected,
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          if (isLoadingMore)
+                            const Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              child: LinearProgressIndicator(minHeight: 2),
+                            ),
+                        ],
+                      ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+
+        if (minimumWidth == null || constraints.maxWidth >= minimumWidth!) {
+          return table;
+        }
+
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(
+            width: math.max(constraints.maxWidth, minimumWidth!),
+            height: constraints.maxHeight,
+            child: table,
+          ),
+        );
+      },
     );
   }
 

@@ -24,6 +24,7 @@ import '../../accounts/providers/account_provider.dart';
 import 'widgets/five_star_detail_dialog.dart';
 import 'widgets/manual_wish_dialog.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../l10n/game_localizations.dart';
 
 class WishHistoryScreen extends ConsumerStatefulWidget {
   final VoidCallback? onOpenImport;
@@ -211,7 +212,7 @@ class _WishHistoryScreenState extends ConsumerState<WishHistoryScreen> {
                     for (final banner in gameProfile.visibleBannerTypes)
                       SegmentItem(
                         value: banner,
-                        label: _localizedBannerName(l10n, banner),
+                        label: localizedBannerType(l10n, banner),
                         icon: Icon(
                           banner == gameProfile.primaryBannerType
                               ? Icons.person
@@ -325,6 +326,7 @@ class _WishHistoryScreenState extends ConsumerState<WishHistoryScreen> {
                       onAction: widget.onOpenImport,
                     )
                   : AppTable(
+                      minimumWidth: 1120,
                       columns: [
                         AppTableColumn(
                           title: l10n.dateServer,
@@ -548,7 +550,7 @@ class _WishHistoryScreenState extends ConsumerState<WishHistoryScreen> {
         SizedBox(
           width: 170,
           child: Text(
-            wish.bannerName ?? _localizedBannerName(l10n, wish.bannerType),
+            localizedWishBannerName(l10n, wish.bannerType, wish.bannerName),
             style: AppTypography.bodySmall.copyWith(
               color: context.appColors.textMuted,
             ),
@@ -594,14 +596,4 @@ class _WishHistoryScreenState extends ConsumerState<WishHistoryScreen> {
       ],
     );
   }
-
-  String _localizedBannerName(AppLocalizations l10n, BannerType type) =>
-      switch (type) {
-        BannerType.characterEvent => l10n.characterEvent,
-        BannerType.weaponEvent => l10n.weaponEvent,
-        BannerType.standard => l10n.standardWish,
-        BannerType.chronicled => l10n.chronicledBannerShort,
-        BannerType.beginner => l10n.beginnerWish,
-        _ => type.displayName,
-      };
 }

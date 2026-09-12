@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../../../platform/windows/filesystem/shared_file_reader.dart';
+
 class GenshinInstallInfo {
   final String gameDataDir;
   final String gameDir;
@@ -89,7 +91,7 @@ class GenshinLogParser {
       final file = File(candidate);
       if (await file.exists()) {
         try {
-          final bytes = await file.readAsBytes();
+          final bytes = await SharedFileReader.readFile(candidate);
           // Unity output_log.txt on Windows may contain non-UTF8 characters or BOM
           final content = utf8.decode(bytes, allowMalformed: true);
           final info = parseLogContent(

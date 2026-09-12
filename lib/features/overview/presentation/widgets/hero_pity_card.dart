@@ -9,6 +9,7 @@ import '../../../../ui/components/app_progress_bar.dart';
 
 import '../../../../ui/components/app_splash_backdrop.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../l10n/game_localizations.dart';
 
 class HeroPityCard extends StatelessWidget {
   final BannerPityInfo pityInfo;
@@ -61,7 +62,10 @@ class HeroPityCard extends StatelessWidget {
                           Text(
                             pityInfo.bannerType == BannerType.characterEvent
                                 ? l10n.characterEventWish
-                                : pityInfo.bannerType.displayName,
+                                : localizedBannerType(
+                                    l10n,
+                                    pityInfo.bannerType,
+                                  ),
                             style: AppTypography.titleMedium.copyWith(
                               color: context.appColors.textPrimary,
                             ),

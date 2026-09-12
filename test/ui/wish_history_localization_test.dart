@@ -42,7 +42,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Historial de deseos'), findsWidgets);
-    expect(find.text('Promocional de personaje'), findsOneWidget);
+    expect(find.text('Promocional de personaje'), findsWidgets);
     expect(find.text('Promocional de arma'), findsOneWidget);
     expect(find.text('Buscar objetos, armas o banners…'), findsOneWidget);
     expect(find.text('Solo 5★'), findsOneWidget);

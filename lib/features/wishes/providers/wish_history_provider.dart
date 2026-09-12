@@ -153,7 +153,7 @@ class WishHistoryNotifier extends Notifier<WishHistoryState> {
     );
   }
 
-  Future<void> loadWishes() async {
+  Future<void> loadWishes({bool showLoading = true}) async {
     final generation = ++_loadGeneration;
     final filters = state.filters;
     final accountId = _accountId;
@@ -169,7 +169,9 @@ class WishHistoryNotifier extends Notifier<WishHistoryState> {
       );
       return;
     }
-    state = state.copyWith(isLoading: true, clearError: true);
+    if (showLoading) {
+      state = state.copyWith(isLoading: true, clearError: true);
+    }
     try {
       // One query pipeline for initial loads, filter changes, mutations and
       // sorting. Chronological descending queries use the repository cursor;
@@ -214,6 +216,10 @@ class WishHistoryNotifier extends Notifier<WishHistoryState> {
       );
     }
   }
+
+  /// Refreshes data changed by a completed background sync without replacing
+  /// the current list with a loading state.
+  Future<void> refreshAfterSync() => loadWishes(showLoading: false);
 
   Future<void> loadMore() async {
     if (state.isLoading || state.isLoadingMore || !state.hasMore) return;

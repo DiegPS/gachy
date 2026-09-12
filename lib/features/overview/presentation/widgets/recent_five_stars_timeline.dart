@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../domain/models/banner_type.dart';
 import '../../../../domain/models/wish.dart';
 import '../../../../core/formatting/app_date_time_formatter.dart';
 import '../../../../ui/tokens/app_tokens.dart';
@@ -8,6 +7,7 @@ import '../../../../ui/components/app_card.dart';
 import '../../../../ui/components/app_badge.dart';
 import '../../../../ui/components/app_splash_backdrop.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../l10n/game_localizations.dart';
 
 class RecentFiveStarsTimeline extends StatelessWidget {
   final List<Wish> recentFiveStars;
@@ -137,14 +137,6 @@ class _TimelineItemCardState extends State<_TimelineItemCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final fallbackBanner = switch (widget.wish.bannerType) {
-      BannerType.characterEvent => l10n.characterEvent,
-      BannerType.weaponEvent => l10n.weaponEvent,
-      BannerType.standard => l10n.standardWish,
-      BannerType.chronicled => l10n.chronicledBannerShort,
-      BannerType.beginner => l10n.beginnerWish,
-      _ => widget.wish.bannerType.displayName,
-    };
     final outcome =
         widget.wish.featuredStatus == FeaturedStatus.featured &&
             widget.wish.acquisitionContext == AcquisitionContext.unknown
@@ -164,7 +156,11 @@ class _TimelineItemCardState extends State<_TimelineItemCard> {
           };
     final tooltip = l10n.timelineWishTooltip(
       widget.wish.itemName,
-      widget.wish.bannerName ?? fallbackBanner,
+      localizedWishBannerName(
+        l10n,
+        widget.wish.bannerType,
+        widget.wish.bannerName,
+      ),
       widget.formattedDate,
       widget.wish.pity,
       outcome,

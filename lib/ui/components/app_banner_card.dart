@@ -9,6 +9,7 @@ import 'app_badge.dart';
 import 'app_progress_bar.dart';
 import 'app_splash_backdrop.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../l10n/game_localizations.dart';
 
 class AppBannerCard extends StatelessWidget {
   final BannerPityInfo pityInfo;
@@ -41,7 +42,7 @@ class AppBannerCard extends StatelessWidget {
       BannerType.standard => l10n.standardBannerShort,
       BannerType.chronicled => l10n.chronicledBannerShort,
       BannerType.beginner => l10n.beginnerBannerShort,
-      _ => banner.displayName,
+      _ => localizedBannerType(l10n, banner),
     };
 
     final content = Padding(

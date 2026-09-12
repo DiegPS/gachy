@@ -953,6 +953,40 @@ class AppLocalizationsEs extends AppLocalizations {
   String get beginnerWish => 'Gachapón de principiantes';
 
   @override
+  String get hsrCharacterEvent => 'Salto de evento de personaje';
+
+  @override
+  String get hsrLightConeEvent => 'Salto de evento de cono de luz';
+
+  @override
+  String get hsrCollaborationCharacter => 'Salto de colaboración de personaje';
+
+  @override
+  String get hsrCollaborationLightCone =>
+      'Salto de colaboración de cono de luz';
+
+  @override
+  String get hsrStandard => 'Salto estelar';
+
+  @override
+  String get hsrDeparture => 'Salto de partida';
+
+  @override
+  String get zzzExclusive => 'Canal exclusivo';
+
+  @override
+  String get zzzWEngine => 'Canal de amplificadores';
+
+  @override
+  String get zzzStable => 'Canal estable';
+
+  @override
+  String get zzzBangboo => 'Canal Bangbú';
+
+  @override
+  String get unknownPool => 'Banner desconocido';
+
+  @override
   String get searchWishHistoryHint => 'Buscar objetos, armas o banners…';
 
   @override
@@ -1570,6 +1604,21 @@ class AppLocalizationsEs extends AppLocalizations {
       'Anécdotas, récords de fortuna, hábitos y datos singulares extraídos de tu historial de deseos.';
 
   @override
+  String get astralExpressChronicles =>
+      'Crónicas y curiosidades del Expreso Astral';
+
+  @override
+  String get astralExpressChroniclesSubtitle =>
+      'Anécdotas, récords de fortuna, hábitos y datos singulares extraídos de tu historial de saltos.';
+
+  @override
+  String get newEriduChronicles => 'Crónicas y curiosidades de Nueva Eridu';
+
+  @override
+  String get newEriduChroniclesSubtitle =>
+      'Anécdotas, récords de fortuna, hábitos y datos singulares extraídos de tu historial de búsquedas de señal.';
+
+  @override
   String get tooFewWishes => 'Pocos deseos registrados aún';
 
   @override
@@ -1614,6 +1663,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tus estrellas apenas comienzan a alinearse en el firmamento de Teyvat.';
 
   @override
+  String get noviceExplorerNeutralSubtitle =>
+      'Tu viaje apenas comienza y tu perfil de suerte todavía está tomando forma.';
+
+  @override
   String get celestiaChosenTitle => '✦ Elegido de Celestia ✦';
 
   @override
@@ -1626,6 +1679,20 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get honoraryBennettSubtitle =>
       'Tu suerte es legendaria por los motivos equivocados, pero cada victoria se celebra como una hazaña.';
+
+  @override
+  String get fortunesFavoriteTitle => '✦ Favorito de la fortuna ✦';
+
+  @override
+  String get fortunesFavoriteSubtitle =>
+      'Tu tasa de victorias y tu pity promedio desafían las probabilidades.';
+
+  @override
+  String get unshakenSpiritTitle => '✦ Espíritu inquebrantable ✦';
+
+  @override
+  String get unshakenSpiritSubtitle =>
+      'La suerte te ha puesto a prueba, pero cada victoria merece celebrarse.';
 
   @override
   String get earlyPityMasterTitle => '✦ Maestro del Pity Temprano ✦';
@@ -1642,11 +1709,22 @@ class AppLocalizationsEs extends AppLocalizations {
       'Has mirado fijamente al abismo de los 84+ deseos. La paciencia de Morax vive en tu cuenta.';
 
   @override
+  String get hardPityNeutralSubtitle =>
+      'Has soportado 84+ tiradas. Tu paciencia es admirable.';
+
+  @override
   String get destinyTravelerTitle => '✦ Viajero del Destino ✦';
 
   @override
   String get destinyTravelerSubtitle =>
       'Tus números reflejan el equilibrio de Teyvat: paciencia, perseverancia y momentos de gloria.';
+
+  @override
+  String get fortuneVoyagerTitle => '✦ Viajero de la fortuna ✦';
+
+  @override
+  String get fortuneVoyagerSubtitle =>
+      'Tus números reflejan un verdadero equilibrio entre paciencia, perseverancia y momentos de gloria.';
 
   @override
   String get longestFiftyFiftyStreak => 'Mayor racha de 50/50';
@@ -1842,7 +1920,52 @@ class AppLocalizationsEs extends AppLocalizations {
   String get teyvatWallet => 'Billetera de Teyvat';
 
   @override
+  String get astralExpressWallet => 'Billetera del Expreso Astral';
+
+  @override
+  String get newEriduWallet => 'Billetera de Nueva Eridu';
+
+  @override
   String get realEconomy => 'Economía real';
+
+  @override
+  String get primogemName => 'protogemas';
+
+  @override
+  String get stellarJadeName => 'Jade estelar';
+
+  @override
+  String get polychromeName => 'Policromos';
+
+  @override
+  String get welkinMoonName => 'Bendiciones Lunares';
+
+  @override
+  String get expressSupplyPassName => 'Pases de suministros del Expreso';
+
+  @override
+  String get interKnotMembershipName => 'Membresías del Inter-Knot';
+
+  @override
+  String gameCurrencyTotal(String count, String currency) {
+    return '$count de $currency';
+  }
+
+  @override
+  String economyWithMonthlyPass(
+    int passes,
+    String passName,
+    String cost,
+    String currency,
+    num pulls,
+  ) {
+    return 'Equivale a $passes $passName. Tu coste real por 5★ promocional es de unos $cost de $currency ($pulls tiradas).';
+  }
+
+  @override
+  String economyWithoutMonthlyPass(int passes, String passName) {
+    return 'Equivale a $passes $passName invertidos en tiradas.';
+  }
 
   @override
   String primogemsTotal(String count) {
