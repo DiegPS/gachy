@@ -430,6 +430,8 @@ class Uigf42Validator {
       '2',
       '3',
       '5',
+      '102',
+      '103',
     }, requiresGachaId: false);
 
     // 3. Validate hk4e_ugc (Miliastra Wonderland)

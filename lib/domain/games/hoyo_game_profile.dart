@@ -21,6 +21,8 @@ class HoyoGameProfile {
     required this.bannerCodes,
     required this.bannerTypes,
     required this.bannerNames,
+    this.poolParameter = 'gacha_type',
+    this.poolApiMethods = const {},
   });
 
   final GameId gameId;
@@ -37,6 +39,13 @@ class HoyoGameProfile {
   final List<String> bannerCodes;
   final Map<String, BannerType> bannerTypes;
   final Map<String, String> bannerNames;
+
+  /// Query parameter that selects the pool. Zenless Zone Zero filters by
+  /// `real_gacha_type`; its `gacha_type` does not select a channel.
+  final String poolParameter;
+
+  /// Pools served by a method other than `getGachaLog`.
+  final Map<String, String> poolApiMethods;
 
   static const supported = [genshin, starRail, zenless];
 
@@ -169,6 +178,7 @@ class HoyoGameProfile {
       '21': 'Character Collaboration Warp',
       '22': 'Light Cone Collaboration Warp',
     },
+    poolApiMethods: {'21': 'getLdGachaLog', '22': 'getLdGachaLog'},
   );
 
   static const zenless = HoyoGameProfile(
@@ -190,18 +200,23 @@ class HoyoGameProfile {
     },
     allowedApiMethods: {'getgachalog'},
     defaultGameBiz: 'nap_global',
-    bannerCodes: ['2', '3', '1', '5'],
+    bannerCodes: ['2', '3', '102', '103', '1', '5'],
     bannerTypes: {
       '1': BannerType.zzzStable,
       '2': BannerType.zzzExclusive,
       '3': BannerType.zzzWEngine,
       '5': BannerType.zzzBangboo,
+      '102': BannerType.zzzExclusiveRescreening,
+      '103': BannerType.zzzWEngineReverberation,
     },
     bannerNames: {
       '1': 'Stable Channel',
       '2': 'Exclusive Channel',
       '3': 'W-Engine Channel',
       '5': 'Bangboo Channel',
+      '102': 'Exclusive Rescreening',
+      '103': 'W-Engine Reverberation',
     },
+    poolParameter: 'real_gacha_type',
   );
 }

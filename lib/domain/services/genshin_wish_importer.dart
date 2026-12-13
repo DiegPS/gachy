@@ -543,6 +543,7 @@ class GenshinWishImporter {
               region: serverRegion,
               rawLang: validatedAuthContext.lang,
               profile: profile,
+              requestedPool: bCode,
             );
           }).toList();
 
@@ -834,6 +835,7 @@ class GenshinWishImporter {
       if (e is AuthkeyExpiredException ||
           e is AuthkeyInvalidException ||
           e is WebCacheNotFoundException ||
+          e is WishUrlNotFoundException ||
           e is AccountIdentityUnavailableException ||
           e is NoNewAccountDetectedException ||
           e is SelectedAccountUnavailableException ||

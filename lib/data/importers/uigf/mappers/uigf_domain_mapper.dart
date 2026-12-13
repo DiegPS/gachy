@@ -1,3 +1,4 @@
+import '../../genshin/gacha_response_mapper.dart';
 import '../../../../domain/models/banner_type.dart';
 import '../../../../domain/games/game_id.dart';
 import '../../../../domain/games/hoyo_game_profile.dart';
@@ -89,7 +90,11 @@ class UigfDomainMapper {
       time: UigfTimeMapper.parseToUtc(pull.time, timezoneOffsetHours),
       itemName: pull.name ?? 'Item ${pull.itemId}',
       itemId: pull.itemId.isEmpty ? null : pull.itemId,
-      itemType: _itemType(rawItemType),
+      itemType: GachaResponseMapper.mapItemType(
+        rawItemType,
+        gameId: gameId,
+        itemId: pull.itemId,
+      ),
       rarity: profile.normalizeRarity(int.tryParse(pull.rankType ?? '') ?? 3),
       gachaType: pull.gachaType,
       bannerType: profile.bannerTypeFor(pull.gachaType),
@@ -117,24 +122,11 @@ class UigfDomainMapper {
       WishItemType.weapon => 'Weapon',
       WishItemType.companion => 'Bangboo',
     },
-    rankType: HoyoGameProfile.forGame(
-      wish.gameId,
-    ).toApiRarity(wish.rarity).toString(),
+    rankType: HoyoGameProfile.forGame(wish.gameId)
+        .toApiRarity(wish.rarity)
+        .toString(),
     id: wish.externalWishId ?? wish.id.split('_').last,
   );
-
-  static WishItemType _itemType(String raw) {
-    final value = raw.toLowerCase();
-    if (value.contains('bangboo') || value.contains('邦布')) {
-      return WishItemType.companion;
-    }
-    return value.contains('character') ||
-            value.contains('agent') ||
-            value.contains('角色') ||
-            value.contains('代理人')
-        ? WishItemType.character
-        : WishItemType.weapon;
-  }
 
   /// Maps an internal domain [Wish] to a UIGF 4.2 DTO.
   /// Reports [hasUnresolvedItemId] as true if neither canonical nor raw item ID is available.

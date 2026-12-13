@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/importers/genshin/gacha_log_client.dart';
 import '../../../data/importers/genshin/web_cache_locator.dart';
+import '../../../data/importers/genshin/wish_url_extractor.dart';
 import '../../../domain/models/import_result.dart';
 import '../../../domain/models/import_progress.dart';
 import '../../accounts/providers/account_provider.dart';
@@ -200,6 +201,14 @@ class BackgroundSyncNotifier extends Notifier<BackgroundSyncState> {
         status: BackgroundSyncStatus.unavailable,
         message:
             'No ${profile.historyName} cache was found. Open it once inside ${profile.displayName}.',
+        issue: BackgroundSyncIssue.cacheMissing,
+      );
+    } on WishUrlNotFoundException {
+      if (!ref.mounted) return;
+      state = BackgroundSyncState(
+        status: BackgroundSyncStatus.unavailable,
+        message:
+            'No ${profile.historyName} session was found. Open it once inside ${profile.displayName}.',
         issue: BackgroundSyncIssue.cacheMissing,
       );
     } on ImportNetworkException {

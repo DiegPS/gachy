@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../../core/constants/brand_strings.dart';
+import '../../domain/games/game_id.dart';
+import '../../domain/games/hoyo_game_profile.dart';
 import '../../domain/models/account.dart';
 import '../tokens/app_tokens.dart';
 import '../components/app_icon_button.dart';
@@ -110,6 +112,9 @@ class DesktopTitleBar extends ConsumerWidget {
             state: backgroundSync,
             globalImport: importExecution,
             l10n: l10n,
+            game: HoyoGameProfile.forGame(
+              activeAccount?.gameId ?? GameId.genshinImpact,
+            ),
             onTap: backgroundSync.isBusy || importExecution.isRunning
                 ? null
                 : () => ref.read(backgroundSyncProvider.notifier).syncNow(),
@@ -147,8 +152,10 @@ class _SyncStatusPill extends StatelessWidget {
   final ImportExecutionState globalImport;
   final VoidCallback? onTap;
   final AppLocalizations l10n;
+  final HoyoGameProfile game;
 
   const _SyncStatusPill({
+    required this.game,
     required this.state,
     required this.globalImport,
     required this.onTap,
@@ -191,7 +198,7 @@ class _SyncStatusPill extends StatelessWidget {
             ),
             BackgroundSyncStatus.unavailable => (
               Icons.cloud_off_outlined,
-              l10n.openGenshin,
+              _isGenshin ? l10n.openGenshin : l10n.openGame(game.displayName),
               context.appColors.textMuted,
             ),
             BackgroundSyncStatus.error => (
@@ -274,18 +281,26 @@ class _SyncStatusPill extends StatelessWidget {
     );
   }
 
+  bool get _isGenshin => game.gameId == GameId.genshinImpact;
+
   String _localizedMessage() {
     if (globalImport.isRunning && !state.isBusy) {
       return l10n.globalImportAlreadyRunning;
     }
     if (state.issue == BackgroundSyncIssue.cacheMissing) {
-      return l10n.syncCacheMissing;
+      return _isGenshin
+          ? l10n.syncCacheMissing
+          : l10n.gameCacheMissing(game.displayName, game.historyName);
     }
     if (state.issue == BackgroundSyncIssue.credentialExpired) {
-      return l10n.syncCredentialExpired;
+      return _isGenshin
+          ? l10n.syncCredentialExpired
+          : l10n.gameSessionExpired(game.displayName, game.historyName);
     }
     if (state.issue == BackgroundSyncIssue.credentialInvalid) {
-      return l10n.syncCredentialInvalid;
+      return _isGenshin
+          ? l10n.syncCredentialInvalid
+          : l10n.gameSessionInvalid(game.displayName, game.historyName);
     }
     if (state.issue == BackgroundSyncIssue.network) {
       return l10n.syncNetworkUnavailable;

@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -689,7 +686,7 @@ abstract class AppLocalizations {
   /// No description provided for @launchSyncChecking.
   ///
   /// In en, this message translates to:
-  /// **'Checking your Genshin wish history…'**
+  /// **'Checking your game history…'**
   String get launchSyncChecking;
 
   /// No description provided for @launchSyncDescription.
@@ -4993,6 +4990,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete income source'**
   String get deleteIncome;
+
+  /// No description provided for @zzzExclusiveRescreening.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclusive Rescreening'**
+  String get zzzExclusiveRescreening;
+
+  /// No description provided for @zzzWEngineReverberation.
+  ///
+  /// In en, this message translates to:
+  /// **'W-Engine Reverberation'**
+  String get zzzWEngineReverberation;
+
+  /// No description provided for @openGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {game}'**
+  String openGame(String game);
+
+  /// No description provided for @gameStatusCheckFailedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check the {game} client status.'**
+  String gameStatusCheckFailedFor(String game);
+
+  /// No description provided for @accountIdentityUnavailableFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Gachy could not identify a UID in the newest {history} session. Open {history} on the other account, make sure it contains at least one record, then try again.'**
+  String accountIdentityUnavailableFor(String history);
+
+  /// No description provided for @selectedAccountUnavailableFor.
+  ///
+  /// In en, this message translates to:
+  /// **'The newest {history} belongs to another account. Use Add account to import it, or reopen {history} on the selected account.'**
+  String selectedAccountUnavailableFor(String history);
+
+  /// No description provided for @gameSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The {game} session expired. Open {history} once, then try again.'**
+  String gameSessionExpired(String game, String history);
+
+  /// No description provided for @gameSessionInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The cached {game} session is invalid. Open {history} once, then try again.'**
+  String gameSessionInvalid(String game, String history);
+
+  /// No description provided for @gameCacheMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No {history} session was found. Open it once inside {game}, then try again.'**
+  String gameCacheMissing(String game, String history);
+
+  /// No description provided for @noRecordsInPool.
+  ///
+  /// In en, this message translates to:
+  /// **'This pool has no records yet. Import from {game} or add one manually.'**
+  String noRecordsInPool(String game);
 }
 
 class _AppLocalizationsDelegate

@@ -20,6 +20,8 @@ String localizedBannerType(AppLocalizations l10n, BannerType type) =>
       BannerType.zzzWEngine => l10n.zzzWEngine,
       BannerType.zzzStable => l10n.zzzStable,
       BannerType.zzzBangboo => l10n.zzzBangboo,
+      BannerType.zzzExclusiveRescreening => l10n.zzzExclusiveRescreening,
+      BannerType.zzzWEngineReverberation => l10n.zzzWEngineReverberation,
       BannerType.unknown => l10n.unknownPool,
     };
 
@@ -40,6 +42,8 @@ const _genericStoredBannerNames = <String>{
   'Exclusive Channel',
   'W-Engine Channel',
   'Bangboo Channel',
+  'Exclusive Rescreening',
+  'W-Engine Reverberation',
 };
 
 String localizedWishBannerName(

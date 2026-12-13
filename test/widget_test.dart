@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gachy/core/time/clock_provider.dart';
 import 'package:gachy/app/app.dart';
 import 'package:gachy/features/planner/providers/planner_provider.dart';
 import 'package:gachy/features/overview/presentation/widgets/hero_pity_card.dart';
@@ -210,6 +211,8 @@ void main() {
           repositoryOverridesProvider.overrideWithValue(
             createFixtureRepositoryBundle(),
           ),
+          // The fixture expects the banners that were live on this date.
+          currentTimeProvider.overrideWithValue(DateTime.utc(2026, 9, 12)),
         ],
         child: const GachyApp(),
       ),

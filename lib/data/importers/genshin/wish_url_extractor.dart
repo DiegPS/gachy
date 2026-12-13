@@ -196,6 +196,8 @@ class WishUrlExtractor {
       gameBiz: gameBiz,
       lang: params['lang'] ?? 'en',
       additionalParams: params,
+      poolParameter: profile.poolParameter,
+      poolApiMethods: profile.poolApiMethods,
     );
   }
 }

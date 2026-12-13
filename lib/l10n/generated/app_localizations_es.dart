@@ -338,8 +338,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get syncingWishes => 'Sincronizando deseos';
 
   @override
-  String get launchSyncChecking =>
-      'Comprobando tu historial de deseos de Genshin…';
+  String get launchSyncChecking => 'Comprobando el historial de tu juego…';
 
   @override
   String get launchSyncDescription =>
@@ -2986,4 +2985,50 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteIncome => 'Eliminar fuente de ingresos';
+
+  @override
+  String get zzzExclusiveRescreening => 'Reposición exclusiva';
+
+  @override
+  String get zzzWEngineReverberation => 'Reposición de amplificadores';
+
+  @override
+  String openGame(String game) {
+    return 'Abrir $game';
+  }
+
+  @override
+  String gameStatusCheckFailedFor(String game) {
+    return 'No se pudo comprobar el estado del cliente de $game.';
+  }
+
+  @override
+  String accountIdentityUnavailableFor(String history) {
+    return 'Gachy no pudo identificar una UID en la sesión más reciente de $history. Abre $history en la otra cuenta, comprueba que tenga al menos un registro y vuelve a intentarlo.';
+  }
+
+  @override
+  String selectedAccountUnavailableFor(String history) {
+    return 'La sesión más reciente de $history pertenece a otra cuenta. Usa Agregar cuenta para importarla o vuelve a abrir $history en la cuenta seleccionada.';
+  }
+
+  @override
+  String gameSessionExpired(String game, String history) {
+    return 'La sesión de $game expiró. Abre $history una vez e inténtalo de nuevo.';
+  }
+
+  @override
+  String gameSessionInvalid(String game, String history) {
+    return 'La sesión guardada de $game no es válida. Abre $history una vez e inténtalo de nuevo.';
+  }
+
+  @override
+  String gameCacheMissing(String game, String history) {
+    return 'No se encontró una sesión de $history. Ábrela una vez dentro de $game e inténtalo de nuevo.';
+  }
+
+  @override
+  String noRecordsInPool(String game) {
+    return 'Este canal aún no tiene registros. Importa desde $game o añade uno manualmente.';
+  }
 }

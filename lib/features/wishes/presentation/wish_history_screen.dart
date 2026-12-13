@@ -321,7 +321,9 @@ class _WishHistoryScreenState extends ConsumerState<WishHistoryScreen> {
                       title: l10n.noWishesFound,
                       description: state.filters.searchQuery.isNotEmpty
                           ? l10n.noWishSearchMatches(state.filters.searchQuery)
-                          : l10n.noWishesInBanner,
+                          : gameProfile.gameId == HoyoGameProfile.genshin.gameId
+                          ? l10n.noWishesInBanner
+                          : l10n.noRecordsInPool(gameProfile.displayName),
                       actionLabel: l10n.importData,
                       onAction: widget.onOpenImport,
                     )

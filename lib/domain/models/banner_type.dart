@@ -14,13 +14,16 @@ enum BannerType {
   zzzWEngine,
   zzzStable,
   zzzBangboo,
+  zzzExclusiveRescreening,
+  zzzWEngineReverberation,
   unknown;
 
   bool get isLimitedPrimary => switch (this) {
     BannerType.characterEvent ||
     BannerType.hsrCharacterEvent ||
     BannerType.hsrCollaborationCharacter ||
-    BannerType.zzzExclusive => true,
+    BannerType.zzzExclusive ||
+    BannerType.zzzExclusiveRescreening => true,
     _ => false,
   };
 
@@ -28,7 +31,8 @@ enum BannerType {
     BannerType.weaponEvent ||
     BannerType.hsrLightConeEvent ||
     BannerType.hsrCollaborationLightCone ||
-    BannerType.zzzWEngine => true,
+    BannerType.zzzWEngine ||
+    BannerType.zzzWEngineReverberation => true,
     _ => false,
   };
 
@@ -73,6 +77,10 @@ enum BannerType {
         return 'Stable Channel';
       case BannerType.zzzBangboo:
         return 'Bangboo Channel';
+      case BannerType.zzzExclusiveRescreening:
+        return 'Exclusive Rescreening';
+      case BannerType.zzzWEngineReverberation:
+        return 'W-Engine Reverberation';
       case BannerType.unknown:
         return 'Unknown pool';
     }
@@ -100,9 +108,11 @@ enum BannerType {
       case BannerType.hsrDeparture:
         return 50;
       case BannerType.zzzExclusive:
+      case BannerType.zzzExclusiveRescreening:
       case BannerType.zzzStable:
         return 90;
       case BannerType.zzzWEngine:
+      case BannerType.zzzWEngineReverberation:
         return 80;
       case BannerType.zzzBangboo:
         return 80;
@@ -133,9 +143,11 @@ enum BannerType {
       case BannerType.hsrDeparture:
         return 50;
       case BannerType.zzzExclusive:
+      case BannerType.zzzExclusiveRescreening:
       case BannerType.zzzStable:
         return 74;
       case BannerType.zzzWEngine:
+      case BannerType.zzzWEngineReverberation:
         return 64;
       case BannerType.zzzBangboo:
         return 65;
@@ -194,6 +206,10 @@ enum BannerType {
         return '1';
       case BannerType.zzzBangboo:
         return '5';
+      case BannerType.zzzExclusiveRescreening:
+        return '102';
+      case BannerType.zzzWEngineReverberation:
+        return '103';
       case BannerType.unknown:
         return '';
     }

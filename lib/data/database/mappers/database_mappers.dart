@@ -51,6 +51,10 @@ class DbEnumCodec {
         return 'zzz_stable';
       case BannerType.zzzBangboo:
         return 'zzz_bangboo';
+      case BannerType.zzzExclusiveRescreening:
+        return 'zzz_exclusive_rescreening';
+      case BannerType.zzzWEngineReverberation:
+        return 'zzz_w_engine_reverberation';
       case BannerType.unknown:
         return 'unknown';
     }
@@ -88,6 +92,10 @@ class DbEnumCodec {
         return BannerType.zzzStable;
       case 'zzz_bangboo':
         return BannerType.zzzBangboo;
+      case 'zzz_exclusive_rescreening':
+        return BannerType.zzzExclusiveRescreening;
+      case 'zzz_w_engine_reverberation':
+        return BannerType.zzzWEngineReverberation;
       case 'unknown':
         return BannerType.unknown;
       default:

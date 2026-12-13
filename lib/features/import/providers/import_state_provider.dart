@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/importers/genshin/gacha_log_client.dart';
 import '../../../data/importers/genshin/log_sanitizer.dart';
+import '../../../data/importers/genshin/web_cache_locator.dart';
+import '../../../data/importers/genshin/wish_url_extractor.dart';
 import '../../../domain/models/cancellation_token.dart';
 import '../../../domain/models/game_detection_result.dart';
 import '../../../domain/models/import_progress.dart';
@@ -23,6 +26,7 @@ enum ImportFailureKind {
   invalidSession,
   cacheMissing,
   rateLimited,
+  network,
   other,
 }
 
@@ -164,7 +168,7 @@ class ImportStateNotifier extends Notifier<ImportUiState> {
         status: ImportStepStatus.error,
         errorMessage: sanitized.replaceFirst('Exception: ', ''),
         errorDetails: sanitized,
-        errorKind: _classifyError(sanitized),
+        errorKind: _classifyError(e, sanitized),
       );
     }
   }
@@ -177,7 +181,12 @@ class ImportStateNotifier extends Notifier<ImportUiState> {
     );
   }
 
-  ImportFailureKind _classifyError(String error) {
+  ImportFailureKind _classifyError(Object cause, String error) {
+    if (cause is ImportNetworkException) return ImportFailureKind.network;
+    if (cause is WebCacheNotFoundException ||
+        cause is WishUrlNotFoundException) {
+      return ImportFailureKind.cacheMissing;
+    }
     if (error.contains('expired') || error.contains('AuthkeyExpired')) {
       return ImportFailureKind.expiredSession;
     }

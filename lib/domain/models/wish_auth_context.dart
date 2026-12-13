@@ -16,6 +16,12 @@ class WishAuthContext {
   final DateTime extractedAt;
   final Map<String, String> additionalParams;
 
+  /// Query parameter that selects the pool for this game.
+  final String poolParameter;
+
+  /// Pools that must be requested through a method other than `getGachaLog`.
+  final Map<String, String> poolApiMethods;
+
   WishAuthContext({
     required this.apiBaseUrl,
     required this.authkey,
@@ -25,6 +31,8 @@ class WishAuthContext {
     this.lang = 'en',
     DateTime? extractedAt,
     this.additionalParams = const {},
+    this.poolParameter = 'gacha_type',
+    this.poolApiMethods = const {},
   }) : extractedAt = extractedAt ?? DateTime.now();
 
   /// Builds the full URI for querying a specific banner and page via the
@@ -47,7 +55,7 @@ class WishAuthContext {
       'lang': lang,
       'authkey': authkey,
       'game_biz': gameBiz,
-      'gacha_type': gachaType,
+      poolParameter: gachaType,
       'page': page.toString(),
       'size': size.toString(),
       'end_id': endId,
@@ -61,7 +69,15 @@ class WishAuthContext {
         })
         .join('&');
 
-    return Uri.parse('$apiBaseUrl?$query');
+    return Uri.parse('${_endpointFor(gachaType)}?$query');
+  }
+
+  /// The cached URL belongs to whichever tab the player opened last, so its
+  /// method cannot be reused blindly for pools served by a different one.
+  String _endpointFor(String gachaType) {
+    if (poolApiMethods.isEmpty) return apiBaseUrl;
+    final method = poolApiMethods[gachaType] ?? 'getGachaLog';
+    return apiBaseUrl.replaceFirst(RegExp(r'[^/]+$'), method);
   }
 
   @override

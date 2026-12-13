@@ -682,13 +682,34 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
 
   Widget _buildErrorView(ImportUiState state) {
     final l10n = AppLocalizations.of(context);
+    final game = HoyoGameProfile.forGame(widget.gameId);
+    final isGenshin = game.gameId == HoyoGameProfile.genshin.gameId;
     final errorMsg = switch (state.errorKind) {
-      ImportFailureKind.gameStatus => l10n.gameStatusCheckFailed,
-      ImportFailureKind.accountIdentity => l10n.accountIdentityUnavailable,
-      ImportFailureKind.accountMismatch => l10n.selectedAccountUnavailable,
-      ImportFailureKind.expiredSession => l10n.expiredWishLink,
-      ImportFailureKind.invalidSession => l10n.invalidWishLink,
-      ImportFailureKind.cacheMissing => l10n.wishCacheNotFoundError,
+      ImportFailureKind.gameStatus =>
+        isGenshin
+            ? l10n.gameStatusCheckFailed
+            : l10n.gameStatusCheckFailedFor(game.displayName),
+      ImportFailureKind.accountIdentity =>
+        isGenshin
+            ? l10n.accountIdentityUnavailable
+            : l10n.accountIdentityUnavailableFor(game.historyName),
+      ImportFailureKind.accountMismatch =>
+        isGenshin
+            ? l10n.selectedAccountUnavailable
+            : l10n.selectedAccountUnavailableFor(game.historyName),
+      ImportFailureKind.expiredSession =>
+        isGenshin
+            ? l10n.expiredWishLink
+            : l10n.gameSessionExpired(game.displayName, game.historyName),
+      ImportFailureKind.invalidSession =>
+        isGenshin
+            ? l10n.invalidWishLink
+            : l10n.gameSessionInvalid(game.displayName, game.historyName),
+      ImportFailureKind.cacheMissing =>
+        isGenshin
+            ? l10n.wishCacheNotFoundError
+            : l10n.gameCacheMissing(game.displayName, game.historyName),
+      ImportFailureKind.network => l10n.syncNetworkUnavailable,
       ImportFailureKind.rateLimited => l10n.hoyoverseRateLimited,
       ImportFailureKind.other => state.errorMessage ?? l10n.genericImportError,
       null => state.errorMessage ?? l10n.genericImportError,

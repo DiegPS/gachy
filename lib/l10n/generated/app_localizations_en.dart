@@ -337,7 +337,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncingWishes => 'Syncing wishes';
 
   @override
-  String get launchSyncChecking => 'Checking your Genshin wish history…';
+  String get launchSyncChecking => 'Checking your game history…';
 
   @override
   String get launchSyncDescription =>
@@ -2958,4 +2958,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteIncome => 'Delete income source';
+
+  @override
+  String get zzzExclusiveRescreening => 'Exclusive Rescreening';
+
+  @override
+  String get zzzWEngineReverberation => 'W-Engine Reverberation';
+
+  @override
+  String openGame(String game) {
+    return 'Open $game';
+  }
+
+  @override
+  String gameStatusCheckFailedFor(String game) {
+    return 'Could not check the $game client status.';
+  }
+
+  @override
+  String accountIdentityUnavailableFor(String history) {
+    return 'Gachy could not identify a UID in the newest $history session. Open $history on the other account, make sure it contains at least one record, then try again.';
+  }
+
+  @override
+  String selectedAccountUnavailableFor(String history) {
+    return 'The newest $history belongs to another account. Use Add account to import it, or reopen $history on the selected account.';
+  }
+
+  @override
+  String gameSessionExpired(String game, String history) {
+    return 'The $game session expired. Open $history once, then try again.';
+  }
+
+  @override
+  String gameSessionInvalid(String game, String history) {
+    return 'The cached $game session is invalid. Open $history once, then try again.';
+  }
+
+  @override
+  String gameCacheMissing(String game, String history) {
+    return 'No $history session was found. Open it once inside $game, then try again.';
+  }
+
+  @override
+  String noRecordsInPool(String game) {
+    return 'This pool has no records yet. Import from $game or add one manually.';
+  }
 }
