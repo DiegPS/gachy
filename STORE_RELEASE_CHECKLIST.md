@@ -52,7 +52,7 @@ identical in every Store package; Microsoft assigns them to the reserved product
 - [x] Upload the prepared screenshots to both Partner Center listings.
 - [x] Complete category, markets, pricing, and certification notes.
 - [x] Accept the IARC terms to finish the age rating.
-- [ ] Upload the package and submit for certification.
+- [x] Upload the package and submit for certification (submitted 2026-12-12).
 - [x] Include the unofficial HoYoverse disclaimer and third-party notices.
 
 Prepared public publication fields:
