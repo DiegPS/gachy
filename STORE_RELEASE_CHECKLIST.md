@@ -51,7 +51,7 @@ identical in every Store package; Microsoft assigns them to the reserved product
 - [x] Generate final sanitized screenshots for English and Spanish listings.
 - [x] Upload the prepared screenshots to both Partner Center listings.
 - [x] Complete category, markets, pricing, and certification notes.
-- [ ] Accept the IARC terms to finish the age rating.
+- [x] Accept the IARC terms to finish the age rating.
 - [ ] Upload the package and submit for certification.
 - [x] Include the unofficial HoYoverse disclaimer and third-party notices.
 
