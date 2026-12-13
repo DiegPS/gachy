@@ -41,9 +41,15 @@ flutter run -t lib/main_demo.dart
 ```
 
 The `msix_config` identity matches the Gachy product reserved in Partner Center.
-Generate the submission package with `dart run msix:create --store`.
-Validate that package from an elevated PowerShell session with
-`powershell -ExecutionPolicy Bypass -File tool/run_wack.ps1`.
+Build, test, and generate the final Store package with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tool/build_store_msix.ps1
+```
+
+To also run WACK, launch PowerShell as administrator and add `-RunWack`.
+The script writes the upload-ready MSIX and its SHA-256 checksum under
+`build/windows/x64/runner/Release`.
 
 ### Windows accessibility status
 
