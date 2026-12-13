@@ -14,16 +14,16 @@
 - [x] `dart run msix:create --store` produces the final-identity Partner Center MSIX.
 - [ ] Windows App Certification Kit passes the final Partner Center package.
 
-Latest Partner Center package evidence (2026-09-12):
+Latest Partner Center package evidence (2026-12-12):
 
 - Package: `build/windows/x64/runner/Release/gachy.msix`
-- Size: 20,482,641 bytes
-- SHA-256: `0A1B9AE7AAF905B57BAD035FE35A8CB8B03D1B59F926FFFEB96AEFAD08C71B04`
+- Size: 20,441,753 bytes
+- SHA-256: `B07EFB168157F87A01CCF6D913842852E4C448F87D73E53AC6CA105019FEE461`
 - Identity: `DiegPS.Gachy`
 - Publisher: `CN=6BE6AE18-C648-4E5F-8FDA-7901A0B883EF`
 - Publisher display name: `DiegPS`
 - Signature status: unsigned, as required before Partner Center applies Store signing.
-- Payload inspection: 123 files; no legacy-brand filenames, database files, logs, authkeys, secrets, or demo markers found.
+- Payload filename inspection: no database, log, environment, or demo files found.
 - WACK is installed, but it requires administrator elevation and an active user
   session. Run `powershell -ExecutionPolicy Bypass -File tool/run_wack.ps1`
   from an elevated terminal against the final-identity package.
@@ -49,8 +49,10 @@ identical in every Store package; Microsoft assigns them to the reserved product
 - [x] Create the public GitHub repository at `DiegPS/gachy` and publish `PRIVACY.md`.
 - [ ] Enable public issue creation (or provide a support email/page); the current GitHub Issues page says issue creation is restricted.
 - [x] Generate final sanitized screenshots for English and Spanish listings.
-- [ ] Upload the prepared screenshots to both Partner Center listings.
-- [ ] Complete category, age rating, markets, pricing, and certification notes.
+- [x] Upload the prepared screenshots to both Partner Center listings.
+- [x] Complete category, markets, pricing, and certification notes.
+- [ ] Accept the IARC terms to finish the age rating.
+- [ ] Upload the package and submit for certification.
 - [x] Include the unofficial HoYoverse disclaimer and third-party notices.
 
 Prepared public publication fields:

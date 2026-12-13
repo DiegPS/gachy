@@ -31,13 +31,12 @@ Key features:
 
 - Direct and incremental synchronization for Genshin Impact, Honkai: Star Rail, and Zenless Zone Zero.
 - Strictly isolated game profiles, UIDs, histories, banners, and pity chains.
-- Character, equipment, standard, beginner, collaboration, and Bangboo pools as supported by each game.
+- Character, equipment, standard, beginner, collaboration, rerun, and Bangboo pools as supported by each game.
 - Pity and guarantee analysis, including user-confirmed outcomes when history alone is inconclusive.
-- Current banner artwork and historical banner reconciliation.
-- Visual statistics, recent five-star timeline, and planning scenarios.
-- UIGF 4.2 import/export for `hk4e`, `hkrpg`, and `nap`, plus verified full SQLite recovery snapshots.
+- Current banner artwork and historical banner data for Genshin Impact.
+- Visual statistics, recent five-star timeline, and Genshin planning scenarios.
+- UIGF 4.2 import and export for all three games, plus verified local recovery snapshots.
 - System, dark, and light themes in English and Spanish.
-- Local image and reference-data caches with resilient source failover.
 
 Gachy is an unofficial companion and is not affiliated with or endorsed by
 HoYoverse. Genshin Impact, Honkai: Star Rail, and Zenless Zone Zero names and
@@ -45,7 +44,7 @@ related materials belong to HoYoverse or their respective rights holders.
 
 ### Search terms
 
-Genshin Impact, Honkai Star Rail, Zenless Zone Zero, wish history, warp tracker, signal search, pity tracker, UIGF
+Genshin Impact, Honkai Star Rail, Zenless Zone Zero, warp tracker, pity tracker, UIGF
 
 ### Version 1.0.0 notes
 
@@ -81,13 +80,12 @@ Funciones principales:
 
 - Sincronización directa e incremental para Genshin Impact, Honkai: Star Rail y Zenless Zone Zero.
 - Perfiles, UID, historiales, banners y cadenas de pity estrictamente aislados por juego.
-- Pools de personaje, equipamiento, permanente, principiante, colaboración y Bangboo según cada juego.
+- Banners de personaje, equipamiento, permanente, principiante, colaboración, reposición y Bangboo según cada juego.
 - Análisis de pity y garantía, con confirmación del usuario cuando el historial no permite concluir el resultado.
-- Imágenes de banners actuales y conciliación de banners históricos.
-- Estadísticas visuales, cronología de cinco estrellas y escenarios de planificación.
-- Importación y exportación UIGF 4.2 para `hk4e`, `hkrpg` y `nap`, y puntos de recuperación SQLite verificados.
+- Imágenes de banners actuales y datos de banners históricos de Genshin Impact.
+- Estadísticas visuales, cronología de cinco estrellas y escenarios de planificación para Genshin.
+- Importación y exportación UIGF 4.2 para los tres juegos, y puntos de recuperación locales verificados.
 - Temas del sistema, oscuro y claro en español e inglés.
-- Caché local de imágenes y referencias con fuentes alternativas automáticas.
 
 Gachy es una aplicación complementaria no oficial y no está afiliada ni
 respaldada por HoYoverse. Los nombres y materiales relacionados con Genshin
@@ -96,7 +94,7 @@ respectivos titulares.
 
 ### Términos de búsqueda
 
-Genshin Impact, Honkai Star Rail, Zenless Zone Zero, historial, saltos, señales, pity, UIGF, estadísticas gacha
+Genshin Impact, Honkai Star Rail, Zenless Zone Zero, historial gacha, deseos, pity, UIGF
 
 ### Novedades de la versión 1.0.0
 
