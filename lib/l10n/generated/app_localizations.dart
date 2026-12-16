@@ -4091,6 +4091,12 @@ abstract class AppLocalizations {
   /// **'Your account. Your data. Your computer. No custom backend or remote Gachy account; your local SQLite database is the source of truth.'**
   String get privacyArchitecture;
 
+  /// No description provided for @systemLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Windows language'**
+  String get systemLanguage;
+
   /// No description provided for @englishLanguage.
   ///
   /// In en, this message translates to:

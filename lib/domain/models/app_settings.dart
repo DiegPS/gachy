@@ -1,9 +1,13 @@
 enum AppLanguage {
+  /// Follow the Windows display language (Spanish for any `es-*`, else English).
+  system,
   english,
   spanish;
 
   String get displayName {
     switch (this) {
+      case AppLanguage.system:
+        return 'Windows';
       case AppLanguage.english:
         return 'English';
       case AppLanguage.spanish:
@@ -13,6 +17,8 @@ enum AppLanguage {
 
   String get code {
     switch (this) {
+      case AppLanguage.system:
+        return 'system';
       case AppLanguage.english:
         return 'en';
       case AppLanguage.spanish:
@@ -45,7 +51,7 @@ class AppSettings {
   const AppSettings({
     AppThemePreference themePreference = AppThemePreference.system,
     bool? isDarkMode,
-    this.language = AppLanguage.english,
+    this.language = AppLanguage.system,
     this.isAutoBackupEnabled = true,
     this.maxManualSnapshots = 10,
     this.showRadiancePredictions = true,
@@ -104,7 +110,7 @@ class AppSettings {
       ),
       language: AppLanguage.values.firstWhere(
         (l) => l.name == json['language'],
-        orElse: () => AppLanguage.english,
+        orElse: () => AppLanguage.system,
       ),
       isAutoBackupEnabled: json['isAutoBackupEnabled'] as bool? ?? true,
       maxManualSnapshots: json['maxManualSnapshots'] as int? ?? 10,

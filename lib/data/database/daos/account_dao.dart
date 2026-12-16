@@ -61,12 +61,7 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
         AccountsTableCompanion(lastUsedAt: Value(DateTime.now().toUtc())),
       );
       // Persist in settings
-      await into(settingsTable).insertOnConflictUpdate(
-        SettingsTableCompanion(
-          id: const Value('global'),
-          lastActiveAccountId: Value(internalId),
-        ),
-      );
+      await _upsertLastActiveAccount(internalId);
     });
   }
 
@@ -88,13 +83,23 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
                   ..orderBy([(t) => OrderingTerm.desc(t.lastUsedAt)])
                   ..limit(1))
                 .getSingleOrNull();
-        await into(settingsTable).insertOnConflictUpdate(
-          SettingsTableCompanion(
-            id: const Value('global'),
-            lastActiveAccountId: Value(remaining?.id),
-          ),
-        );
+        await _upsertLastActiveAccount(remaining?.id);
       }
     });
   }
+
+  /// Records the active account without touching other settings. If this
+  /// creates the settings row, the language follows Windows instead of the
+  /// table's legacy 'en' default.
+  Future<void> _upsertLastActiveAccount(String? accountId) =>
+      into(settingsTable).insert(
+        SettingsTableCompanion(
+          id: const Value('global'),
+          language: const Value('system'),
+          lastActiveAccountId: Value(accountId),
+        ),
+        onConflict: DoUpdate(
+          (_) => SettingsTableCompanion(lastActiveAccountId: Value(accountId)),
+        ),
+      );
 }

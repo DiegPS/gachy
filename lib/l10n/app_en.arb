@@ -793,6 +793,7 @@
   "localFirstPrivacy": "Local-first privacy",
   "privacyPromise": "Gachy never stores or logs your HoYoverse authentication key. It is used only during import and discarded immediately afterward.",
   "privacyArchitecture": "Your account. Your data. Your computer. No custom backend or remote Gachy account; your local SQLite database is the source of truth.",
+  "systemLanguage": "Use Windows language",
   "englishLanguage": "English",
   "spanishLanguage": "Spanish",
   "automaticWishImport": "Automatic Wish History import",

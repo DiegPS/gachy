@@ -2441,6 +2441,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu cuenta. Tus datos. Tu computadora. No existe un backend propio ni una cuenta remota de Gachy; la base SQLite local es la fuente de verdad.';
 
   @override
+  String get systemLanguage => 'Usar el idioma de Windows';
+
+  @override
   String get englishLanguage => 'Inglés';
 
   @override

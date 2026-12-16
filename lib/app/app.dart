@@ -36,7 +36,15 @@ class GachyApp extends ConsumerWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,
-      locale: Locale(settings.language.code),
+      // `null` lets Flutter match the Windows language against the supported
+      // locales (any Spanish variant -> es, everything else -> en).
+      locale: settings.language == AppLanguage.system
+          ? null
+          : Locale(settings.language.code),
+      localeResolutionCallback: (deviceLocale, supported) =>
+          deviceLocale?.languageCode == 'es'
+          ? const Locale('es')
+          : const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) => _ThemeBoundary(

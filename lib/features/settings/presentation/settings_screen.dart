@@ -65,11 +65,11 @@ class SettingsScreen extends ConsumerWidget {
                       items: AppLanguage.values.map((l) {
                         return DropdownMenuItem(
                           value: l,
-                          child: Text(
-                            l == AppLanguage.english
-                                ? l10n.englishLanguage
-                                : l10n.spanishLanguage,
-                          ),
+                          child: Text(switch (l) {
+                            AppLanguage.system => l10n.systemLanguage,
+                            AppLanguage.english => l10n.englishLanguage,
+                            AppLanguage.spanish => l10n.spanishLanguage,
+                          }),
                         );
                       }).toList(),
                       onChanged: (val) {

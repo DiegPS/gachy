@@ -2421,6 +2421,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your account. Your data. Your computer. No custom backend or remote Gachy account; your local SQLite database is the source of truth.';
 
   @override
+  String get systemLanguage => 'Use Windows language';
+
+  @override
   String get englishLanguage => 'English';
 
   @override

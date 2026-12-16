@@ -366,7 +366,11 @@ class DbEnumCodec {
   static String appLanguageToString(AppLanguage lang) => lang.code;
 
   static AppLanguage appLanguageFromString(String raw) {
-    return raw == 'es' ? AppLanguage.spanish : AppLanguage.english;
+    return switch (raw) {
+      'es' => AppLanguage.spanish,
+      'en' => AppLanguage.english,
+      _ => AppLanguage.system,
+    };
   }
 }
 

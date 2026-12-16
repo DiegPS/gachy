@@ -108,18 +108,21 @@ class DesktopTitleBar extends ConsumerWidget {
             ),
           ),
 
-          _SyncStatusPill(
-            state: backgroundSync,
-            globalImport: importExecution,
-            l10n: l10n,
-            game: HoyoGameProfile.forGame(
-              activeAccount?.gameId ?? GameId.genshinImpact,
+          // Without an account the onboarding owns the first import: it asks
+          // for the game first and shows full-screen progress. A sync button
+          // here would skip both and guess Genshin.
+          if (activeAccount != null) ...[
+            _SyncStatusPill(
+              state: backgroundSync,
+              globalImport: importExecution,
+              l10n: l10n,
+              game: HoyoGameProfile.forGame(activeAccount.gameId),
+              onTap: backgroundSync.isBusy || importExecution.isRunning
+                  ? null
+                  : () => ref.read(backgroundSyncProvider.notifier).syncNow(),
             ),
-            onTap: backgroundSync.isBusy || importExecution.isRunning
-                ? null
-                : () => ref.read(backgroundSyncProvider.notifier).syncNow(),
-          ),
-          const SizedBox(width: AppSpacing.spacing6),
+            const SizedBox(width: AppSpacing.spacing6),
+          ],
 
           // Command Palette trigger
           AppIconButton(
