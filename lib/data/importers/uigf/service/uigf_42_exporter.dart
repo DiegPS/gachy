@@ -42,7 +42,7 @@ class Uigf42Exporter {
     >
     accountDatasets,
     String exportApp = 'Gachy',
-    String exportAppVersion = '1.0.0',
+    String exportAppVersion = '1.0.1',
     DateTime? now,
   }) {
     final effectiveNow = (now ?? DateTime.now()).toUtc();

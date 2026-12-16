@@ -3,7 +3,7 @@ class BrandStrings {
 
   static const String appName = 'Gachy';
   static const String appSubtitle = 'Multi-Game Wish & Warp Tracker';
-  static const String appVersion = '1.0.0';
+  static const String appVersion = '1.0.1';
   static const String privacyPromise =
       'Gachy never stores or logs your HoYoverse authentication key. It is scoped strictly to the import operation and references are discarded immediately afterward.';
   static const String slogan = 'Your account. Your data. Your computer.';

@@ -214,7 +214,7 @@ class DriftBackupRepository implements BackupRepository {
       'version': _formatVersion,
       'schemaVersion': _db.schemaVersion,
       'createdAt': DateTime.now().toUtc().toIso8601String(),
-      'appVersion': '1.0.0',
+      'appVersion': '1.0.1',
       'tables': tables,
     };
     return const JsonEncoder.withIndent('  ').convert(map);

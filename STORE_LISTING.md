@@ -46,6 +46,12 @@ related materials belong to HoYoverse or their respective rights holders.
 
 Genshin Impact, Honkai Star Rail, Zenless Zone Zero, warp tracker, pity tracker, UIGF
 
+### Version 1.0.1 notes
+
+Gachy now follows your Windows language automatically (Spanish or English),
+with a new "Use Windows language" option in Settings. The first import always
+starts from the welcome screen, where you choose your game first.
+
 ### Version 1.0.0 notes
 
 Initial release with three-game history support, isolated multi-account
@@ -95,6 +101,12 @@ respectivos titulares.
 ### Términos de búsqueda
 
 Genshin Impact, Honkai Star Rail, Zenless Zone Zero, historial gacha, deseos, pity, UIGF
+
+### Novedades de la versión 1.0.1
+
+Gachy ahora usa automáticamente el idioma de Windows (español o inglés), con
+la nueva opción «Usar el idioma de Windows» en Ajustes. La primera importación
+siempre empieza desde la pantalla de bienvenida, donde eliges primero tu juego.
 
 ### Novedades de la versión 1.0.0
 
